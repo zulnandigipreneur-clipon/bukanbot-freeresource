@@ -1,0 +1,14 @@
+{
+  "name": "bukanbot-free-resource",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "BUKAN BOT — Free Resource Hub (648 Prompts, 79 Source Code & AI Agents, 17 Video Styles, 123 Skills, PRD Generator + Upstash Redis Live Stats)",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "npx serve . -l 8080",
+    "dev:py": "python -m http.server 8080 --bind 127.0.0.1"
+  }
+}

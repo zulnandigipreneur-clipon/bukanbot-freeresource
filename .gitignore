@@ -1,0 +1,28 @@
+# Environment & Vercel local files
+.env
+.env.local
+.env.*.local
+.vercel
+
+# Dependencies & caches
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+__pycache__/
+*.py[cod]
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Temporary logs & backup archives
+*.log
+*.tmp
+*.bak
+scratch/
