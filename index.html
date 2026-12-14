@@ -46,6 +46,10 @@
 
   <style>
     :root { color-scheme: dark; }
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
     body {
       background-color: #121212;
       color: #F4F4F4;
@@ -807,19 +811,19 @@
     function renderMvpShowcaseSection() {
       return `
         <section class="space-y-4">
-          <!-- Community Discord Banner (Gambar 1 Style — Link Discord menyusul) -->
-          <div class="pro-card bb-reveal rounded-2xl bg-gradient-to-r from-[#171A29] via-surface to-[#161926] border border-indigo-400/30 hover:border-indigo-400/70 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5 min-w-0">
+          <!-- Community Discord Banner -->
+          <div class="pro-card bb-reveal rounded-2xl bg-gradient-to-r from-[#171A29] via-surface to-[#161926] border border-indigo-400/30 hover:border-indigo-400/70 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 overflow-hidden">
+            <div class="flex items-start sm:items-center gap-3.5 w-full min-w-0 flex-1">
               <img src="${esc(BRAND_LINKS.creatorPhoto)}" alt="Avatar BUKAN BOT" onerror="handleCreatorImgError(this)" class="w-12 h-12 rounded-xl object-cover object-top border border-indigo-400/50 shrink-0" />
-              <div class="min-w-0">
+              <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm sm:text-base font-extrabold text-ink">Gabung Komunitas Discord</span>
                   <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">${BRAND_LINKS.discordUrl ? 'BUKA' : 'SEGERA HADIR'}</span>
                 </div>
-                <div class="text-xs text-muted truncate sm:whitespace-normal mt-0.5">BUKAN BOT Lab · uji coba aplikasi sebelum rilis, diskusi AI, &amp; request resource gratis</div>
+                <p class="text-xs text-muted whitespace-normal break-words leading-relaxed mt-1">BUKAN BOT Lab · uji coba aplikasi sebelum rilis, diskusi AI, &amp; request resource gratis</p>
               </div>
             </div>
-            <button type="button" onclick="handleDiscordJoin()" class="btn-shimmer px-5 py-2.5 rounded-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs sm:text-sm shrink-0">
+            <button type="button" onclick="handleDiscordJoin()" class="btn-shimmer w-full sm:w-auto text-center px-5 py-2.5 rounded-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs sm:text-sm shrink-0">
               Gabung Discord →
             </button>
           </div>
