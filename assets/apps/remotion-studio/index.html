@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motion Studio 135 — Katalog Motion Effect, Workflow AI &amp; Remotion Composer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Instrument+Serif:ital@1&family=Oswald:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./studio.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-mark">MS</div>
+        <div>
+          <h1 id="headerBrandName" class="brand-name">MOTION STUDIO</h1>
+          <span class="brand-tag">katalog motion 9:16 + timeline render lokal</span>
+        </div>
+      </div>
+      <div class="counters">
+        <span class="pill-stat"><strong>135</strong> effect</span>
+        <span class="pill-stat"><strong>61</strong> paket</span>
+        <span class="pill-stat"><strong>14</strong> kategori</span>
+        <span class="pill-stat">1080×1920 · <strong>30fps</strong></span>
+      </div>
+    </header>
+
+    <!-- EXPANDABLE BRAND & PREVIEW SETTINGS -->
+    <details class="brand-settings">
+      <summary>
+        <span>⚙ Brand, Footage, Chroma Key &amp; Preview Settings</span>
+        <span style="font-size:11px;color:var(--dim);">Klik untuk kustom</span>
+      </summary>
+      <div class="settings-grid">
+        <div class="field">
+          <label>Nama Brand Pendek</label>
+          <input id="setBrandName" type="text" maxlength="24" value="MOTION STUDIO" />
+        </div>
+        <div class="field">
+          <label>Handle Akun</label>
+          <input id="setHandle" type="text" maxlength="32" value="@zfahrizan.id" />
+        </div>
+        <div class="field">
+          <label>Warna Latar</label>
+          <input id="setBgColor" type="color" value="#080808" />
+        </div>
+        <div class="field">
+          <label>Warna Aksen</label>
+          <input id="setAccentColor" type="color" value="#F6CE17" />
+        </div>
+        <div class="field">
+          <label>Latar Preview &amp; Render</label>
+          <select id="setBgMode">
+            <option value="brand">Warna Brand</option>
+            <option value="footage">Footage Saya</option>
+            <option value="green">Green Screen (#00FF00)</option>
+            <option value="blue">Blue Screen (#0000FF)</option>
+            <option value="transparent">Transparan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Pasang Footage Lokal (MP4/Foto)</label>
+          <input id="setFootageFile" type="file" accept="video/*,image/*" style="font-size:11px;" />
+        </div>
+        <div class="field">
+          <label>Upload Logo Kustom (PNG/SVG)</label>
+          <input id="setLogoFile" type="file" accept="image/*" style="font-size:11px;" />
+        </div>
+        <div class="field">
+          <label>Gelapkan Footage (0 - 0.7)</label>
+          <input id="setDarken" type="range" min="0" max="0.7" step="0.05" value="0.25" />
+        </div>
+        <div class="field" style="justify-content:center;gap:8px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input id="setSafeArea" type="checkbox" /> Garis Safe Area 9:16</label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input id="setLightTheme" type="checkbox" /> Tema Terang (Kertas)</label>
+        </div>
+      </div>
+    </details>
+
+    <!-- 7 MAIN WORKFLOW TABS -->
+    <nav class="tabs" aria-label="Menu studio motion">
+      <button type="button" class="tab-btn" data-tab="faceless">Faceless</button>
+      <button type="button" class="tab-btn" data-tab="talking">Talking Head</button>
+      <button type="button" class="tab-btn" data-tab="campur">Campur</button>
+      <button type="button" class="tab-btn active" data-tab="effect">Effect <span class="tab-count">135</span></button>
+      <button type="button" class="tab-btn" data-tab="paket">Paket <span class="tab-count">61</span></button>
+      <button type="button" class="tab-btn" data-tab="composer">Racik Sendiri <span id="composerCountBadge" class="tab-count">3</span></button>
+      <button type="button" class="tab-btn" data-tab="guide">Cara Pakai</button>
+    </nav>
+
+    <!-- DYNAMIC TAB CONTENT -->
+    <main id="tabContent"></main>
+  </div>
+
+  <!-- EFFECT DETAIL / EDITOR MODAL -->
+  <div id="fxModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modalFxTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <strong id="modalFxTitle" style="font-size:14px;">Edit Effect</strong>
+          <div id="modalFxDesc" style="font-size:11.5px;color:var(--dim);"></div>
+        </div>
+        <button type="button" class="btn btn-sm" id="closeModalBtn">✕ Tutup</button>
+      </div>
+      <div class="modal-grid">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="stage-916">
+            <canvas id="modalCanvas" width="540" height="960"></canvas>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <button type="button" class="btn btn-accent btn-sm" id="modalPlayBtn">Pause</button>
+            <span id="modalTimeReadout" style="font-family:monospace;font-size:11px;color:var(--dim);">0.0s</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn btn-accent btn-sm" id="modalRenderBtn">● Render Video</button>
+            <button type="button" class="btn btn-sm" id="modalAddComposerBtn">+ Tambah ke Racikan</button>
+            <button type="button" class="btn btn-sm" id="modalCopyTsxBtn">Salin Kode .tsx</button>
+            <button type="button" class="btn btn-sm" id="modalDlTsxBtn">Unduh .tsx</button>
+            <button type="button" class="btn btn-sm" id="modalPngBtn">Simpan PNG</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;">
+            <div class="field"><label>Durasi (detik)</label><input id="modalDurInput" type="number" min="1" max="15" step="0.2" value="3.4" /></div>
+            <div class="field"><label>Latar (8 preset)</label><select id="modalBgSelect"><option value="plain">Polos / Footage</option></select></div>
+            <div class="field"><label>Kamera (8 preset)</label><select id="modalCamSelect"><option value="none">Diam</option></select></div>
+            <div class="field"><label>Geser Vertikal</label><input id="modalYInput" type="range" min="-350" max="350" step="10" value="0" /></div>
+            <div class="field"><label>Skala (%)</label><input id="modalScaleInput" type="range" min="60" max="135" step="5" value="100" /></div>
+          </div>
+
+          <div id="modalParamsBox" style="display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastEl" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./effects-db.js"></script>
+  <script src="./renderer-engine.js"></script>
+  <script src="./studio-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141417"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
+    </linearGradient>
+    <linearGradient id="cardGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C6FF00" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#C6FF00" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="600" fill="url(#bg)"/>
+  <!-- Header bar -->
+  <rect x="32" y="26" width="896" height="58" rx="14" fill="#1A1A20" stroke="#2D2D36"/>
+  <rect x="52" y="45" width="16" height="16" rx="4" fill="#C6FF00"/>
+  <text x="80" y="60" font-family="system-ui,sans-serif" font-size="20" font-weight="800" fill="#F4F4F4">Motion Prompt — 264 Names · 11 Packs</text>
+  <rect x="758" y="40" width="150" height="30" rx="15" fill="#C6FF00"/>
+  <text x="833" y="60" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#111">MIT · CANVAS 2D</text>
+
+  <!-- Pack Filter Chips -->
+  <rect x="32" y="102" width="96" height="30" rx="15" fill="#C6FF00"/>
+  <text x="80" y="121" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#111">All 264</text>
+  <rect x="138" y="102" width="110" height="30" rx="15" fill="#1A1A20" stroke="#2D2D36"/>
+  <text x="193" y="121" text-anchor="middle" font-family="monospace" font-size="12" fill="#A1A1AA">Motion #001</text>
+  <rect x="258" y="102" width="110" height="30" rx="15" fill="#1A1A20" stroke="#2D2D36"/>
+  <text x="313" y="121" text-anchor="middle" font-family="monospace" font-size="12" fill="#A1A1AA">Camera #025</text>
+  <rect x="378" y="102" width="92" height="30" rx="15" fill="#1A1A20" stroke="#2D2D36"/>
+  <text x="424" y="121" text-anchor="middle" font-family="monospace" font-size="12" fill="#A1A1AA">UI #049</text>
+  <rect x="480" y="102" width="94" height="30" rx="15" fill="#1A1A20" stroke="#2D2D36"/>
+  <text x="527" y="121" text-anchor="middle" font-family="monospace" font-size="12" fill="#A1A1AA">LP #073</text>
+  <rect x="584" y="102" width="112" height="30" rx="15" fill="#1A1A20" stroke="#2D2D36"/>
+  <text x="640" y="121" text-anchor="middle" font-family="monospace" font-size="12" fill="#A1A1AA">Photo #097</text>
+  <rect x="706" y="102" width="116" height="30" rx="15" fill="#1A1A20" stroke="#2D2D36"/>
+  <text x="764" y="121" text-anchor="middle" font-family="monospace" font-size="12" fill="#A1A1AA">Diagram #217</text>
+
+  <!-- 6 Live-Style Preview Tiles (2 rows x 3 cols) -->
+  <!-- Card 1 -->
+  <rect x="32" y="152" width="286" height="196" rx="16" fill="#18181D" stroke="#C6FF00" stroke-opacity="0.5"/>
+  <rect x="46" y="166" width="258" height="114" rx="10" fill="#0F1014"/>
+  <circle cx="175" cy="223" r="34" fill="url(#cardGlow)" stroke="#C6FF00" stroke-width="3"/>
+  <text x="175" y="230" text-anchor="middle" font-family="monospace" font-size="16" font-weight="700" fill="#C6FF00">POP-IN</text>
+  <text x="50" y="306" font-family="monospace" font-size="12" fill="#C6FF00">#001</text>
+  <text x="90" y="306" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#F4F4F4">Pop-in · Spring Scale</text>
+  <text x="50" y="330" font-family="monospace" font-size="11" fill="#71717A">Motion graphics moves</text>
+
+  <!-- Card 2 -->
+  <rect x="337" y="152" width="286" height="196" rx="16" fill="#18181D" stroke="#2D2D36"/>
+  <rect x="351" y="166" width="258" height="114" rx="10" fill="#0F1014"/>
+  <rect x="385" y="196" width="38" height="54" rx="6" fill="#38BDF8" opacity="0.45"/>
+  <rect x="435" y="186" width="38" height="64" rx="6" fill="#38BDF8" opacity="0.72"/>
+  <rect x="485" y="178" width="38" height="72" rx="6" fill="#C6FF00"/>
+  <rect x="535" y="190" width="38" height="60" rx="6" fill="#38BDF8" opacity="0.85"/>
+  <text x="355" y="306" font-family="monospace" font-size="12" fill="#C6FF00">#002</text>
+  <text x="395" y="306" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#F4F4F4">Stagger · Wave Cascade</text>
+  <text x="355" y="330" font-family="monospace" font-size="11" fill="#71717A">Motion graphics moves</text>
+
+  <!-- Card 3 -->
+  <rect x="642" y="152" width="286" height="196" rx="16" fill="#18181D" stroke="#2D2D36"/>
+  <rect x="656" y="166" width="258" height="114" rx="10" fill="#0F1014"/>
+  <rect x="702" y="184" width="166" height="78" rx="8" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="8 6"/>
+  <rect x="728" y="200" width="114" height="46" rx="6" fill="#F59E0B" opacity="0.22" stroke="#F59E0B" stroke-width="2"/>
+  <text x="660" y="306" font-family="monospace" font-size="12" fill="#C6FF00">#025</text>
+  <text x="700" y="306" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#F4F4F4">Dolly Zoom · Vertigo</text>
+  <text x="660" y="330" font-family="monospace" font-size="11" fill="#71717A">Camera moves &amp; transitions</text>
+
+  <!-- Card 4 -->
+  <rect x="32" y="368" width="286" height="196" rx="16" fill="#18181D" stroke="#2D2D36"/>
+  <rect x="46" y="382" width="258" height="114" rx="10" fill="#0F1014"/>
+  <rect x="76" y="406" width="198" height="64" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+  <text x="175" y="444" text-anchor="middle" font-family="monospace" font-size="15" fill="#F8FAFC">⌘K Command Menu</text>
+  <text x="50" y="522" font-family="monospace" font-size="12" fill="#C6FF00">#049</text>
+  <text x="90" y="522" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#F4F4F4">Command Palette</text>
+  <text x="50" y="546" font-family="monospace" font-size="11" fill="#71717A">UI component names</text>
+
+  <!-- Card 5 -->
+  <rect x="337" y="368" width="286" height="196" rx="16" fill="#18181D" stroke="#2D2D36"/>
+  <rect x="351" y="382" width="258" height="114" rx="10" fill="#0F1014"/>
+  <path d="M376 472 Q435 398 480 436 T584 404" fill="none" stroke="#C6FF00" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="584" cy="404" r="7" fill="#C6FF00"/>
+  <text x="355" y="522" font-family="monospace" font-size="12" fill="#C6FF00">#145</text>
+  <text x="395" y="522" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#F4F4F4">Scroll Parallax · Reveal</text>
+  <text x="355" y="546" font-family="monospace" font-size="11" fill="#71717A">Landing page &amp; web effects</text>
+
+  <!-- Card 6 -->
+  <rect x="642" y="368" width="286" height="196" rx="16" fill="#18181D" stroke="#2D2D36"/>
+  <rect x="656" y="382" width="258" height="114" rx="10" fill="#0F1014"/>
+  <circle cx="742" cy="439" r="32" fill="#A855F7" opacity="0.35" stroke="#A855F7" stroke-width="2"/>
+  <circle cx="828" cy="439" r="32" fill="#10B981" opacity="0.35" stroke="#10B981" stroke-width="2"/>
+  <line x1="774" y1="439" x2="796" y2="439" stroke="#F4F4F4" stroke-width="2"/>
+  <text x="660" y="522" font-family="monospace" font-size="12" fill="#C6FF00">#217</text>
+  <text x="700" y="522" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#F4F4F4">Slide Diagrams &amp; Charts</text>
+  <text x="660" y="546" font-family="monospace" font-size="11" fill="#71717A">264 Effects · Copy Code &amp; Prompt</text>
+</svg>

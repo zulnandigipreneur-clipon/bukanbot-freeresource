@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kantor Virtual 3D — 18 AI Agent &amp; Skill Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./office.css" />
+</head>
+<body>
+  <div id="appRoot">
+    <!-- 3D Three.js WebGL Stage -->
+    <div id="sceneWrap">
+      <canvas id="sceneCanvas"></canvas>
+    </div>
+
+    <!-- Floating 3D Agent Nameplates -->
+    <div id="labelsLayer" aria-label="Daftar agen aktif di kantor 3D"></div>
+
+    <!-- Top Floating HUD -->
+    <header class="hud-top">
+      <div class="hud-group">
+        <span class="brand-dot"></span>
+        <span id="brandTitleEl" class="brand-title">KANTOR STUDIO AI</span>
+        <span class="brand-sub">3D · 18 AGEN · 10 SKILL</span>
+      </div>
+
+      <div class="hud-group">
+        <button type="button" class="hud-btn active" data-view-btn="interior">Dalam Studio</button>
+        <button type="button" class="hud-btn" data-view-btn="exterior">Gedung</button>
+        <span style="opacity:.25;padding:0 2px;">|</span>
+        <button type="button" class="hud-btn" id="followBtn">Kamera Ikut Agen</button>
+        <button type="button" class="hud-btn accent-outline active" id="toggleDrawerBtn">Panel Agen &amp; Skill</button>
+      </div>
+    </header>
+
+    <div class="mini-hint">Drag: Putar 3D · Scroll: Zoom · Klik badge nama untuk fokus agen</div>
+
+    <!-- Right Collapsible Studio Drawer (18 Agen · 10 Skill · Dual-Mode Workspace) -->
+    <aside id="studioDrawer" class="drawer" aria-label="Panel Agen dan Skill">
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab active" data-dtab="agents">18 Agen</button>
+        <button type="button" class="drawer-tab" data-dtab="skills">10 Skill</button>
+        <button type="button" class="drawer-tab" data-dtab="workspace">Workspace</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </aside>
+
+    <!-- Bottom Floating Dock (Floors, Quick Rooms, 3 Architectural Themes) -->
+    <footer class="hud-bottom">
+      <div style="display:flex;flex-direction:column;gap:6px;pointer-events:auto;">
+        <div id="roomBar" class="hud-group room-bar"></div>
+        <div class="hud-group floor-pills">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);padding:0 4px;">LANTAI</span>
+          <button type="button" class="hud-btn" data-floor-btn="all">Semua</button>
+          <button type="button" class="hud-btn active" data-floor-btn="0">01 · Studio</button>
+          <button type="button" class="hud-btn" data-floor-btn="1">02 · Mezzanine</button>
+          <button type="button" class="hud-btn" data-floor-btn="2">03 · Rooftop</button>
+        </div>
+      </div>
+
+      <div class="hud-group theme-pills">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);padding:0 4px;">TEMA</span>
+        <button type="button" class="hud-btn active" data-theme-btn="langit">Griya Langit</button>
+        <button type="button" class="hud-btn" data-theme-btn="senja">Menara Senja</button>
+        <button type="button" class="hud-btn" data-theme-btn="greenhouse">Greenhouse</button>
+      </div>
+    </footer>
+
+    <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <!-- Local Offline Three.js r147 + OrbitControls + Office Config & 3D Engine -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/OrbitControls.js"></script>
+  <script src="./office-config.js"></script>
+  <script src="./office-3d.js"></script>
+</body>
+</html>
