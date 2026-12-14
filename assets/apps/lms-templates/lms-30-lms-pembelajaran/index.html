@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LMS Pembelajaran</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* Layout: sidebar kaca tetap di desktop, navigasi bawah melayang di HP, latar putih dengan sorotan warna lembut */
+
+:root{
+
+  --bg:#ffffff; --ink:#0f1b2d; --muted:#5a6a7e; --line:rgba(15,27,45,.10);
+
+  --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.88); --glass-line:rgba(255,255,255,.85);
+
+  --accent:#0b6e6e; --accent-ink:#ffffff; --accent-soft:rgba(11,110,110,.10);
+
+  --warm:#c9801a; --ok:#177a4b; --bad:#b83a2e; --warn:#a86a00;
+
+  --ok-soft:rgba(23,122,75,.12); --bad-soft:rgba(184,58,46,.12); --warn-soft:rgba(201,128,26,.16);
+
+  --blob1:rgba(11,110,110,.18); --blob2:rgba(217,150,40,.16);
+
+  --shadow:0 8px 30px rgba(15,27,45,.08); --field:rgba(255,255,255,.9);
+
+  --f-display:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif;
+
+  --f-body:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+
+}
+
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+
+  --bg:#0a121e; --ink:#e7eef8; --muted:#92a3b8; --line:rgba(231,238,248,.12);
+
+  --glass:rgba(24,36,54,.62); --glass-strong:rgba(24,36,54,.92); --glass-line:rgba(255,255,255,.08);
+
+  --accent:#3cc0b8; --accent-ink:#04201f; --accent-soft:rgba(60,192,184,.14);
+
+  --warm:#e8a84a; --ok:#4cc58a; --bad:#ef7b6e; --warn:#e8a84a;
+
+  --ok-soft:rgba(76,197,138,.15); --bad-soft:rgba(239,123,110,.15); --warn-soft:rgba(232,168,74,.16);
+
+  --blob1:rgba(60,192,184,.16); --blob2:rgba(232,168,74,.10);
+
+  --shadow:0 8px 30px rgba(0,0,0,.35); --field:rgba(10,18,30,.6); color-scheme:dark}}
+
+:root[data-theme="dark"]{
+
+  --bg:#0a121e; --ink:#e7eef8; --muted:#92a3b8; --line:rgba(231,238,248,.12);
+
+  --glass:rgba(24,36,54,.62); --glass-strong:rgba(24,36,54,.92); --glass-line:rgba(255,255,255,.08);
+
+  --accent:#3cc0b8; --accent-ink:#04201f; --accent-soft:rgba(60,192,184,.14);
+
+  --warm:#e8a84a; --ok:#4cc58a; --bad:#ef7b6e; --warn:#e8a84a;
+
+  --ok-soft:rgba(76,197,138,.15); --bad-soft:rgba(239,123,110,.15); --warn-soft:rgba(232,168,74,.16);
+
+  --blob1:rgba(60,192,184,.16); --blob2:rgba(232,168,74,.10);
+
+  --shadow:0 8px 30px rgba(0,0,0,.35); --field:rgba(10,18,30,.6); color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink)}
+
+#lmsRoot,#lmsRoot *{box-sizing:border-box}
+
+#lmsRoot{position:fixed;inset:0;z-index:2147483000;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow:hidden}
+
+#lmsRoot::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+
+  radial-gradient(520px 420px at 6% 4%,var(--blob1),transparent 70%),
+
+  radial-gradient(560px 460px at 96% 10%,var(--blob2),transparent 70%),
+
+  radial-gradient(680px 520px at 72% 104%,var(--blob1),transparent 70%)}
+
+#lmsRoot h1,#lmsRoot h2,#lmsRoot h3{font-family:var(--f-display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+
+#lmsRoot button,#lmsRoot input,#lmsRoot select,#lmsRoot textarea{font:inherit}
+
+#lmsRoot :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+#lmsRoot a{color:var(--accent);font-weight:600}
+
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--glass-line);box-shadow:var(--shadow)}
+
+
+
+
+
+/* login */
+
+.login-wrap{position:relative;height:100%;overflow:auto;display:grid;place-items:center;padding:24px 16px}
+
+.login{width:min(420px,100%);border-radius:24px;padding:30px 26px;display:flex;flex-direction:column;gap:18px}
+
+.brand{display:flex;align-items:center;gap:12px}
+
+.logo{width:42px;height:42px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:20px;flex:none;overflow:hidden}
+
+.logo img{width:100%;height:100%;object-fit:cover}
+
+.brand b{font-family:var(--f-display);font-size:19px;line-height:1.15;display:block}
+
+.brand small{color:var(--muted);font-size:12.5px}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--accent-soft)}
+
+.seg button{border:0;background:transparent;padding:9px;border-radius:9px;font-weight:600;color:var(--muted);cursor:pointer}
+
+.seg button.on{background:var(--glass-strong);color:var(--ink);box-shadow:0 1px 6px rgba(15,27,45,.10)}
+
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--accent-soft);margin-bottom:14px;max-width:100%}
+
+.tabs button{border:0;background:transparent;padding:8px 18px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer}
+
+.tabs button.on{background:var(--accent);color:var(--accent-ink)}
+
+.hint{font-size:12.5px;color:var(--muted);background:var(--warn-soft);border-radius:12px;padding:10px 12px;line-height:1.55}
+
+.hint code,.note code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+
+
+
+
+/* forms */
+
+.form{display:flex;flex-direction:column;gap:14px}
+
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+
+.fld input,.fld select,.fld textarea,.search,.sel select{background:var(--field);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-weight:500;color:var(--ink);width:100%;min-width:0}
+
+.fld input[type=checkbox],.fld input[type=radio]{width:auto}
+
+.fld textarea{min-height:92px;resize:vertical}
+
+.fld small{font-weight:500}
+
+.form-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 16px;border-radius:11px;cursor:pointer;white-space:nowrap}
+
+.btn:hover{filter:brightness(1.06)}
+
+.btn:disabled{opacity:.55;cursor:not-allowed}
+
+.btn.ghost{background:var(--accent-soft);color:var(--accent)}
+
+.btn.danger{background:var(--bad);color:#fff}
+
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}
+
+.ib{border:0;background:var(--accent-soft);color:var(--accent);width:32px;height:32px;border-radius:9px;display:inline-grid;place-items:center;cursor:pointer;flex:none}
+
+.ib.bad{background:var(--bad-soft);color:var(--bad)}
+
+.ib svg,.btn svg,.nv svg,.bn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.err{color:var(--bad);font-size:13px;min-height:18px}
+
+
+
+
+
+/* shell */
+
+.shell{position:relative;display:grid;grid-template-columns:264px minmax(0,1fr);height:100%}
+
+.side{margin:14px 0 14px 14px;border-radius:22px;padding:18px 12px;display:flex;flex-direction:column;gap:3px;overflow:auto}
+
+.side .brand{padding:2px 8px 14px}
+
+.nv{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;padding:9px 12px;border-radius:12px;font-weight:600;color:var(--muted);cursor:pointer;text-align:left}
+
+.nv:hover{background:var(--accent-soft);color:var(--ink)}
+
+.nv.on{background:var(--accent);color:var(--accent-ink)}
+
+.who{margin-top:auto;padding:12px 10px 4px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+
+.who b{display:block;font-size:14px;overflow-wrap:anywhere}
+
+.who small{color:var(--muted)}
+
+.main{position:relative;overflow:auto;padding:24px clamp(16px,3vw,38px) 48px;min-width:0}
+
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:20px}
+
+.head h1{font-size:clamp(24px,3.4vw,32px);line-height:1.15}
+
+.head p{margin:4px 0 0;color:var(--muted)}
+
+.bnav{display:none}
+
+@media (max-width:820px){
+
+  .shell{grid-template-columns:minmax(0,1fr)}
+
+  .side{display:none}
+
+  .main{padding-bottom:128px}
+
+  .bnav{display:flex;position:fixed;z-index:5;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:7px;border-radius:22px;justify-content:space-between;gap:2px}
+
+  .bn{flex:1;min-width:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:15px;font-size:10.5px;font-weight:600;color:var(--muted);cursor:pointer}
+
+  .bn.on{background:var(--accent);color:var(--accent-ink)}
+
+  .bn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+}
+
+
+
+
+
+/* content */
+
+.card{border-radius:18px;padding:18px;min-width:0}
+
+.card h3{font-size:17px;margin-bottom:12px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+
+.stat{border-radius:16px;padding:14px 16px}
+
+.stat small{color:var(--muted);font-weight:600;font-size:12.5px;display:block}
+
+.stat b{font-family:var(--f-display);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+
+.stat em{font-style:normal;color:var(--muted);font-size:12px;display:block}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+
+.bar{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+
+.bar .search{flex:1 1 220px;max-width:340px}
+
+.sel{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--muted)}
+
+.sel select{width:auto;max-width:100%}
+
+.tw{overflow-x:auto;border-radius:16px}
+
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:11px 14px;white-space:nowrap}
+
+td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:middle}
+
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+
+td .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+
+td small,.sub{color:var(--muted)}
+
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.mute{background:var(--line);color:var(--muted)}
+
+.empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
+
+.hbar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 28px;gap:10px;align-items:center;margin:9px 0;font-size:13.5px}
+
+.hbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.hbar div{height:9px;border-radius:9px;background:var(--accent-soft);overflow:hidden}
+
+.hbar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+
+.hbar b{text-align:right;font-variant-numeric:tabular-nums}
+
+.prog{height:8px;border-radius:8px;background:var(--accent-soft);overflow:hidden}
+
+.prog i{display:block;height:100%;background:var(--accent);border-radius:8px}
+
+.li{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+
+.li:first-of-type{border-top:0;padding-top:0}
+
+.li b{display:block}.li small{color:var(--muted)}
+
+.course h3{margin:6px 0 4px}
+
+.course p{color:var(--muted);margin:0 0 12px;font-size:14px}
+
+.prose{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.chk-list{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
+
+.chk{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;background:var(--accent-soft);font-weight:500;color:var(--ink)}
+
+.chk small{margin-left:auto;color:var(--muted)}
+
+.q{padding:14px 0;border-top:1px solid var(--line)}
+
+.q:first-child{border-top:0}
+
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer}
+
+.opt:hover{background:var(--accent-soft)}
+
+.timer{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--glass-strong);border:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums}
+
+.score{font-family:var(--f-display);font-size:56px;line-height:1;text-align:center;color:var(--accent)}
+
+.cb{display:flex;align-items:center;gap:10px;font-weight:500;color:var(--ink);padding:6px 0}
+
+.cb input{width:auto}
+
+
+
+
+
+/* materi: lampiran & embed */
+
+.lamp{display:flex;flex-direction:column;gap:10px}
+
+.lrow{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--accent-soft)}
+
+.lrow .lt{grid-column:1}.lrow .lj{grid-column:2}.lrow .lu{grid-column:1 / 3;min-height:44px}.lrow button{grid-column:3;grid-row:1}
+
+.lrow select,.lrow input,.lrow textarea{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink);width:100%;min-width:0;font-weight:500}
+
+@media (max-width:560px){.lrow{grid-template-columns:minmax(0,1fr) auto}.lrow .lt{grid-column:1}.lrow .lj{grid-column:1}.lrow .lu{grid-column:1 / 2}.lrow button{grid-column:2;grid-row:1}}
+
+.blk{display:flex;flex-direction:column;gap:8px;margin:0 0 18px}
+
+.blk-t{font-weight:700;font-family:var(--f-display);font-size:16px}
+
+.embed{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:14px;overflow:hidden;background:var(--line)}
+
+.embed.doc{aspect-ratio:4/3}
+
+.embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+.blk video,.blk img{max-width:100%;border-radius:14px;display:block}
+
+.linkbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+.linkbtn{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--accent-soft);text-decoration:none;overflow-wrap:anywhere}
+
+
+
+
+
+/* modal & toast */
+
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(10,20,35,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+
+.sheet{width:min(520px,100%);max-height:calc(100% - 8px);overflow:auto;border-radius:22px;padding:20px;background:var(--glass-strong)}
+
+.sheet.wide{width:min(860px,100%)}
+
+.sh-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+
+.sh-head h3{font-size:19px}
+
+.icon-btn{border:0;background:var(--accent-soft);color:var(--accent);width:34px;height:34px;border-radius:10px;font-size:20px;line-height:1;cursor:pointer;flex:none}
+
+.toast{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px);padding:11px 18px;border-radius:13px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;box-shadow:var(--shadow)}
+
+.toast.err{background:var(--bad);color:#fff}
+
+@media (min-width:821px){.toast{bottom:28px}}
+
+.boot{position:relative;height:100%;display:grid;place-items:center;color:var(--muted);padding:20px;text-align:center}
+
+.logo-prev{width:64px;height:64px;border-radius:14px;object-fit:cover;border:1px solid var(--line)}
+
+/* area cetak laporan (hanya tampil saat mencetak) */
+
+#printArea{display:none}
+
+@media print{
+
+  @page{margin:16mm}
+
+  body.lms-printing > *:not(#printArea){display:none!important}
+
+  body.lms-printing #printArea{display:block!important;background:#fff;color:#000;font:12pt/1.45 system-ui,'Segoe UI',sans-serif}
+
+  #printArea .pr-head{display:flex;gap:14px;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
+
+  #printArea .pr-head img{width:64px;height:64px;object-fit:contain}
+
+  #printArea .pr-head b{font-size:15pt}
+
+  #printArea h2{font-size:14pt;margin:8px 0 2px;text-align:center}
+
+  #printArea p{margin:2px 0}
+
+  #printArea table{width:100%;border-collapse:collapse;margin:10px 0}
+
+  #printArea th,#printArea td{border:1px solid #333;padding:5px 8px;font-size:10.5pt;text-align:left}
+
+  #printArea .n{text-align:right}
+
+  #printArea .pr-sign{display:flex;justify-content:space-between;gap:24px;margin-top:28px;break-inside:avoid}
+
+}
+
+@media (prefers-reduced-motion:reduce){#lmsRoot *{transition:none!important;animation:none!important}}
+
+</style>
+
+
+
+
+
+<script>
+
+/* Penjaga: tampilkan pesan jika skrip utama gagal jalan (mis. diubah oleh editor Blogger) */
+
+(function(){function show(m){var r=document.getElementById('lmsRoot');if(r&&/Memuat aplikasi/.test(r.textContent)){r.innerHTML='<div class="boot" style="text-align:center;padding:24px"><b>Aplikasi gagal dimuat</b><br><small>'+String(m).replace(/</g,'&lt;')+'</small></div>';}}
+
+window.addEventListener('error',function(e){show(e.message||'Kesalahan skrip');});
+
+window.addEventListener('unhandledrejection',function(e){show(e.reason&&e.reason.message||e.reason);});
+
+setTimeout(function(){show('Skrip utama tidak berjalan. Pastikan seluruh kode ditempel utuh dan browser mendukung modul JavaScript.');},8000);})();
+
+</script>
+
+<div id="lmsRoot"><div class="boot">Memuat aplikasi…</div><div id="modalRoot"></div></div>
+
+
+
+
+
+<script type="module">
+
+//<![CDATA[
+
+// ============ KONFIGURASI APLIKASI ============
+
+const IS_PREVIEW = true; // Set false JIKA SUDAH TERHUBUNG KE SUPABASE
+
+// PASTE SUPABASE URL & ANON KEY ANDA DI SINI
+
+const SUPABASE_URL = "URL_SUPABASE_ANDA";
+
+const SUPABASE_ANON_KEY = "ANON_KEY_ANDA";
+
+const SUPABASE_CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+
+const XLSX_CDN = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; // dimuat hanya saat import Excel
+
+const DEMO_ADMIN = { email: "admin@lms.com", password: "admin123" }; // hanya berlaku saat IS_PREVIEW = true
+
+const APP_NAME_DEFAULT = "Akademi Nusantara";
+
+const DEFAULT_SISWA_PASSWORD = "siswa123"; // password bawaan jika kolom password kosong saat import
+
+
+
+
+
+// ============ UTIL ============
+
+const $ = (s, r = document) => r.querySelector(s);
+
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+const ROOT = $('#lmsRoot');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+
+const fmtDate = d => d ? new Date(d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+
+const fmtDT = d => d ? new Date(d).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
+
+const toLocalInput = d => { if (!d) return ''; const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
+
+const todayStr = () => { const x = new Date(); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+
+const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+
+const fmtN = v => v == null ? '-' : (Math.round(v * 10) / 10).toString();
+
+const safeUrl = u => /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '';
+
+const safeImg = u => /^(https?:\/\/|data:image\/)/i.test(String(u || '').trim()) ? String(u).trim() : '';
+
+const errMsg = e => { const m = (e && (e.message || e.msg)) || String(e); if (e && e.code === '23505') return 'Data sudah ada (duplikat).'; if (/Failed to fetch|NetworkError/i.test(m)) return 'Tidak dapat terhubung ke server.'; return m; };
+
+const ROLE_LABEL = { admin: 'Administrator', guru: 'Guru', siswa: 'Siswa' };
+
+const LETTERS = ['a', 'b', 'c', 'd', 'e'];
+
+
+
+
+
+const IC = {
+
+  dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
+
+  school: '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/>',
+
+  mapel: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 8h7"/>',
+
+  materi: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+
+  tugas: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/>',
+
+  absen: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+
+  rekap: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+
+  nilai: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+
+  out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/>',
+
+  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+
+  plus: '<path d="M12 5v14M5 12h14"/>',
+
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+
+  print: '<path d="M7 9V3h10v6M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v7H7z"/>',
+
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'
+
+};
+
+const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
+
+
+
+
+
+// ============ DATA LAYER (Supabase / Memori Preview) ============
+
+let sb = null;
+
+const mem = {};
+
+const TABLES = ['classes', 'users', 'courses', 'materials', 'material_progress', 'assignments', 'submissions', 'quizzes', 'quiz_questions', 'quiz_attempts', 'attendance', 'settings'];
+
+TABLES.forEach(t => mem[t] = []);
+
+const CASCADE = {
+
+  classes: [['courses', 'kelas_id']],
+
+  courses: [['materials', 'course_id'], ['assignments', 'course_id'], ['quizzes', 'course_id'], ['attendance', 'course_id']],
+
+  users: [['submissions', 'siswa_id'], ['quiz_attempts', 'siswa_id'], ['material_progress', 'siswa_id'], ['attendance', 'siswa_id']],
+
+  materials: [['material_progress', 'material_id']],
+
+  assignments: [['submissions', 'assignment_id']],
+
+  quizzes: [['quiz_questions', 'quiz_id'], ['quiz_attempts', 'quiz_id']]
+
+};
+
+const clone = o => JSON.parse(JSON.stringify(o));
+
+const cmp = (a, b) => (typeof a === 'number' && typeof b === 'number') ? a - b : String(a ?? '').localeCompare(String(b ?? ''));
+
+const matchF = (x, f) => Object.entries(f).every(([k, v]) => Array.isArray(v) ? v.includes(x[k]) : x[k] === v);
+
+const dupMsg = (t, row, id) => {
+
+  if (t === 'users' && mem.users.some(u => u.id !== id && u.username.toLowerCase() === String(row.username).toLowerCase())) return 'Username sudah dipakai.';
+
+  if (t === 'classes' && mem.classes.some(k => k.id !== id && k.nama.toLowerCase() === String(row.nama).toLowerCase())) return 'Nama kelas sudah ada.';
+
+  if (t === 'courses' && mem.courses.some(c => c.id !== id && c.kelas_id === row.kelas_id && c.kode.toLowerCase() === String(row.kode).toLowerCase())) return 'Kode mapel sudah dipakai di kelas tersebut.';
+
+  return '';
+
+};
+
+
+
+
+
+// kolom password tidak pernah ikut dibaca kembali dari tabel users
+
+const selCols = t => t === 'users' ? 'id,username,nama_lengkap,role,email,status,created_at,kelas_id,nip' : '*';
+
+const DB = {
+
+  async list(t, f = {}, order) {
+
+    if (Object.values(f).some(v => Array.isArray(v) && !v.length)) return [];
+
+    if (IS_PREVIEW) {
+
+      let r = mem[t].filter(x => matchF(x, f));
+
+      if (t === 'users') r = r.map(({ password, ...u }) => u);
+
+      if (order) r = [...r].sort((a, b) => (order.asc === false ? -1 : 1) * cmp(a[order.col], b[order.col]));
+
+      return clone(r);
+
+    }
+
+    // daftar id yang panjang dipecah agar URL permintaan tidak terlalu panjang
+
+    const big = Object.entries(f).find(([, v]) => Array.isArray(v) && v.length > 100);
+
+    if (big) {
+
+      const parts = []; for (let i = 0; i < big[1].length; i += 100) parts.push(DB.list(t, { ...f, [big[0]]: big[1].slice(i, i + 100) }, order));
+
+      let r = (await Promise.all(parts)).flat();
+
+      if (order) r = r.sort((a, b) => (order.asc === false ? -1 : 1) * cmp(a[order.col], b[order.col]));
+
+      return r;
+
+    }
+
+    // Supabase membatasi 1000 baris per permintaan, jadi data dibaca per halaman
+
+    const out = [];
+
+    for (let from = 0; ; from += 1000) {
+
+      let q = sb.from(t === 'users' ? 'users_public' : t).select('*');
+
+      for (const [k, v] of Object.entries(f)) q = Array.isArray(v) ? q.in(k, v) : (v === null ? q.is(k, null) : q.eq(k, v));
+
+      q = order ? q.order(order.col, { ascending: order.asc !== false }).order('id') : q.order('id');
+
+      const { data, error } = await q.range(from, from + 999);
+
+      if (error) throw error;
+
+      out.push(...(data || []));
+
+      if (!data || data.length < 1000) break;
+
+    }
+
+    return out;
+
+  },
+
+  async insert(t, row) {
+
+    row = { ...row };
+
+    if (IS_PREVIEW) {
+
+      const d = dupMsg(t, row); if (d) throw new Error(d);
+
+      row.id = row.id || uid(); row.created_at = row.created_at || new Date().toISOString();
+
+      mem[t].push(row); return clone(row);
+
+    }
+
+    const { data, error } = await sb.from(t).insert(row).select(selCols(t)).single();
+
+    if (error) throw error;
+
+    return data;
+
+  },
+
+  async insertMany(t, rows) {
+
+    if (!rows.length) return 0;
+
+    if (IS_PREVIEW) { for (const r of rows) await DB.insert(t, r); return rows.length; }
+
+    for (let i = 0; i < rows.length; i += 100) { const { error } = await sb.from(t).insert(rows.slice(i, i + 100)); if (error) throw error; }
+
+    return rows.length;
+
+  },
+
+  async update(t, id, patch) {
+
+    if (IS_PREVIEW) {
+
+      const r = mem[t].find(x => x.id === id); if (!r) throw new Error('Data tidak ditemukan.');
+
+      const d = dupMsg(t, { ...r, ...patch }, id); if (d) throw new Error(d);
+
+      Object.assign(r, patch); return clone(r);
+
+    }
+
+    const { data, error } = await sb.from(t).update(patch).eq('id', id).select(selCols(t)).single();
+
+    if (error) throw error;
+
+    return data;
+
+  },
+
+  async remove(t, id) {
+
+    if (IS_PREVIEW) {
+
+      (CASCADE[t] || []).forEach(([ct, col]) => mem[ct].filter(x => x[col] === id).forEach(x => DB.remove(ct, x.id)));
+
+      if (t === 'users') mem.courses.forEach(c => { if (c.guru_id === id) c.guru_id = null; });
+
+      if (t === 'classes') mem.users.forEach(u => { if (u.kelas_id === id) u.kelas_id = null; });
+
+      mem[t] = mem[t].filter(x => x.id !== id); return;
+
+    }
+
+    const { error } = await sb.from(t).delete().eq('id', id);
+
+    if (error) throw error;
+
+  }
+
+};
+
+const L = (t, f, o) => DB.list(t, f, o);
+
+
+
+
+
+// ============ PENGATURAN & HAK AKSES GURU ============
+
+const AKSES_DEFAULT = { materi: true, tugas: true, kuis: true, absensi: true, hapus_absen: true, rekap: true };
+
+const AKSES_LABEL = { materi: 'Mengelola materi', tugas: 'Mengelola tugas', kuis: 'Mengelola kuis', absensi: 'Mengelola absensi', hapus_absen: 'Menghapus data absensi', rekap: 'Melihat rekap nilai' };
+
+const S = {
+
+  role: null, user: null, page: 'dashboard', course: null, asTab: 'tugas', absDate: todayStr(), loginTab: 'user', fKelasS: '', fKelasM: '',
+
+  settings: { nama_sekolah: APP_NAME_DEFAULT, logo_url: '', alamat: '', kepala_sekolah: '', nip_kepala: '', telepon: '', tahun_ajaran: '', akses_guru: { ...AKSES_DEFAULT } }
+
+};
+
+const can = p => S.role === 'admin' || (S.settings.akses_guru || {})[p] !== false;
+
+async function loadSettings() { const s = (await L('settings'))[0]; if (s) S.settings = { ...S.settings, ...s, akses_guru: { ...AKSES_DEFAULT, ...(s.akses_guru || {}) } }; }
+
+
+
+
+
+// ============ DATA AWAL ============
+
+function buildSeed() {
+
+  const now = Date.now(), D = 864e5, iso = t => new Date(t).toISOString();
+
+  const k1 = { id: uid(), nama: 'X IPA 1', tingkat: 'X', tahun_ajaran: '2026/2027' };
+
+  const k2 = { id: uid(), nama: 'X IPA 2', tingkat: 'X', tahun_ajaran: '2026/2027' };
+
+  const U = (username, password, nama, role, email, kelas, nip) => ({ id: uid(), username, password, nama_lengkap: nama, role, email, status: 'aktif', kelas_id: kelas ? kelas.id : null, nip: nip || null });
+
+  const g1 = U('guru001', 'guru123', 'Budi Santoso, S.Pd', 'guru', 'budi@contoh.sch.id', null, '198503122010011005');
+
+  const g2 = U('guru002', 'guru123', 'Sari Wulandari, M.Pd', 'guru', 'sari@contoh.sch.id', null, '198807202012012003');
+
+  const s1 = U('siswa001', 'siswa123', 'Ayu Lestari', 'siswa', 'ayu@contoh.sch.id', k1);
+
+  const s2 = U('siswa002', 'siswa123', 'Rizky Pratama', 'siswa', 'rizky@contoh.sch.id', k1);
+
+  const s3 = U('siswa003', 'siswa123', 'Dewi Anggraini', 'siswa', 'dewi@contoh.sch.id', k1);
+
+  const s4 = U('siswa004', 'siswa123', 'Fajar Nugroho', 'siswa', 'fajar@contoh.sch.id', k2);
+
+  const c1 = { id: uid(), kode: 'MTK', nama: 'Matematika', deskripsi: 'Bilangan, aljabar dasar, dan logika berhitung.', kelas_id: k1.id, guru_id: g1.id };
+
+  const c2 = { id: uid(), kode: 'BIN', nama: 'Bahasa Indonesia', deskripsi: 'Membaca kritis, menulis teks, dan tata bahasa.', kelas_id: k1.id, guru_id: g2.id };
+
+  const c3 = { id: uid(), kode: 'MTK', nama: 'Matematika', deskripsi: 'Bilangan, aljabar dasar, dan logika berhitung.', kelas_id: k2.id, guru_id: g1.id };
+
+  const M = (c, judul, konten, lampiran, urutan) => ({ id: uid(), course_id: c.id, judul, tipe: 'campuran', konten, lampiran, urutan });
+
+  const m1 = M(c1, 'Pengenalan Bilangan Bulat', 'Bilangan bulat terdiri dari bilangan positif, nol, dan bilangan negatif.\n\nContoh: -3, 0, 7. Garis bilangan membantu membandingkan dua bilangan bulat: semakin ke kanan, semakin besar nilainya.', [{ tipe: 'youtube', judul: 'Video penjelasan', isi: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' }, { tipe: 'teks', judul: 'Catatan penting', isi: 'Perhatikan tanda negatif saat mengurangkan dua bilangan.' }], 1);
+
+  const m2 = M(c1, 'Operasi Hitung Bilangan Bulat', 'Pelajari penjumlahan, pengurangan, perkalian, dan pembagian bilangan bulat.', [{ tipe: 'link', judul: 'Artikel pendukung', isi: 'https://id.wikipedia.org/wiki/Bilangan_bulat' }, { tipe: 'dokumen', judul: 'Ringkasan materi (PDF)', isi: 'https://example.com/ringkasan-bilangan-bulat.pdf' }], 2);
+
+  const m3 = M(c1, 'Lembar Latihan Soal', 'Kerjakan latihan berikut sebelum kuis.', [{ tipe: 'dokumen', judul: 'Lembar latihan', isi: 'https://example.com/latihan-bilangan-bulat.pdf' }], 3);
+
+  const m4 = M(c2, 'Struktur Teks Eksposisi', 'Teks eksposisi terdiri dari tiga bagian: tesis (pernyataan pendapat), argumentasi (alasan dan data), dan penegasan ulang.', [{ tipe: 'link', judul: 'Contoh teks eksposisi', isi: 'https://example.com/contoh-eksposisi' }], 1);
+
+  const m5 = M(c3, 'Pengenalan Bilangan Bulat', 'Materi pengantar untuk kelas X IPA 2.', [], 1);
+
+  const A = (c, judul, desk, days, maks, target) => ({ id: uid(), course_id: c.id, judul, deskripsi: desk, deadline: iso(now + days * D), nilai_maks: maks, target_siswa: target || null });
+
+  const a1 = A(c1, 'Latihan 1: Operasi Bilangan Bulat', 'Kerjakan 10 soal pada lembar latihan dan tuliskan langkah penyelesaiannya.', -2, 100);
+
+  const a2 = A(c1, 'Tugas Remedial: Garis Bilangan', 'Khusus siswa yang diberi tugas ini: gambarkan 5 pasangan bilangan pada garis bilangan.', 5, 100, [s1.id, s2.id]);
+
+  const a3 = A(c2, 'Menulis Teks Eksposisi', 'Tulis teks eksposisi 3 paragraf bertema lingkungan sekolah.', 7, 100);
+
+  const submissions = [
+
+    { id: uid(), assignment_id: a1.id, siswa_id: s1.id, jawaban: 'Semua soal sudah saya kerjakan, hasil lengkap ada di tautan.', link_file: 'https://example.com/ayu-latihan1.pdf', nilai: 88, feedback: 'Langkah penyelesaian rapi. Periksa lagi soal nomor 7.', submitted_at: iso(now - 3 * D) },
+
+    { id: uid(), assignment_id: a1.id, siswa_id: s2.id, jawaban: 'Berikut jawaban saya.', link_file: '', nilai: null, feedback: '', submitted_at: iso(now - 2.5 * D) }
+
+  ];
+
+  const q1 = { id: uid(), course_id: c1.id, judul: 'Kuis Bab 1: Bilangan Bulat', durasi_menit: 10, jumlah_opsi: 4, target_siswa: null };
+
+  const Q = (qz, p, opts, k) => ({ id: uid(), quiz_id: qz.id, pertanyaan: p, opsi_a: opts[0] ?? null, opsi_b: opts[1] ?? null, opsi_c: opts[2] ?? null, opsi_d: opts[3] ?? null, opsi_e: opts[4] ?? null, jawaban_benar: k, bobot: 1 });
+
+  const qs = [Q(q1, 'Hasil dari -5 + 8 adalah…', ['-13', '3', '13', '-3'], 'b'), Q(q1, 'Bilangan bulat terkecil di antara pilihan berikut adalah…', ['-2', '0', '-9', '4'], 'c'), Q(q1, 'Hasil dari 6 × (-4) adalah…', ['24', '-24', '10', '-10'], 'b'), Q(q1, 'Nilai |-7| sama dengan…', ['-7', '0', '7', '14'], 'c')];
+
+  const q2 = { id: uid(), course_id: c1.id, judul: 'Kuis Cepat: Garis Bilangan (5 pilihan)', durasi_menit: 5, jumlah_opsi: 5, target_siswa: null };
+
+  qs.push(Q(q2, 'Bilangan yang terletak tepat di antara -4 dan 2 adalah…', ['-2', '-1', '0', '1', '3'], 'b'), Q(q2, 'Urutan naik yang benar adalah…', ['-3, -1, 0, 2', '0, -1, -3, 2', '2, 0, -1, -3', '-1, -3, 0, 2', '-3, 0, -1, 2'], 'a'));
+
+  const attempts = [{ id: uid(), quiz_id: q1.id, siswa_id: s1.id, skor: 75, jawaban: { [qs[0].id]: 'b', [qs[1].id]: 'c', [qs[2].id]: 'a', [qs[3].id]: 'c' }, submitted_at: iso(now - 1 * D) }];
+
+  const att = [[s1, 'hadir'], [s2, 'hadir'], [s3, 'izin']].map(([s, st]) => ({ id: uid(), course_id: c1.id, siswa_id: s.id, tanggal: todayStr(), status: st }));
+
+  const prog = [{ id: uid(), material_id: m1.id, siswa_id: s1.id, selesai: true, completed_at: iso(now - 3 * D) }];
+
+  return {
+
+    settings: [{ id: uid(), nama_sekolah: APP_NAME_DEFAULT, logo_url: '', alamat: 'Jl. Pendidikan No. 1, Jakarta', kepala_sekolah: 'Drs. Ahmad Fauzi, M.Pd', nip_kepala: '196805121994031005', telepon: '(021) 555-0123', tahun_ajaran: '2026/2027', akses_guru: { ...AKSES_DEFAULT } }],
+
+    classes: [k1, k2], users: [g1, g2, s1, s2, s3, s4], courses: [c1, c2, c3], materials: [m1, m2, m3, m4, m5], material_progress: prog, assignments: [a1, a2, a3], submissions, quizzes: [q1, q2], quiz_questions: qs, quiz_attempts: attempts, attendance: att
+
+  };
+
+}
+
+function loadMem(seed) {
+
+  let i = 0; const base = Date.now() - 1e6;
+
+  TABLES.forEach(t => { mem[t] = (seed[t] || []).map(r => ({ created_at: new Date(base + (i++) * 1000).toISOString(), ...r })); });
+
+}
+
+
+
+
+
+async function autoSetupDatabase() {
+
+  if (IS_PREVIEW) { loadMem(buildSeed()); return; }
+
+  // Produksi: jika tabel users masih kosong, buat kelas contoh + akun awal (guru & siswa) + pengaturan.
+
+  // Data contoh mapel/materi/tugas/kuis hanya untuk mode preview dan tidak pernah masuk ke Supabase.
+
+  const { data: kosong, error } = await sb.rpc('lms_users_empty');
+
+  if (error) throw error;
+
+  if (kosong) {
+
+    const s = buildSeed();
+
+    const { error: e2 } = await sb.rpc('seed_starter', { p_kelas: s.classes, p_users: s.users });
+
+    if (e2) throw e2;
+
+  }
+
+  const { data: st, error: e3 } = await sb.from('settings').select('id').limit(1);
+
+  if (e3) throw e3;
+
+  if (!st || !st.length) await sb.from('settings').insert({ nama_sekolah: APP_NAME_DEFAULT, akses_guru: AKSES_DEFAULT });
+
+}
+
+
+
+
+
+// ============ PWA (1 FILE) ============
+
+function setupPWA() {
+
+  try {
+
+    const icon = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0b6e6e"/><path d="M40 78l56-28 56 28-56 28z" fill="#fff"/><path d="M68 94v34c0 8 12 16 28 16s28-8 28-16V94l-28 14z" fill="#fff" opacity=".85"/></svg>');
+
+    const manifest = { name: APP_NAME_DEFAULT + ' LMS', short_name: 'LMS', start_url: location.href.split('#')[0], display: 'standalone', background_color: '#ffffff', theme_color: '#0b6e6e', icons: [{ src: icon, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' }, { src: icon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }] };
+
+    const uri = 'data:application/manifest+json;base64,' + btoa(unescape(encodeURIComponent(JSON.stringify(manifest))));
+
+    const add = (tag, attrs) => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); document.head.appendChild(e); };
+
+    add('link', { rel: 'manifest', href: uri });
+
+    add('meta', { name: 'theme-color', content: '#0b6e6e' });
+
+    add('link', { rel: 'apple-touch-icon', href: icon });
+
+  } catch (e) { console.warn('PWA manifest gagal', e); }
+
+  try {
+
+    if ('serviceWorker' in navigator) {
+
+      const sw = `const C='lms-shell-v2';
+
+self.addEventListener('install',e=>self.skipWaiting());
+
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.hostname.endsWith('supabase.co'))return;
+
+e.respondWith(fetch(r).then(res=>{if(res&&res.status===200){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp)).catch(()=>{});}return res;}).catch(()=>caches.match(r)));});`;
+
+      const url = URL.createObjectURL(new Blob([sw], { type: 'text/javascript' }));
+
+      navigator.serviceWorker.register(url).catch(() => { });
+
+    }
+
+  } catch (e) { /* service worker tidak tersedia di lingkungan ini */ }
+
+}
+
+
+
+
+
+// ============ AUTH ============
+
+const SKEY = 'lms_session_v2';
+
+const saveSession = () => { try { localStorage.setItem(SKEY, JSON.stringify({ role: S.role, user: S.user })); } catch (e) { } };
+
+const clearSession = () => { try { localStorage.removeItem(SKEY); } catch (e) { } };
+
+
+
+
+
+async function loginUser(username, password) {
+
+  if (IS_PREVIEW) {
+
+    const u = mem.users.find(x => x.username.toLowerCase() === username.toLowerCase() && x.password === password && x.status === 'aktif');
+
+    if (!u) throw new Error('Username atau password salah.');
+
+    const { password: _p, ...r } = u; return clone(r);
+
+  }
+
+  const { data, error } = await sb.rpc('login_user', { p_username: username, p_password: password });
+
+  if (error) throw error;
+
+  if (!data || !data.id) throw new Error('Username atau password salah.');
+
+  return data;
+
+}
+
+async function loginAdmin(email, password) {
+
+  if (IS_PREVIEW) {
+
+    if (email.toLowerCase() === DEMO_ADMIN.email && password === DEMO_ADMIN.password) return { id: 'admin-preview', nama_lengkap: 'Administrator', email };
+
+    throw new Error('Email atau password admin salah.');
+
+  }
+
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+  if (error) throw new Error('Email atau password admin salah.');
+
+  return { id: data.user.id, nama_lengkap: 'Administrator', email: data.user.email };
+
+}
+
+async function restoreSession() {
+
+  try {
+
+    const raw = localStorage.getItem(SKEY); if (!raw) return false;
+
+    const s = JSON.parse(raw); if (!s || !s.role || !s.user) return false;
+
+    if (s.role === 'admin' && !IS_PREVIEW) { const { data } = await sb.auth.getSession(); if (!data.session) return false; }
+
+    if (s.role !== 'admin') { const fresh = (await L('users', { id: s.user.id }))[0]; if (!fresh || fresh.status !== 'aktif') return false; s.user = fresh; }
+
+    S.role = s.role; S.user = s.user; return true;
+
+  } catch (e) { return false; }
+
+}
+
+async function logout() {
+
+  if (S.role === 'admin' && !IS_PREVIEW && sb) { try { await sb.auth.signOut(); } catch (e) { } }
+
+  clearSession(); S.role = null; S.user = null; S.page = 'dashboard'; S.course = null; renderLogin();
+
+}
+
+
+
+
+
+// ============ UI HELPERS ============
+
+let toastT;
+
+function toast(msg, kind = '') {
+
+  $$('.toast', ROOT).forEach(t => t.remove());
+
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; t.setAttribute('role', 'status'); ROOT.appendChild(t);
+
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 3400);
+
+}
+
+function openModal(title, body, opts = {}) {
+
+  const m = document.createElement('div'); m.className = 'modal';
+
+  m.innerHTML = `<div class="sheet glass {esc(title)}</h3><button class="icon-btn" data-act="closeModal" aria-label="Tutup">×</button></div><div class="sh-body">${body}</div></div>`;
+
+  m._onClose = opts.onClose; $('#modalRoot').appendChild(m); return m;
+
+}
+
+function closeModal() { const ms = $$('#modalRoot .modal'); const m = ms[ms.length - 1]; if (!m) return; if (m._onClose) m._onClose(); m.remove(); }
+
+function closeAllModals() { while ($('#modalRoot .modal')) closeModal(); }
+
+async function openLive(title, builder, opts = {}) {
+
+  const m = openModal(title, '<div class="boot" style="height:120px">Memuat…</div>', opts);
+
+  m.refresh = async () => { $('.sh-body', m).innerHTML = await builder(); };
+
+  try { await m.refresh(); } catch (e) { $('.sh-body', m).innerHTML = `<div class="empty">${esc(errMsg(e))}</div>`; }
+
+  return m;
+
+}
+
+async function refreshAll() {
+
+  for (const m of $$('#modalRoot .modal')) if (m.refresh) { try { await m.refresh(); } catch (e) { } }
+
+  await render();
+
+}
+
+
+
+
+
+// --- lampiran materi ---
+
+const LAMP_TYPES = [['youtube', 'Video YouTube (embed)'], ['video', 'Video file (.mp4 / .webm)'], ['link', 'Tautan / website'], ['dokumen', 'Dokumen (PDF / Google Drive)'], ['gambar', 'Gambar'], ['teks', 'Teks tambahan']];
+
+const lampRow = (r = {}) => `<div class="lrow"><select class="lt" aria-label="Jenis lampiran">${LAMP_TYPES.map(([v, l]) => `<option value="${v}" {l}</option>`).join('')}</select><input class="lj" placeholder="Judul lampiran (opsional)" value="{esc(r.isi || '')}</textarea><button type="button" class="ib bad" data-act="lampDel" title="Hapus lampiran" aria-label="Hapus lampiran">${ico('trash')}</button></div>`;
+
+
+
+
+
+function field(f) {
+
+  const v = f.v ?? '', req = f.req === false ? '' : 'required';
+
+  if (f.t === 'lampiran') return `<div class="fld"><span>{f.n}">{ico('plus')} Tambah lampiran</button><small>Untuk YouTube, tempel tautan biasa (watch, youtu.be, shorts) atau kode embed &lt;iframe …&gt; dari tombol Bagikan → Sematkan, nanti ditampilkan sebagai video yang bisa diputar langsung.</small></div>`;
+
+  if (f.t === 'targets') {
+
+    const tertentu = Array.isArray(f.v) && f.v.length;
+
+    return `<div class="fld tgt" data-n="${esc(f.n)}"><span>${esc(f.l)}</span><select class="tmode"><option value="semua" ${tertentu ? '' : 'selected'}>Semua siswa di kelas</option><option value="tertentu" ${tertentu ? 'selected' : ''}>Siswa tertentu saja</option></select><div class="chk-list tlist" ${tertentu ? '' : 'hidden'}>${(f.o || []).map(([id, nm]) => `<label class="chk"><input type="checkbox" value="${id}" ${(f.v || []).includes(id) ? 'checked' : ''}><span>${esc(nm)}</span></label>`).join('') || '<small>Belum ada siswa di kelas ini.</small>'}</div></div>`;
+
+  }
+
+  let inp;
+
+  if (f.t === 'textarea') inp = `<textarea name="${f.n}" {esc(f.ph || '')}">${esc(v)}</textarea>`;
+
+  else if (f.t === 'select') inp = `<select name="${f.n}" ${req}>${f.o.map(([val, lab]) => `<option value="${esc(val)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(lab)}</option>`).join('')}</select>`;
+
+  else { const type = { number: 'number', date: 'date', datetime: 'datetime-local', password: 'password' }[f.t] || 'text'; inp = `<input name="{type}" value="${esc(f.t === 'datetime' ? toLocalInput(v) : v)}" {esc(f.ph || '')}" ${f.t === 'number' ? 'step="any"' : ''} ${f.t === 'password' ? 'autocomplete="new-password"' : ''}>`; }
+
+  return `<label class="fld">{inp}</label>`;
+
+}
+
+function openForm(title, fields, onSave, label = 'Simpan', wide = false) {
+
+  const m = openModal(title, `<form class="form" novalidate>{esc(label)}</button></div></form>`, { wide });
+
+  const f = $('form', m);
+
+  f.addEventListener('change', e => { if (e.target.classList.contains('tmode')) { const l = $('.tlist', e.target.closest('.tgt')); if (l) l.hidden = e.target.value !== 'tertentu'; } });
+
+  f.addEventListener('submit', async e => {
+
+    e.preventDefault();
+
+    for (const x of fields) { if (x.t === 'lampiran' || x.t === 'targets') continue; const el = f.elements[x.n]; if (el && el.required && !String(el.value).trim()) { toast(`${x.l} wajib diisi.`, 'err'); el.focus(); return; } }
+
+    const btn = $('button[type=submit]', f); btn.disabled = true;
+
+    try {
+
+      const o = {};
+
+      fields.forEach(x => {
+
+        if (x.t === 'lampiran') {
+
+          const rows = $$('.lrow', $(`[data-lamp="${x.n}"]`, f)).map(r => ({ tipe: $('.lt', r).value, judul: $('.lj', r).value.trim(), isi: $('.lu', r).value.trim() })).filter(r => r.isi);
+
+          rows.forEach(r => { if (r.tipe === 'youtube' && /<iframe/i.test(r.isi)) { const s = r.isi.match(/\ssrc\s*=\s*["']([^"']+)["']/i); r.isi = s ? s[1].replace(/&amp;/g, '&').trim() : r.isi; } });
+
+          rows.forEach(r => { if (r.tipe !== 'teks' && !safeUrl(r.isi)) throw new Error(`Lampiran "${r.judul || r.tipe}" harus berupa tautan yang diawali http:// atau https://`); });
+
+          o[x.n] = rows; return;
+
+        }
+
+        if (x.t === 'targets') {
+
+          const box = $(`[data-n="${x.n}"]`, f);
+
+          if ($('.tmode', box).value === 'tertentu') { const ids = $$('input:checked', box).map(i => i.value); if (!ids.length) throw new Error('Pilih minimal satu siswa penerima.'); o[x.n] = ids; } else o[x.n] = null;
+
+          return;
+
+        }
+
+        let v = f.elements[x.n].value;
+
+        if (x.t === 'number' || x.num) v = v === '' ? null : Number(v);
+
+        else if (x.t === 'datetime') v = v ? new Date(v).toISOString() : null;
+
+        else if (x.t === 'date') v = v || null;
+
+        else if (x.t !== 'password' && typeof v === 'string') v = v.trim();
+
+        o[x.n] = v;
+
+      });
+
+      await onSave(o); m.remove(); toast('Tersimpan'); await refreshAll();
+
+    } catch (err) { toast(errMsg(err), 'err'); btn.disabled = false; }
+
+  });
+
+  const first = $('input,select,textarea', f); if (first) first.focus();
+
+  return m;
+
+}
+
+function askConfirm(msg, fn) {
+
+  const m = openModal('Konfirmasi', `<p style="margin:0 0 6px">${esc(msg)}</p><div class="form-actions"><button class="btn ghost" data-act="closeModal">Batal</button><button class="btn danger" id="cfOk">Ya, lanjutkan</button></div>`);
+
+  $('#cfOk', m).onclick = async () => { try { await fn(); m.remove(); toast('Berhasil'); await refreshAll(); } catch (e) { toast(errMsg(e), 'err'); } };
+
+}
+
+const head = (t, sub = '', actions = '') => `<div class="head"><div><h1>${esc(t)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div><div class="bar" style="margin:0">${actions}</div></div>`;
+
+const empty = m => `<div class="empty">${esc(m)}</div>`;
+
+const stat = (l, v, s = '') => `<div class="stat glass"><small>{esc(v)}</b>${s ? `<em>${esc(s)}</em>` : ''}</div>`;
+
+const tag = (t, k = '') => `<span class="tag {esc(t)}</span>`;
+
+const ibtn = (act, id, icon, title, cls = '', extra = '') => `<button class="ib {act}" data-id="${esc(id)}" {esc(title)}" aria-label="{ico(icon)}</button>`;
+
+const kelasOpts = (kl, blank) => [['', blank], ...kl.map(k => [k.id, k.nama])];
+
+
+
+
+
+// --- embed lampiran ---
+
+const ytId = u => { const m = String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
+
+const driveEmbed = u => {
+
+  let m = u.match(/drive\.google\.com\/file\/d\/([^/?#]+)/); if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+
+  m = u.match(/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([^/?#]+)/); if (m) return `https://docs.google.com/{m[2]}/preview`;
+
+  return '';
+
+};
+
+function lampHtml(l) {
+
+  const url = safeUrl(l.isi), jd = l.judul ? `<div class="blk-t">${esc(l.judul)}</div>` : '';
+
+  const btn = (label) => url ? `<a class="linkbtn" href="{ico('link')}<span>${esc(label)}</span></a>` : '';
+
+  if (l.tipe === 'teks') return `<div class="blk">{esc(l.isi)}</div></div>`;
+
+  if (l.tipe === 'youtube') {
+
+    let id = ytId(url), src = id ? `https://www.youtube.com/embed/${id}` : '';
+
+    const em = url && url.match(/^https:\/\/(?:www\.)?(youtube\.com|youtube-nocookie\.com)\/embed\/[A-Za-z0-9_-]{11}(?:\?[^\s"'<>]*)?$/);
+
+    if (em) src = url;
+
+    return `<div class="blk">${src ? `<div class="embed"><iframe src="${esc(src)}" title="${esc(l.judul || 'YouTube video player')}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>` : ''}${btn('Tonton di YouTube')}</div>`;
+
+  }
+
+  if (l.tipe === 'video') return `<div class="blk">${url ? `<video controls preload="metadata" src="${esc(url)}"></video>` : ''}${btn('Buka video')}</div>`;
+
+  if (l.tipe === 'gambar') return `<div class="blk">${url ? `<img src="${esc(url)}" alt="${esc(l.judul || 'Gambar materi')}" loading="lazy">` : ''}</div>`;
+
+  if (l.tipe === 'dokumen') { const d = driveEmbed(url); return `<div class="blk">${d ? `<div class="embed doc"><iframe src="${esc(d)}" title="${esc(l.judul || 'Dokumen')}" loading="lazy"></iframe></div>` : ''}${btn('Buka dokumen')}</div>`; }
+
+  return `<div class="blk">{btn(l.judul || url || 'Buka tautan')}</div>`;
+
+}
+
+const materiHtml = m => `${m.konten ? `<div class="blk"><div class="prose">${esc(m.konten)}</div></div>` : ''}${(m.lampiran || []).map(lampHtml).join('')}` || empty('Materi ini belum memiliki isi.');
+
+
+
+
+
+// --- data helpers ---
+
+const siswaIn = async kelasId => kelasId ? L('users', { role: 'siswa', status: 'aktif', kelas_id: kelasId }, { col: 'nama_lengkap' }) : [];
+
+const applies = (item, sid) => !item.target_siswa || !item.target_siswa.length || item.target_siswa.includes(sid);
+
+async function usersMap() { return Object.fromEntries((await L('users')).map(u => [u.id, u])); }
+
+async function coursesForRole() {
+
+  const kl = await L('classes'), km = Object.fromEntries(kl.map(k => [k.id, k]));
+
+  let cs;
+
+  if (S.role === 'admin') cs = await L('courses', {}, { col: 'nama' });
+
+  else if (S.role === 'guru') cs = await L('courses', { guru_id: S.user.id }, { col: 'nama' });
+
+  else {
+
+    // data kelas siswa bisa berubah saat admin memindahkan kelas, jadi dibaca ulang
+
+    try { const me = (await L('users', { id: S.user.id }))[0]; if (me && me.status === 'aktif') S.user = { ...S.user, ...me }; } catch (e) { /* pakai data sesi */ }
+
+    cs = S.user.kelas_id ? await L('courses', { kelas_id: S.user.kelas_id }, { col: 'nama' }) : [];
+
+  }
+
+  return cs.map(c => ({ ...c, kelas_nama: km[c.kelas_id]?.nama || '-' })).sort((a, b) => (a.kelas_nama + a.nama).localeCompare(b.kelas_nama + b.nama));
+
+}
+
+function ensureCourse(cs) { if (!cs.find(c => c.id === S.course)) S.course = cs[0] ? cs[0].id : null; }
+
+function courseBar(cs, extra = '') {
+
+  ensureCourse(cs);
+
+  return `<div class="bar"><label class="sel">Mapel <select data-change="selCourse">${cs.map(c => `<option value="${c.id}" {esc(c.nama)} · ${esc(c.kelas_nama)}</option>`).join('')}</select></label>${extra}</div>`;
+
+}
+
+const curCourse = async () => (await L('courses', { id: S.course }))[0];
+
+async function computeGrades(cid, onlySiswa) {
+
+  const c = (await L('courses', { id: cid }))[0]; if (!c) return [];
+
+  const sis = (await siswaIn(c.kelas_id)).filter(s => !onlySiswa || s.id === onlySiswa);
+
+  const [as, qz, allAtt] = await Promise.all([L('assignments', { course_id: cid }), L('quizzes', { course_id: cid }), L('attendance', { course_id: cid })]);
+
+  const [subs, atts] = await Promise.all([L('submissions', { assignment_id: as.map(a => a.id) }), L('quiz_attempts', { quiz_id: qz.map(q => q.id) })]);
+
+  const days = new Set(allAtt.map(a => a.tanggal)).size;
+
+  return sis.map(u => {
+
+    const ts = as.filter(a => applies(a, u.id)).map(a => { const s = subs.find(x => x.assignment_id === a.id && x.siswa_id === u.id); return s && s.nilai != null ? s.nilai / (a.nilai_maks || 100) * 100 : null; }).filter(v => v != null);
+
+    const qs = qz.filter(q => applies(q, u.id)).map(q => { const a = atts.filter(x => x.quiz_id === q.id && x.siswa_id === u.id).map(x => Number(x.skor)); return a.length ? Math.max(...a) : null; }).filter(v => v != null);
+
+    const hadir = allAtt.filter(a => a.siswa_id === u.id && a.status === 'hadir').length;
+
+    const tAvg = ts.length ? avg(ts) : null, qAvg = qs.length ? avg(qs) : null, parts = [tAvg, qAvg].filter(v => v != null);
+
+    return { siswa: u, tAvg, qAvg, hadir: days ? Math.round(hadir / days * 100) : null, final: parts.length ? avg(parts) : null };
+
+  });
+
+}
+
+const predikat = f => f == null ? ['-', 'mute'] : f >= 85 ? ['A', 'ok'] : f >= 75 ? ['B', 'ok'] : f >= 60 ? ['C', 'warn'] : ['D', 'bad'];
+
+function gradeTable(rows) {
+
+  if (!rows.length) return empty('Belum ada siswa di kelas mapel ini.');
+
+  return `<div class="tw glass"><table><thead><tr><th>Siswa</th><th class="n">Rata Tugas</th><th class="n">Rata Kuis</th><th class="n">Kehadiran</th><th class="n">Nilai Akhir</th><th>Predikat</th></tr></thead><tbody>${rows.map(r => {
+
+    const f = r.final, p = predikat(f);
+
+    return `<tr><td><b>{esc(r.siswa.username)}</small></td><td class="n">{fmtN(r.qAvg)}</td><td class="n">{fmtN(f)}</b></td><td>${tag(p[0], p[1])}</td></tr>`;
+
+  }).join('')}</tbody></table></div>`;
+
+}
+
+async function recentMateri(cs) {
+
+  const ms = (await L('materials', { course_id: cs.map(c => c.id) }, { col: 'created_at', asc: false })).slice(0, 5), cm = Object.fromEntries(cs.map(c => [c.id, c]));
+
+  return ms.length ? ms.map(m => `<div class="li"><div><b>{esc(cm[m.course_id]?.nama || '')} · {fmtDate(m.created_at)}</small></div>`).join('') : empty('Belum ada materi.');
+
+}
+
+
+
+
+
+// ============ HALAMAN ============
+
+const PAGES = { admin: {}, guru: {}, siswa: {} };
+
+// [kunci, label, ikon, label pendek untuk navigasi HP]
+
+const MENUS = {
+
+  admin: [['dashboard', 'Dashboard', 'dash', 'Beranda'], ['kelas', 'Data Kelas', 'school', 'Kelas'], ['siswa', 'Data Siswa', 'users', 'Siswa'], ['guru', 'Data Guru', 'user', 'Guru'], ['mapel', 'Data Mapel', 'mapel', 'Mapel'], ['materi', 'Materi', 'materi', 'Materi'], ['asesmen', 'Asesmen', 'tugas', 'Asesmen'], ['absensi', 'Absensi', 'absen', 'Absensi'], ['laporan', 'Laporan Nilai', 'rekap', 'Laporan'], ['pengaturan', 'Pengaturan', 'gear', 'Atur']],
+
+  guru: [['dashboard', 'Dashboard', 'dash', 'Beranda'], ['mapel', 'Mapel Saya', 'mapel', 'Mapel'], ['materi', 'Materi', 'materi', 'Materi'], ['asesmen', 'Asesmen', 'tugas', 'Asesmen'], ['absensi', 'Absensi', 'absen', 'Absensi'], ['rekap', 'Rekap Nilai', 'rekap', 'Rekap']],
+
+  siswa: [['dashboard', 'Dashboard', 'dash', 'Beranda'], ['mapel', 'Mapel Saya', 'mapel', 'Mapel'], ['materi', 'Materi', 'materi', 'Materi'], ['asesmen', 'Asesmen', 'tugas', 'Asesmen'], ['nilai', 'Nilai Saya', 'nilai', 'Nilai'], ['profil', 'Profil', 'user', 'Profil']]
+
+};
+
+function menuFor() {
+
+  const m = MENUS[S.role]; if (S.role !== 'guru') return m;
+
+  const g = S.settings.akses_guru || {};
+
+  return m.filter(([k]) => k === 'materi' ? g.materi !== false : k === 'asesmen' ? (g.tugas !== false || g.kuis !== false) : k === 'absensi' ? g.absensi !== false : k === 'rekap' ? g.rekap !== false : true);
+
+}
+
+
+
+
+
+// ---------- ADMIN ----------
+
+PAGES.admin.dashboard = async () => {
+
+  const [us, kl, cs, ms, as, qz] = await Promise.all([L('users'), L('classes', {}, { col: 'nama' }), coursesForRole(), L('materials'), L('assignments'), L('quizzes')]);
+
+  const sis = us.filter(u => u.role === 'siswa'), bars = kl.map(k => ({ l: k.nama, v: sis.filter(s => s.kelas_id === k.id).length })), max = Math.max(1, ...bars.map(b => b.v));
+
+  return head('Dashboard', S.settings.nama_sekolah) +
+
+    `<div class="stats">${stat('Siswa', us.filter(u => u.role === 'siswa').length)}${stat('Guru', us.filter(u => u.role === 'guru').length)}${stat('Mapel', cs.length)}${stat('Asesmen', as.length + qz.length, `${as.length} tugas · ${qz.length} kuis`)}</div>` +
+
+    `<div class="cols"><section class="card glass"><h3>Siswa per kelas</h3>${bars.length ? bars.map(b => `<div class="hbar"><span>${esc(b.l)}</span><div><i style="width:{b.v}</b></div>`).join('') : empty('Belum ada kelas.')}</section><section class="card glass"><h3>Materi terbaru</h3>${await recentMateri(cs)}</section></div>`;
+
+};
+
+PAGES.admin.kelas = async () => {
+
+  const [kl, us, cs] = await Promise.all([L('classes', {}, { col: 'nama' }), L('users', { role: 'siswa' }), L('courses')]);
+
+  return head('Data Kelas', 'Kelola kelas dan rombongan belajar', `<button class="btn" data-act="kelasAdd">${ico('plus')} Tambah Kelas</button>`) +
+
+    (kl.length ? `<div class="tw glass"><table><thead><tr><th>Nama Kelas</th><th>Tingkat</th><th>Tahun Ajaran</th><th class="n">Siswa</th><th class="n">Mapel</th><th></th></tr></thead><tbody>${kl.map(k => `<tr><td><b>${esc(k.nama)}</b></td><td>{esc(k.tahun_ajaran || '-')}</td><td class="n">{cs.filter(c => c.kelas_id === k.id).length}</td><td><div class="acts"><button class="btn sm ghost" data-act="kelasSiswa" data-id="{ico('users')} Siswa</button>{ibtn('kelasDel', k.id, 'trash', 'Hapus', 'bad')}</div></td></tr>`).join('')}</tbody></table></div>` : empty('Belum ada kelas. Tambahkan kelas terlebih dahulu.'));
+
+};
+
+PAGES.admin.siswa = async () => {
+
+  const [us, kl] = await Promise.all([L('users', { role: 'siswa' }, { col: 'nama_lengkap' }), L('classes', {}, { col: 'nama' })]);
+
+  const km = Object.fromEntries(kl.map(k => [k.id, k])), f = S.fKelasS;
+
+  const rows = us.filter(u => !f || (f === '__none' ? !u.kelas_id : u.kelas_id === f));
+
+  return head('Data Siswa', `{ico('upload')} Import Excel</button><button class="btn" data-act="siswaAdd">${ico('plus')} Tambah Siswa</button>`) +
+
+    `<div class="bar"><input class="search" placeholder="Cari nama atau username…" data-input="filterRows" data-target="tblS" aria-label="Cari siswa"><label class="sel">Kelas <select data-change="fKelasS"><option value="">Semua kelas</option><option value="__none" ${f === '__none' ? 'selected' : ''}>Belum punya kelas</option>${kl.map(k => `<option value="${k.id}" {esc(k.nama)}</option>`).join('')}</select></label></div>` +
+
+    (rows.length ? `<div class="tw glass"><table id="tblS"><thead><tr><th>Nama</th><th>Username / NIS</th><th>Kelas</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(u => `<tr><td><b>${esc(u.nama_lengkap)}</b></td><td>{u.kelas_id ? tag(km[u.kelas_id]?.nama || '-') : tag('Belum ada', 'warn')}</td><td>{tag(u.status, u.status === 'aktif' ? 'ok' : 'mute')}</td><td><div class="acts">{ibtn('userDel', u.id, 'trash', 'Hapus', 'bad')}</div></td></tr>`).join('')}</tbody></table></div>` : empty('Belum ada siswa. Tambahkan satu per satu atau import dari Excel.'));
+
+};
+
+PAGES.admin.guru = async () => {
+
+  const [us, cs] = await Promise.all([L('users', { role: 'guru' }, { col: 'nama_lengkap' }), L('courses')]);
+
+  return head('Data Guru', `{ico('plus')} Tambah Guru</button>`) +
+
+    `<div class="bar"><input class="search" placeholder="Cari nama atau username…" data-input="filterRows" data-target="tblG" aria-label="Cari guru"></div>` +
+
+    (us.length ? `<div class="tw glass"><table id="tblG"><thead><tr><th>Nama</th><th>Username</th><th>NIP</th><th>Email</th><th class="n">Mapel</th><th>Status</th><th></th></tr></thead><tbody>${us.map(u => `<tr><td><b>${esc(u.nama_lengkap)}</b></td><td>{esc(u.nip || '-')}</td><td>{cs.filter(c => c.guru_id === u.id).length}</td><td>{ibtn('guruEdit', u.id, 'edit', 'Ubah')}${ibtn('userDel', u.id, 'trash', 'Hapus', 'bad')}</div></td></tr>`).join('')}</tbody></table></div>` : empty('Belum ada guru.'));
+
+};
+
+PAGES.admin.mapel = async () => {
+
+  const [cs, kl, um, sis] = await Promise.all([coursesForRole(), L('classes', {}, { col: 'nama' }), usersMap(), L('users', { role: 'siswa' })]), f = S.fKelasM;
+
+  const rows = cs.filter(c => !f || c.kelas_id === f);
+
+  return head('Data Mapel', 'Mata pelajaran per kelas beserta guru pengampu', `<button class="btn" data-act="mapelAdd">${ico('plus')} Tambah Mapel</button>`) +
+
+    `<div class="bar"><input class="search" placeholder="Cari mapel…" data-input="filterRows" data-target="tblM" aria-label="Cari mapel"><label class="sel">Kelas <select data-change="fKelasM"><option value="">Semua kelas</option>${kl.map(k => `<option value="${k.id}" {esc(k.nama)}</option>`).join('')}</select></label></div>` +
+
+    (rows.length ? `<div class="tw glass"><table id="tblM"><thead><tr><th>Kode</th><th>Mata Pelajaran</th><th>Kelas</th><th>Guru Pengampu</th><th class="n">Siswa</th><th></th></tr></thead><tbody>${rows.map(c => `<tr><td>${tag(c.kode)}</td><td><b>{esc(c.deskripsi || '')}</small></td><td>{c.guru_id ? esc(um[c.guru_id]?.nama_lengkap || '-') : tag('Belum ada', 'warn')}</td><td class="n">{ibtn('mapelEdit', c.id, 'edit', 'Ubah')}${ibtn('mapelDel', c.id, 'trash', 'Hapus', 'bad')}</div></td></tr>`).join('')}</tbody></table></div>` : empty(kl.length ? 'Belum ada mapel.' : 'Buat kelas terlebih dahulu di menu Data Kelas, lalu tambahkan mapel.'));
+
+};
+
+PAGES.admin.laporan = async () => {
+
+  const cs = await coursesForRole();
+
+  if (!cs.length) return head('Laporan Nilai', '') + empty('Belum ada mapel.');
+
+  ensureCourse(cs);
+
+  return head('Laporan Nilai', 'Rekap nilai tugas, kuis, dan kehadiran per mapel', `<button class="btn ghost" data-act="printRekap">${ico('print')} Cetak</button>`) + courseBar(cs) + gradeTable(await computeGrades(S.course));
+
+};
+
+PAGES.admin.pengaturan = async () => {
+
+  const s = S.settings, g = s.akses_guru || {};
+
+  return head('Pengaturan', 'Identitas sekolah dan hak akses guru') +
+
+    `<form id="frmSet"><div class="cols"><section class="card glass"><h3>Identitas Sekolah</h3><div class="form">
+
+      <label class="fld">Nama sekolah<input name="nama_sekolah" value="${esc(s.nama_sekolah)}" required></label>
+
+      <div class="fld"><span>Logo</span><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><img class="logo-prev" id="logoPrev" alt="Pratinjau logo" ${safeImg(s.logo_url) ? `src="${esc(s.logo_url)}"` : 'hidden'}><input type="file" accept="image/*" data-change="logoFile" aria-label="Pilih file logo" style="flex:1;min-width:0"></div><input name="logo_url" id="logoUrl" value="${esc(s.logo_url || '')}" placeholder="atau tempel URL gambar https://…"><small>Unggah gambar maksimal 300 KB, atau isi URL. Kosongkan untuk memakai huruf pertama nama sekolah.</small></div>
+
+      <label class="fld">Alamat<textarea name="alamat" style="min-height:70px">${esc(s.alamat || '')}</textarea></label>
+
+      <label class="fld">Telepon<input name="telepon" value="${esc(s.telepon || '')}"></label>
+
+      <label class="fld">Tahun ajaran<input name="tahun_ajaran" value="${esc(s.tahun_ajaran || '')}" placeholder="2026/2027"></label>
+
+      <label class="fld">Kepala sekolah<input name="kepala_sekolah" value="${esc(s.kepala_sekolah || '')}"></label>
+
+      <label class="fld">NIP kepala sekolah<input name="nip_kepala" value="${esc(s.nip_kepala || '')}"></label>
+
+    </div></section>
+
+    <section class="card glass"><h3>Akses Guru</h3><p class="sub" style="margin:0 0 10px;font-size:14px">Tentukan apa saja yang boleh dilakukan guru. Menu yang dimatikan tidak tampil di akun guru.</p>${Object.keys(AKSES_LABEL).map(k => `<label class="cb"><input type="checkbox" name="akses_${k}" ${g[k] !== false ? 'checked' : ''}> ${esc(AKSES_LABEL[k])}</label>`).join('')}
+
+    <div class="hint" style="margin-top:12px">Pembatasan ini berlaku pada tampilan aplikasi. Admin selalu punya akses penuh.</div>
+
+    <h3 style="margin-top:20px">Akun Admin</h3><p style="margin:0 0 4px">${esc(S.user.email || '')}</p><small class="sub">Admin masuk lewat Supabase Authentication. Ubah password admin di dashboard Supabase.</small></section></div>
+
+    <div class="form-actions"><button class="btn" type="submit">Simpan Pengaturan</button></div></form>`;
+
+};
+
+
+
+
+
+// ---------- SHARED (admin & guru) ----------
+
+async function pageMateri() {
+
+  const cs = await coursesForRole();
+
+  if (!cs.length) return head('Materi', '') + empty(S.role === 'admin' ? 'Belum ada mapel. Tambahkan di menu Data Mapel.' : 'Belum ada mapel yang ditugaskan kepada Anda.');
+
+  ensureCourse(cs);
+
+  const ms = await L('materials', { course_id: S.course }, { col: 'urutan' });
+
+  return head('Materi', 'Teks, tautan, video YouTube, dokumen, dan gambar') + courseBar(cs, can('materi') ? `<button class="btn" data-act="matAdd">${ico('plus')} Tambah Materi</button>` : '') +
+
+    (ms.length ? `<div class="tw glass"><table><thead><tr><th class="n">Urutan</th><th>Judul</th><th>Isi</th><th></th></tr></thead><tbody>${ms.map(m => {
+
+      const cnt = {}; (m.lampiran || []).forEach(l => cnt[l.tipe] = (cnt[l.tipe] || 0) + 1);
+
+      return `<tr><td class="n">{esc(m.judul)}</b></td><td>{Object.entries(cnt).map(([t, n]) => tag((LAMP_TYPES.find(x => x[0] === t)?.[1].split(' (')[0] || t) + (n > 1 ? ' ×' + n : ''))).join(' ')}</td><td><div class="acts">{can('materi') ? ibtn('matEdit', m.id, 'edit', 'Ubah') + ibtn('matDel', m.id, 'trash', 'Hapus', 'bad') : ''}</div></td></tr>`;
+
+    }).join('')}</tbody></table></div>` : empty('Belum ada materi di mapel ini.'));
+
+}
+
+PAGES.admin.materi = pageMateri; PAGES.guru.materi = pageMateri;
+
+
+
+
+
+async function pageAsesmen() {
+
+  const cs = await coursesForRole();
+
+  const mgr = S.role !== 'siswa';
+
+  if (!cs.length) return head('Asesmen', '') + empty(mgr ? 'Belum ada mapel.' : 'Belum ada mapel di kelasmu.');
+
+  const tabs = []; if (!mgr || can('tugas')) tabs.push(['tugas', 'Tugas']); if (!mgr || can('kuis')) tabs.push(['kuis', 'Kuis']);
+
+  if (!tabs.some(t => t[0] === S.asTab)) S.asTab = tabs[0][0];
+
+  const tabBar = `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="${S.asTab === k ? 'on' : ''}" data-act="asTab" data-t="{l}</button>`).join('')}</div>`;
+
+  if (!mgr) return head('Asesmen', 'Tugas dan kuis yang diberikan kepadamu') + tabBar + (S.asTab === 'tugas' ? await tugasSiswa(cs) : await kuisSiswa(cs));
+
+  ensureCourse(cs);
+
+  const add = S.asTab === 'tugas' ? `<button class="btn" data-act="asAdd">${ico('plus')} Buat Tugas</button>` : `<button class="btn" data-act="qzAdd">${ico('plus')} Buat Kuis</button>`;
+
+  return head('Asesmen', 'Berikan tugas dan kuis kepada seluruh kelas atau siswa tertentu') + courseBar(cs, add) + tabBar + (S.asTab === 'tugas' ? await tugasMgr() : await kuisMgr());
+
+}
+
+PAGES.admin.asesmen = pageAsesmen; PAGES.guru.asesmen = pageAsesmen; PAGES.siswa.asesmen = pageAsesmen;
+
+const penerima = (item, n) => item.target_siswa && item.target_siswa.length ? tag(item.target_siswa.length + ' siswa tertentu', 'warn') : tag('Semua siswa (' + n + ')', 'mute');
+
+async function tugasMgr() {
+
+  const c = await curCourse(), [as, sis] = await Promise.all([L('assignments', { course_id: S.course }, { col: 'deadline' }), siswaIn(c?.kelas_id)]);
+
+  const subs = await L('submissions', { assignment_id: as.map(a => a.id) });
+
+  return as.length ? `<div class="tw glass"><table><thead><tr><th>Tugas</th><th>Penerima</th><th>Tenggat</th><th class="n">Terkumpul</th><th></th></tr></thead><tbody>${as.map(a => { const tot = sis.filter(s => applies(a, s.id)).length, n = subs.filter(s => s.assignment_id === a.id).length, nn = subs.filter(s => s.assignment_id === a.id && s.nilai == null).length; return `<tr><td><b>${esc(a.judul)}</b><br><small>Nilai maks {penerima(a, sis.length)}</td><td>{n}/${tot} {a.id}">{can('tugas') ? ibtn('asEdit', a.id, 'edit', 'Ubah') + ibtn('asDel', a.id, 'trash', 'Hapus', 'bad') : ''}</div></td></tr>`; }).join('')}</tbody></table></div>` : empty('Belum ada tugas di mapel ini.');
+
+}
+
+async function kuisMgr() {
+
+  const c = await curCourse(), [qz, sis] = await Promise.all([L('quizzes', { course_id: S.course }, { col: 'created_at' }), siswaIn(c?.kelas_id)]);
+
+  const [qs, at] = await Promise.all([L('quiz_questions', { quiz_id: qz.map(q => q.id) }), L('quiz_attempts', { quiz_id: qz.map(q => q.id) })]);
+
+  return qz.length ? `<div class="tw glass"><table><thead><tr><th>Kuis</th><th>Penerima</th><th class="n">Pilihan</th><th class="n">Durasi</th><th class="n">Soal</th><th class="n">Percobaan</th><th></th></tr></thead><tbody>${qz.map(q => `<tr><td><b>${esc(q.judul)}</b></td><td>{q.jumlah_opsi || 4}</td><td class="n">{qs.filter(x => x.quiz_id === q.id).length}</td><td class="n">{q.id}">{q.id}">{can('kuis') ? ibtn('quizEdit', q.id, 'edit', 'Ubah') + ibtn('quizDel', q.id, 'trash', 'Hapus', 'bad') : ''}</div></td></tr>`).join('')}</tbody></table></div>` : empty('Belum ada kuis di mapel ini.');
+
+}
+
+async function tugasSiswa(cs) {
+
+  const cm = Object.fromEntries(cs.map(c => [c.id, c]));
+
+  const [all, subs] = await Promise.all([L('assignments', { course_id: cs.map(c => c.id) }, { col: 'deadline' }), L('submissions', { siswa_id: S.user.id })]);
+
+  const as = all.filter(a => applies(a, S.user.id));
+
+  return as.length ? `<div class="tw glass"><table><thead><tr><th>Tugas</th><th>Tenggat</th><th>Status</th><th class="n">Nilai</th><th></th></tr></thead><tbody>${as.map(a => {
+
+    const s = subs.find(x => x.assignment_id === a.id), late = new Date(a.deadline) < new Date();
+
+    const st = !s ? (late ? tag('Lewat tenggat', 'bad') : tag('Belum dikirim', 'warn')) : s.nilai != null ? tag('Dinilai', 'ok') : tag('Terkirim');
+
+    return `<tr><td><b>{esc(cm[a.course_id]?.nama || '')}</small>${s && s.feedback ? `<br><small>Catatan guru: ${esc(s.feedback)}</small>` : ''}</td><td>${fmtDT(a.deadline)}</td><td>{s && s.nilai != null ? s.nilai + '/' + a.nilai_maks : '-'}</td><td><div class="acts"><button class="btn sm ghost" data-act="asView" data-id="{ico('eye')}Detail</button>${s && s.nilai != null ? '' : `<button class="btn sm" data-act="asSubmit" data-id="${a.id}">${s ? 'Ubah' : 'Kirim'}</button>`}</div></td></tr>`;
+
+  }).join('')}</tbody></table></div>` : empty('Belum ada tugas untukmu.');
+
+}
+
+async function kuisSiswa(cs) {
+
+  const cm = Object.fromEntries(cs.map(c => [c.id, c]));
+
+  const all = await L('quizzes', { course_id: cs.map(c => c.id) }, { col: 'created_at' }), qz = all.filter(q => applies(q, S.user.id));
+
+  const [qs, at] = await Promise.all([L('quiz_questions', { quiz_id: qz.map(q => q.id) }), L('quiz_attempts', { siswa_id: S.user.id })]);
+
+  return qz.length ? `<div class="tw glass"><table><thead><tr><th>Kuis</th><th class="n">Soal</th><th class="n">Durasi</th><th class="n">Percobaan</th><th class="n">Skor Terbaik</th><th></th></tr></thead><tbody>${qz.map(q => { const a = at.filter(x => x.quiz_id === q.id), n = qs.filter(x => x.quiz_id === q.id).length, best = a.length ? Math.max(...a.map(x => Number(x.skor))) : null; return `<tr><td><b>${esc(q.judul)}</b></td><td class="n">${n}</td><td class="n">${q.durasi_menit || 30} mnt</td><td class="n">${a.length}</td><td class="n"><b>${best != null ? fmtN(best) : '-'}</b></td><td><div class="acts">${n ? `<button class="btn sm" data-act="quizStart" data-id="${q.id}">${a.length ? 'Ulangi' : 'Kerjakan'}</button>` : tag('Belum ada soal', 'mute')}</div></td></tr>`; }).join('')}</tbody></table></div>` : empty('Belum ada kuis untukmu.');
+
+}
+
+
+
+
+
+async function pageAbsensi() {
+
+  const cs = await coursesForRole();
+
+  if (!cs.length) return head('Absensi', '') + empty('Belum ada mapel.');
+
+  ensureCourse(cs);
+
+  const c = await curCourse(), [sis, rec] = await Promise.all([siswaIn(c?.kelas_id), L('attendance', { course_id: S.course, tanggal: S.absDate })]);
+
+  const opts = ['hadir', 'izin', 'sakit', 'alfa'], canDel = can('hapus_absen');
+
+  return head('Absensi', 'Catat dan kelola kehadiran siswa per pertemuan') + courseBar(cs, `<label class="sel">Tanggal <input type="date" value="${S.absDate}" data-change="absDate" style="background:var(--field);border:1px solid var(--line);border-radius:11px;padding:8px 10px;color:var(--ink)"></label>`) +
+
+    (sis.length ? `<div class="tw glass" id="absBox"><table><thead><tr><th>Siswa</th><th>Status Kehadiran</th><th></th></tr></thead><tbody>${sis.map(s => { const r = rec.find(x => x.siswa_id === s.id); return `<tr><td><b>${esc(s.nama_lengkap)}</b></td><td><select data-sid="${s.id}" aria-label="Status">${opts.map(o => `<option value="${o}" ${(r?.status || 'hadir') === o ? 'selected' : ''}>${o[0].toUpperCase() + o.slice(1)}</option>`).join('')}</select></td><td><div class="acts">${r && canDel ? ibtn('absDel', r.id, 'trash', 'Hapus catatan absen siswa ini', 'bad') : ''}</div></td></tr>`; }).join('')}</tbody></table></div><div class="form-actions"><button class="btn" data-act="saveAbs">Simpan Absensi</button>${rec.length && canDel ? `<button class="btn danger" data-act="absDelDay">${ico('trash')} Hapus absensi tanggal ini</button>` : ''}</div>` : empty('Belum ada siswa di kelas mapel ini.'));
+
+}
+
+PAGES.admin.absensi = pageAbsensi; PAGES.guru.absensi = pageAbsensi;
+
+
+
+
+
+// ---------- GURU ----------
+
+PAGES.guru.dashboard = async () => {
+
+  const cs = await coursesForRole(), ids = cs.map(c => c.id), kids = [...new Set(cs.map(c => c.kelas_id))];
+
+  const [sis, as, qz] = await Promise.all([L('users', { role: 'siswa', kelas_id: kids }), L('assignments', { course_id: ids }), L('quizzes', { course_id: ids })]);
+
+  const subs = await L('submissions', { assignment_id: as.map(a => a.id) }), um = await usersMap();
+
+  const pending = subs.filter(s => s.nilai == null), am = Object.fromEntries(as.map(a => [a.id, a]));
+
+  return head(`Halo, ${S.user.nama_lengkap.split(',')[0]}`, 'Ringkasan mapel yang Anda ampu') +
+
+    `<div class="stats">{stat('Siswa', sis.length)}{stat('Kuis', qz.length)}${stat('Perlu dinilai', pending.length, 'pengumpulan')}</div>` +
+
+    `<div class="cols"><section class="card glass"><h3>Menunggu penilaian</h3>${pending.length ? pending.slice(0, 6).map(s => `<div class="li"><div><b>${esc(um[s.siswa_id]?.nama_lengkap || '-')}</b><small>{fmtDT(s.submitted_at)}</small></div>`).join('') : empty('Semua pengumpulan sudah dinilai.')}</section><section class="card glass"><h3>Materi terbaru</h3>${await recentMateri(cs)}</section></div>`;
+
+};
+
+PAGES.guru.mapel = async () => {
+
+  const cs = await coursesForRole();
+
+  if (!cs.length) return head('Mapel Saya', '') + empty('Belum ada mapel yang ditugaskan kepada Anda. Hubungi admin.');
+
+  const [sis, ms, as, qz] = await Promise.all([L('users', { role: 'siswa', kelas_id: [...new Set(cs.map(c => c.kelas_id))] }), L('materials', { course_id: cs.map(c => c.id) }), L('assignments', { course_id: cs.map(c => c.id) }), L('quizzes', { course_id: cs.map(c => c.id) })]);
+
+  return head('Mapel Saya', 'Mapel dan kelas yang Anda ampu') + `<div class="grid">${cs.map(c => `<section class="card glass course">${tag(c.kelas_nama)}<h3>{esc(c.deskripsi || '')}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">{tag(ms.filter(m => m.course_id === c.id).length + ' materi', 'mute')}{tag(qz.filter(q => q.course_id === c.id).length + ' kuis', 'mute')}</div><button class="btn sm ghost" data-act="kelasSiswa" data-id="{ico('users')} Daftar Siswa</button></section>`).join('')}</div>`;
+
+};
+
+PAGES.guru.rekap = async () => {
+
+  const cs = await coursesForRole(); if (!cs.length) return head('Rekap Nilai', '') + empty('Belum ada mapel.');
+
+  ensureCourse(cs);
+
+  return head('Rekap Nilai', 'Nilai akhir adalah rata-rata dari rata tugas dan rata kuis', `<button class="btn ghost" data-act="printRekap">${ico('print')} Cetak</button>`) + courseBar(cs) + gradeTable(await computeGrades(S.course));
+
+};
+
+
+
+
+
+// ---------- SISWA ----------
+
+async function progressFor(cids) {
+
+  const ms = await L('materials', { course_id: cids }), pr = await L('material_progress', { siswa_id: S.user.id, selesai: true });
+
+  const done = new Set(pr.map(p => p.material_id));
+
+  return { ms, done, pct: cid => { const m = ms.filter(x => x.course_id === cid); return m.length ? Math.round(m.filter(x => done.has(x.id)).length / m.length * 100) : 0; } };
+
+}
+
+PAGES.siswa.dashboard = async () => {
+
+  const cs = await coursesForRole(), ids = cs.map(c => c.id);
+
+  const [as, subs, pg] = await Promise.all([L('assignments', { course_id: ids }, { col: 'deadline' }), L('submissions', { siswa_id: S.user.id }), progressFor(ids)]);
+
+  const mine = new Set(subs.map(s => s.assignment_id)), todo = as.filter(a => applies(a, S.user.id) && !mine.has(a.id)), cm = Object.fromEntries(cs.map(c => [c.id, c]));
+
+  const finals = (await Promise.all(cs.map(c => computeGrades(c.id, S.user.id)))).flat().map(r => r.final).filter(v => v != null);
+
+  const progAll = pg.ms.length ? Math.round(pg.ms.filter(m => pg.done.has(m.id)).length / pg.ms.length * 100) : 0;
+
+  return head(`Halo, ${S.user.nama_lengkap.split(' ')[0]}`, 'Lanjutkan belajarmu hari ini') +
+
+    `<div class="stats">{stat('Tugas belum dikirim', todo.length)}{stat('Progres materi', progAll + '%')}</div>` +
+
+    `<div class="cols"><section class="card glass"><h3>Tenggat tugas terdekat</h3>${todo.length ? todo.slice(0, 5).map(a => { const late = new Date(a.deadline) < new Date(); return `<div class="li"><div><b>${esc(a.judul)}</b><small>{tag(fmtDT(a.deadline), late ? 'bad' : 'warn')}</div></div>`; }).join('') : empty('Tidak ada tugas yang menunggu.')}</section><section class="card glass"><h3>Materi terbaru</h3>${await recentMateri(cs)}</section></div>`;
+
+};
+
+PAGES.siswa.mapel = async () => {
+
+  const cs = await coursesForRole();
+
+  if (!cs.length) return head('Mapel Saya', '') + empty(S.user.kelas_id ? 'Belum ada mapel di kelasmu.' : 'Kamu belum terdaftar di kelas mana pun. Hubungi admin.');
+
+  const [um, pg] = await Promise.all([usersMap(), progressFor(cs.map(c => c.id))]);
+
+  return head('Mapel Saya', `Kelas ${esc(S.user.kelas_nama || '-')}`) + `<div class="grid">${cs.map(c => `<section class="card glass course"><h3>${esc(c.nama)}</h3><p>${esc(c.deskripsi || '')}</p><small class="sub">Pengajar: ${esc(c.guru_nama || '-')}</small><div class="prog-row"><small>Progres</small><b>${pg.pct(c.id)}%</b></div><div class="prog"><i style="width:${pg.pct(c.id)}%"></i></div><div class="acts"><button class="btn sm" data-act="openCourse" data-id="${c.id}">Buka Materi</button></div></section>`).join('')}</div>`;
+
+};
+
+PAGES.siswa.materi = async () => {
+
+  const cs = await coursesForRole(); if (!cs.length) return head('Materi', '') + empty('Belum ada mapel di kelasmu.');
+
+  ensureCourse(cs);
+
+  const pg = await progressFor([S.course]), ms = pg.ms.sort((a, b) => a.urutan - b.urutan), pct = pg.pct(S.course);
+
+  return head('Materi', 'Pelajari materi secara berurutan') + courseBar(cs) +
+
+    `<div class="card glass" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>Progres belajar</b><b>{pct}%"></i></div></div>` +
+
+    (ms.length ? ms.map(m => `<div class="card glass" style="margin-bottom:10px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0"><div>{pg.done.has(m.id) ? tag('Selesai', 'ok') : ''}</div><b style="display:block;margin-top:6px">{m.id}">{m.id}">${ico('check')} ${pg.done.has(m.id) ? 'Batalkan' : 'Tandai selesai'}</button></div></div>`).join('') : empty('Belum ada materi di mapel ini.'));
+
+};
+
+PAGES.siswa.nilai = async () => {
+
+  const cs = await coursesForRole();
+
+  if (!cs.length) return head('Nilai Saya', '') + empty('Belum ada mapel di kelasmu.');
+
+  const [subs, at] = await Promise.all([L('submissions', { siswa_id: S.user.id }), L('quiz_attempts', { siswa_id: S.user.id })]);
+
+  const [as, qz] = await Promise.all([L('assignments', { course_id: cs.map(c => c.id) }), L('quizzes', { course_id: cs.map(c => c.id) })]);
+
+  const rows = (await Promise.all(cs.map(async c => ({ c, r: (await computeGrades(c.id, S.user.id))[0] })))).filter(x => x.r);
+
+  const tRows = as.map(a => ({ a, s: subs.find(s => s.assignment_id === a.id && s.nilai != null) })).filter(x => x.s);
+
+  const kRows = qz.map(q => ({ q, a: at.filter(x => x.quiz_id === q.id) })).filter(x => x.a.length);
+
+  return head('Nilai Saya', 'Ringkasan nilai di semua mapel') +
+
+    `<div class="tw glass" style="margin-bottom:16px"><table><thead><tr><th>Mapel</th><th class="n">Rata Tugas</th><th class="n">Rata Kuis</th><th class="n">Kehadiran</th><th class="n">Nilai Akhir</th></tr></thead><tbody>${rows.map(({ c, r }) => `<tr><td><b>${esc(c.nama)}</b></td><td class="n">{fmtN(r.qAvg)}</td><td class="n">{fmtN(r.final)}</b></td></tr>`).join('')}</tbody></table></div>` +
+
+    `<div class="cols"><section class="card glass"><h3>Nilai tugas</h3>${tRows.length ? tRows.map(({ a, s }) => `<div class="li"><div><b>${esc(a.judul)}</b><small>{s.nilai}/${a.nilai_maks}</b></div>`).join('') : empty('Belum ada tugas yang dinilai.')}</section><section class="card glass"><h3>Riwayat kuis</h3>${kRows.length ? kRows.map(({ q, a }) => `<div class="li"><div><b>{a.length} percobaan</small></div><b>${fmtN(Math.max(...a.map(x => Number(x.skor))))}</b></div>`).join('') : empty('Belum ada kuis yang dikerjakan.')}</section></div>`;
+
+};
+
+PAGES.siswa.profil = async () => {
+
+  const u = S.user, k = u.kelas_id ? (await L('classes', { id: u.kelas_id }))[0] : null;
+
+  return head('Profil', 'Data akun dan keamanan') +
+
+    `<div class="cols"><section class="card glass"><h3>Data akun</h3><div class="li"><small>Nama</small><b>{esc(u.username)}</b></div><div class="li"><small>Kelas</small><b>{esc(u.email || '-')}</b></div></section><section class="card glass"><h3>Ubah password</h3><form class="form" id="frmPw"><label class="fld">Password lama<input type="password" name="old" required autocomplete="current-password"></label><label class="fld">Password baru (min. 6 karakter)<input type="password" name="nw" required minlength="6" autocomplete="new-password"></label><label class="fld">Ulangi password baru<input type="password" name="nw2" required autocomplete="new-password"></label><div class="form-actions"><button class="btn" type="submit">Simpan Password</button></div></form></section></div>`;
+
+};
+
+
+
+
+
+// ============ AKSI ============
+
+const ACT = {};
+
+// --- kelas ---
+
+const kelasFields = k => [{ n: 'nama', l: 'Nama kelas (mis. X IPA 1)', v: k?.nama }, { n: 'tingkat', l: 'Tingkat', v: k?.tingkat, req: false, ph: 'X' }, { n: 'tahun_ajaran', l: 'Tahun ajaran', v: k?.tahun_ajaran, req: false, ph: '2026/2027' }];
+
+ACT.kelasAdd = () => openForm('Tambah Kelas', kelasFields(), o => DB.insert('classes', o));
+
+ACT.kelasEdit = async el => { const k = (await L('classes', { id: el.dataset.id }))[0]; openForm('Ubah Kelas', kelasFields(k), o => DB.update('classes', k.id, o)); };
+
+ACT.kelasDel = el => askConfirm('Hapus kelas ini? Seluruh mapel beserta materi, tugas, kuis, dan absensinya ikut terhapus. Siswa tidak dihapus, hanya kehilangan kelas.', () => DB.remove('classes', el.dataset.id));
+
+ACT.kelasSiswa = el => {
+
+  openLive('Daftar Siswa', async () => {
+
+    const [k, sis] = await Promise.all([L('classes', { id: el.dataset.id }), L('users', { role: 'siswa', kelas_id: el.dataset.id }, { col: 'nama_lengkap' })]);
+
+    return `<p style="margin:0 0 10px"><b>${esc(k[0]?.nama || '')}</b> · ${sis.length} siswa</p>` + (sis.length ? `<div class="tw glass"><table><thead><tr><th>Nama</th><th>Username</th><th>Status</th></tr></thead><tbody>${sis.map(s => `<tr><td>${esc(s.nama_lengkap)}</td><td>${esc(s.username)}</td><td>${tag(s.status, s.status === 'aktif' ? 'ok' : 'mute')}</td></tr>`).join('')}</tbody></table></div>` : empty('Belum ada siswa di kelas ini.'));
+
+  }, { wide: true });
+
+};
+
+// --- siswa & guru ---
+
+const siswaFields = (u, kl) => [{ n: 'username', l: 'Username / NIS', v: u?.username }, { n: 'password', l: u ? 'Password (kosongkan jika tidak diubah)' : 'Password', t: 'password', req: !u }, { n: 'nama_lengkap', l: 'Nama lengkap', v: u?.nama_lengkap }, { n: 'kelas_id', l: 'Kelas', t: 'select', req: false, o: kelasOpts(kl, '— Belum ada kelas —'), v: u?.kelas_id || '' }, { n: 'email', l: 'Email', v: u?.email, req: false }, { n: 'status', l: 'Status', t: 'select', o: [['aktif', 'Aktif'], ['nonaktif', 'Nonaktif']], v: u?.status || 'aktif' }];
+
+const guruFields = u => [{ n: 'username', l: 'Username', v: u?.username }, { n: 'password', l: u ? 'Password (kosongkan jika tidak diubah)' : 'Password', t: 'password', req: !u }, { n: 'nama_lengkap', l: 'Nama lengkap (beserta gelar)', v: u?.nama_lengkap }, { n: 'nip', l: 'NIP', v: u?.nip, req: false }, { n: 'email', l: 'Email', v: u?.email, req: false }, { n: 'status', l: 'Status', t: 'select', o: [['aktif', 'Aktif'], ['nonaktif', 'Nonaktif']], v: u?.status || 'aktif' }];
+
+const pwOk = p => { if (p.length < 6) throw new Error('Password minimal 6 karakter.'); };
+
+ACT.siswaAdd = async () => openForm('Tambah Siswa', siswaFields(null, await L('classes', {}, { col: 'nama' })), async o => { pwOk(o.password); await DB.insert('users', { ...o, role: 'siswa', kelas_id: o.kelas_id || null }); });
+
+ACT.siswaEdit = async el => { const [u, kl] = [(await L('users', { id: el.dataset.id }))[0], await L('classes', {}, { col: 'nama' })]; openForm('Ubah Siswa', siswaFields(u, kl), async o => { if (!o.password) delete o.password; else pwOk(o.password); await DB.update('users', u.id, { ...o, kelas_id: o.kelas_id || null }); }); };
+
+ACT.guruAdd = () => openForm('Tambah Guru', guruFields(), async o => { pwOk(o.password); await DB.insert('users', { ...o, role: 'guru' }); });
+
+ACT.guruEdit = async el => { const u = (await L('users', { id: el.dataset.id }))[0]; openForm('Ubah Guru', guruFields(u), async o => { if (!o.password) delete o.password; else pwOk(o.password); await DB.update('users', u.id, o); }); };
+
+ACT.userDel = el => askConfirm('Hapus pengguna ini beserta data pengumpulan, nilai, dan kehadirannya?', () => DB.remove('users', el.dataset.id));
+
+
+
+
+
+// --- import excel / csv ---
+
+let xlsxP = null;
+
+const loadXLSX = () => xlsxP || (xlsxP = new Promise((res, rej) => {
+
+  if (window.XLSX) return res(window.XLSX);
+
+  const s = document.createElement('script'); s.src = XLSX_CDN; s.onload = () => res(window.XLSX);
+
+  s.onerror = () => { xlsxP = null; rej(new Error('Pustaka Excel gagal dimuat. Periksa koneksi internet, atau simpan file sebagai CSV lalu import ulang.')); };
+
+  document.head.appendChild(s);
+
+}));
+
+function parseCSV(text) {
+
+  text = text.replace(/^/, ''); const first = text.split(/\r?\n/)[0] || '', d = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',';
+
+  const rows = []; let row = [], cur = '', q = false;
+
+  for (let i = 0; i < text.length; i++) {
+
+    const c = text[i];
+
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+
+    else if (c === '"') q = true; else if (c === d) { row.push(cur); cur = ''; }
+
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(x => x.trim() !== '')) rows.push(row); row = []; }
+
+    else cur += c;
+
+  }
+
+  row.push(cur); if (row.some(x => x.trim() !== '')) rows.push(row);
+
+  if (!rows.length) return [];
+
+  const hd = rows[0].map(h => h.trim());
+
+  return rows.slice(1).map(r => Object.fromEntries(hd.map((h, i) => [h, (r[i] ?? '').trim()])));
+
+}
+
+const KEYMAP = { username: 'username', nis: 'username', nisn: 'username', id: 'username', idsiswa: 'username', password: 'password', sandi: 'password', katasandi: 'password', nama: 'nama', namalengkap: 'nama', namasiswa: 'nama', kelas: 'kelas', rombel: 'kelas', email: 'email' };
+
+async function readImportFile(file) {
+
+  if (/\.csv$/i.test(file.name)) return parseCSV(await file.text());
+
+  const XL = await loadXLSX(), wb = XL.read(await file.arrayBuffer(), { type: 'array' });
+
+  return XL.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: false });
+
+}
+
+ACT.siswaImport = async () => {
+
+  const kl = await L('classes', {}, { col: 'nama' });
+
+  openModal('Import Siswa dari Excel', `<div class="form"><p style="margin:0">Baris pertama berisi judul kolom: <code>username</code> (atau NIS), <code>password</code>, <code>nama_lengkap</code>, <code>kelas</code>, <code>email</code>. Kolom password, kelas, dan email boleh kosong. Password kosong diisi <code>${esc(DEFAULT_SISWA_PASSWORD)}</code>.</p>
+
+  <div><button type="button" class="btn sm ghost" data-act="importTemplate">${ico('upload')} Unduh template</button></div>
+
+  <label class="fld">Kelas bawaan (dipakai jika kolom kelas kosong)<select id="impKelas">${kelasOpts(kl, '— Tanpa kelas —').map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></label>
+
+  <label class="cb"><input type="checkbox" id="impAuto" checked> Buat kelas otomatis jika nama kelas di file belum ada</label>
+
+  <label class="fld">File Excel (.xlsx, .xls) atau CSV<input type="file" id="impFile" accept=".xlsx,.xls,.csv" data-change="impFile"></label>
+
+  <div id="impPrev"></div></div>`, { wide: true });
+
+};
+
+ACT.importTemplate = async () => {
+
+  try { const XL = await loadXLSX(), wb = XL.utils.book_new(); XL.utils.book_append_sheet(wb, XL.utils.aoa_to_sheet([['username', 'password', 'nama_lengkap', 'kelas', 'email'], ['2026001', 'siswa123', 'Contoh Siswa', 'X IPA 1', 'contoh@email.com']]), 'Siswa'); XL.writeFile(wb, 'template_siswa.xlsx'); }
+
+  catch (e) { toast(errMsg(e), 'err'); }
+
+};
+
+let imp = null;
+
+async function importPreview(file) {
+
+  const raw = await readImportFile(file), ex = new Set((await L('users')).map(u => u.username.toLowerCase())), seen = new Set(), kl = await L('classes');
+
+  const km = Object.fromEntries(kl.map(k => [k.nama.toLowerCase(), k.id]));
+
+  imp = raw.map(r => {
+
+    const o = {}; Object.entries(r).forEach(([k, v]) => { const m = KEYMAP[String(k).toLowerCase().replace(/[^a-z]/g, '')]; if (m && o[m] == null) o[m] = String(v ?? '').trim(); });
+
+    let st = 'OK';
+
+    if (!o.username || !o.nama) st = 'Kurang lengkap'; else if (ex.has(o.username.toLowerCase()) || seen.has(o.username.toLowerCase())) st = 'Username sudah ada'; else if (o.password && o.password.length < 6) st = 'Password < 6 karakter';
+
+    if (o.username) seen.add(o.username.toLowerCase());
+
+    return { ...o, st, kelasAda: !o.kelas || !!km[o.kelas.toLowerCase()] };
+
+  }).filter(r => r.username || r.nama);
+
+  const ok = imp.filter(r => r.st === 'OK').length;
+
+  $('#impPrev').innerHTML = imp.length ? `<p><b>${imp.length}</b> baris terbaca: ${tag(ok + ' siap diimpor', 'ok')}</p><div class="tw glass"><table><thead><tr><th>Nama</th><th>Username</th><th>Status</th></tr></thead><tbody>${imp.slice(0, 200).map(r => `<tr><td>${esc(r.nama || '-')}</td><td>${esc(r.username || '-')}</td><td>${tag(r.st, r.st === 'OK' ? 'ok' : 'bad')}</td></tr>`).join('')}</tbody></table></div>${imp.length > 200 ? '<small class="sub">Pratinjau menampilkan 200 baris pertama.</small>' : ''}<div class="form-actions"><button class="btn" data-act="importGo" ${ok ? '' : 'disabled'}>Import ${ok} siswa</button></div>` : empty('Tidak ada baris data pada file. Pastikan baris pertama berisi judul kolom.');
+
+}
+
+ACT.importGo = async el => {
+
+  const rows = (imp || []).filter(r => r.st === 'OK'); if (!rows.length) return;
+
+  el.disabled = true; el.textContent = 'Mengimpor…';
+
+  try {
+
+    const def = $('#impKelas').value, auto = $('#impAuto').checked, kl = await L('classes'), km = Object.fromEntries(kl.map(k => [k.nama.toLowerCase(), k.id])), out = []; let skip = 0, baru = 0;
+
+    for (const r of rows) {
+
+      let kid = def || null;
+
+      if (r.kelas) {
+
+        kid = km[r.kelas.toLowerCase()];
+
+        if (!kid) { if (!auto) { skip++; continue; } const k = await DB.insert('classes', { nama: r.kelas, tingkat: null, tahun_ajaran: S.settings.tahun_ajaran || null }); kid = km[r.kelas.toLowerCase()] = k.id; baru++; }
+
+      }
+
+      out.push({ username: r.username, password: r.password || DEFAULT_SISWA_PASSWORD, nama_lengkap: r.nama, role: 'siswa', email: r.email || null, status: 'aktif', kelas_id: kid });
+
+    }
+
+    await DB.insertMany('users', out);
+
+    closeAllModals(); imp = null;
+
+    toast(`Import selesai${baru ? `, ${baru} kelas baru dibuat` : ''}${skip ? `, ${skip} dilewati (kelas tidak ditemukan)` : ''}`);
+
+    await refreshAll();
+
+  } catch (e) { toast(errMsg(e), 'err'); el.disabled = false; el.textContent = 'Coba lagi'; }
+
+};
+
+
+
+
+
+// --- mapel ---
+
+const mapelFields = async c => { const [kl, gs] = await Promise.all([L('classes', {}, { col: 'nama' }), L('users', { role: 'guru', status: 'aktif' }, { col: 'nama_lengkap' })]); return [{ n: 'kode', l: 'Kode mapel', v: c?.kode, ph: 'MTK' }, { n: 'nama', l: 'Nama mata pelajaran', v: c?.nama }, { n: 'deskripsi', l: 'Deskripsi', t: 'textarea', v: c?.deskripsi, req: false }, { n: 'kelas_id', l: 'Kelas', t: 'select', o: [['', '— Pilih kelas —'], ...kl.map(k => [k.id, k.nama])], v: c?.kelas_id || '' }, { n: 'guru_id', l: 'Guru pengampu', t: 'select', req: false, o: [['', '— Belum ada —'], ...gs.map(g => [g.id, g.nama_lengkap])], v: c?.guru_id || '' }]; };
+
+ACT.mapelAdd = async () => { const f = await mapelFields(); if (f[3].o.length < 2) return toast('Buat kelas terlebih dahulu di menu Data Kelas.', 'err'); openForm('Tambah Mapel', f, o => DB.insert('courses', { ...o, guru_id: o.guru_id || null })); };
+
+ACT.mapelEdit = async el => { const c = (await L('courses', { id: el.dataset.id }))[0]; openForm('Ubah Mapel', await mapelFields(c), o => DB.update('courses', c.id, { ...o, guru_id: o.guru_id || null })); };
+
+ACT.mapelDel = el => askConfirm('Hapus mapel ini beserta materi, tugas, kuis, dan absensinya?', () => DB.remove('courses', el.dataset.id));
+
+
+
+
+
+// --- materi ---
+
+const matFields = (m, next) => [{ n: 'judul', l: 'Judul materi', v: m?.judul }, { n: 'urutan', l: 'Urutan', t: 'number', v: m?.urutan ?? next }, { n: 'konten', l: 'Teks materi', t: 'textarea', v: m?.konten, req: false, ph: 'Tulis penjelasan materi di sini…' }, { n: 'lampiran', l: 'Lampiran (video, tautan, dokumen, gambar, teks tambahan)', t: 'lampiran', v: m?.lampiran || [] }];
+
+ACT.matAdd = async () => { const n = (await L('materials', { course_id: S.course })).length + 1; openForm('Tambah Materi', matFields(null, n), o => DB.insert('materials', { ...o, tipe: 'campuran', course_id: S.course }), 'Simpan', true); };
+
+ACT.matEdit = async el => { const m = (await L('materials', { id: el.dataset.id }))[0]; openForm('Ubah Materi', matFields(m), o => DB.update('materials', m.id, o), 'Simpan', true); };
+
+ACT.matDel = el => askConfirm('Hapus materi ini?', () => DB.remove('materials', el.dataset.id));
+
+ACT.lampAdd = el => { const box = el.closest('.fld').querySelector('.lamp'); box.insertAdjacentHTML('beforeend', lampRow({ tipe: 'youtube' })); const last = box.lastElementChild; if (last) $('.lu', last).focus(); };
+
+ACT.lampDel = el => el.closest('.lrow').remove();
+
+ACT.matOpen = async el => {
+
+  const m = (await L('materials', { id: el.dataset.id }))[0];
+
+  openModal(m.judul, materiHtml(m) + `<div class="form-actions"><button class="btn ghost" data-act="closeModal">Tutup</button>${S.role === 'siswa' ? `<button class="btn" data-act="matDone" data-id="${m.id}">${ico('check')} Tandai selesai</button>` : ''}</div>`, { wide: true });
+
+};
+
+async function setDone(mid, val) {
+
+  const p = (await L('material_progress', { material_id: mid, siswa_id: S.user.id }))[0];
+
+  if (p) await DB.update('material_progress', p.id, { selesai: val, completed_at: val ? new Date().toISOString() : null });
+
+  else await DB.insert('material_progress', { material_id: mid, siswa_id: S.user.id, selesai: val, completed_at: val ? new Date().toISOString() : null });
+
+}
+
+ACT.matDone = async el => { await setDone(el.dataset.id, true); closeModal(); toast('Materi ditandai selesai'); await render(); };
+
+ACT.matToggle = async el => { const p = (await L('material_progress', { material_id: el.dataset.id, siswa_id: S.user.id }))[0]; await setDone(el.dataset.id, !(p && p.selesai)); await render(); };
+
+ACT.goMateri = el => { S.course = el.dataset.id; go('materi'); };
+
+
+
+
+
+// --- asesmen: tugas ---
+
+ACT.asTab = el => { S.asTab = el.dataset.t; render(); };
+
+const asFields = (a, sis) => [{ n: 'judul', l: 'Judul tugas', v: a?.judul }, { n: 'deskripsi', l: 'Instruksi', t: 'textarea', v: a?.deskripsi, req: false }, { n: 'deadline', l: 'Tenggat', t: 'datetime', v: a?.deadline || new Date(Date.now() + 7 * 864e5).toISOString() }, { n: 'nilai_maks', l: 'Nilai maksimal', t: 'number', v: a?.nilai_maks ?? 100 }, { n: 'target_siswa', l: 'Diberikan kepada', t: 'targets', v: a?.target_siswa, o: sis.map(s => [s.id, s.nama_lengkap]) }];
+
+ACT.asAdd = async () => { const c = await curCourse(); openForm('Beri Tugas', asFields(null, await siswaIn(c.kelas_id)), o => DB.insert('assignments', { ...o, course_id: S.course })); };
+
+ACT.asEdit = async el => { const a = (await L('assignments', { id: el.dataset.id }))[0], c = await curCourse(); openForm('Ubah Tugas', asFields(a, await siswaIn(c.kelas_id)), o => DB.update('assignments', a.id, o)); };
+
+ACT.asDel = el => askConfirm('Hapus tugas ini beserta pengumpulannya?', () => DB.remove('assignments', el.dataset.id));
+
+ACT.subs = el => {
+
+  const aid = el.dataset.id;
+
+  openLive('Pengumpulan Tugas', async () => {
+
+    const a = (await L('assignments', { id: aid }))[0], c = (await L('courses', { id: a.course_id }))[0], [sis, subs] = await Promise.all([siswaIn(c.kelas_id), L('submissions', { assignment_id: aid })]);
+
+    const rows = sis.filter(s => applies(a, s.id));
+
+    return `<p style="margin:0 0 12px"><b>${esc(a.judul)}</b> · nilai maks ${a.nilai_maks}</p><div class="tw glass"><table><thead><tr><th>Siswa</th><th>Jawaban</th><th class="n">Nilai</th><th></th></tr></thead><tbody>${rows.map(s => { const x = subs.find(y => y.siswa_id === s.id); if (!x) return `<tr><td><b>${esc(s.nama_lengkap)}</b></td><td colspan="3">${tag('Belum mengumpulkan', 'mute')}</td></tr>`; const u = safeUrl(x.link_file); return `<tr><td><b>${esc(s.nama_lengkap)}</b><br><small>${fmtDT(x.submitted_at)}</small></td><td style="max-width:240px;overflow-wrap:anywhere">${esc(x.jawaban || '')}${u ? `<br><a href="${esc(u)}" target="_blank" rel="noopener">Buka lampiran</a>` : ''}</td><td class="n">${x.nilai ?? tag('Belum', 'warn')}</td><td><div class="acts"><button class="btn sm" data-act="grade" data-id="${x.id}">Nilai</button></div></td></tr>`; }).join('')}</tbody></table></div>`;
+
+  }, { wide: true });
+
+};
+
+ACT.grade = async el => {
+
+  const x = (await L('submissions', { id: el.dataset.id }))[0], a = (await L('assignments', { id: x.assignment_id }))[0];
+
+  openForm('Beri Nilai', [{ n: 'nilai', l: `Nilai (0–${a.nilai_maks})`, t: 'number', v: x.nilai }, { n: 'feedback', l: 'Catatan untuk siswa', t: 'textarea', v: x.feedback, req: false }], async o => { if (o.nilai < 0 || o.nilai > a.nilai_maks) throw new Error(`Nilai harus 0 sampai ${a.nilai_maks}.`); await DB.update('submissions', x.id, o); });
+
+};
+
+
+
+
+
+// --- asesmen: kuis ---
+
+const quizFields = (q, sis) => [{ n: 'judul', l: 'Judul kuis', v: q?.judul }, { n: 'durasi_menit', l: 'Durasi (menit)', t: 'number', v: q?.durasi_menit ?? 15 }, { n: 'jumlah_opsi', l: 'Jumlah pilihan jawaban per soal', t: 'select', num: true, o: [[2, '2 pilihan (A–B)'], [3, '3 pilihan (A–C)'], [4, '4 pilihan (A–D)'], [5, '5 pilihan (A–E)']], v: q?.jumlah_opsi ?? 4 }, { n: 'target_siswa', l: 'Diberikan kepada', t: 'targets', v: q?.target_siswa, o: sis.map(s => [s.id, s.nama_lengkap]) }];
+
+ACT.quizAdd = async () => { const c = await curCourse(); openForm('Buat Kuis', quizFields(null, await siswaIn(c.kelas_id)), o => DB.insert('quizzes', { ...o, course_id: S.course })); };
+
+ACT.quizEdit = async el => {
+
+  const q = (await L('quizzes', { id: el.dataset.id }))[0], c = await curCourse();
+
+  openForm('Ubah Kuis', quizFields(q, await siswaIn(c.kelas_id)), async o => {
+
+    const qs = await L('quiz_questions', { quiz_id: q.id }), bad = qs.filter(x => LETTERS.indexOf(x.jawaban_benar) >= o.jumlah_opsi);
+
+    if (bad.length) throw new Error(`${bad.length} soal memakai kunci jawaban di luar ${o.jumlah_opsi} pilihan. Ubah soal tersebut dulu.`);
+
+    await DB.update('quizzes', q.id, o);
+
+  });
+
+};
+
+ACT.quizDel = el => askConfirm('Hapus kuis ini beserta soal dan hasilnya?', () => DB.remove('quizzes', el.dataset.id));
+
+const qFields = (q, n) => { const ls = LETTERS.slice(0, n); return [{ n: 'pertanyaan', l: 'Pertanyaan', t: 'textarea', v: q?.pertanyaan }, ...ls.map(k => ({ n: 'opsi_' + k, l: 'Pilihan ' + k.toUpperCase(), v: q?.['opsi_' + k] })), { n: 'jawaban_benar', l: 'Jawaban benar', t: 'select', o: ls.map(k => [k, k.toUpperCase()]), v: q?.jawaban_benar || 'a' }, { n: 'bobot', l: 'Bobot', t: 'number', v: q?.bobot ?? 1 }]; };
+
+const qRow = (o, n) => { const r = { ...o }; LETTERS.forEach((k, i) => { if (i >= n) r['opsi_' + k] = null; }); return r; };
+
+ACT.qs = el => {
+
+  const qid = el.dataset.id;
+
+  openLive('Soal Kuis', async () => {
+
+    const [qz, qs] = await Promise.all([L('quizzes', { id: qid }), L('quiz_questions', { quiz_id: qid }, { col: 'created_at' })]), n = qz[0]?.jumlah_opsi || 4;
+
+    return `<div class="form-actions" style="justify-content:space-between;align-items:center;margin:0 0 8px"><span class="sub">${esc(qz[0]?.judul || '')} · ${qs.length} soal</span>${can('kuis') ? `<button class="btn sm" data-act="qAdd" data-id="${qz[0]?.id || ''}">${ico('plus')} Tambah Soal</button>` : ''}</div>` + (qs.length ? qs.map((q, i) => `<div class="q"><div style="display:flex;justify-content:space-between;gap:10px"><b>${i + 1}. ${esc(q.pertanyaan)}</b>${can('kuis') ? `<div class="acts" style="display:flex;gap:6px">${ibtn('qDel', q.id, 'trash', 'Hapus', 'bad')}</div>` : ''}</div>${LETTERS.slice(0, n).map(k => `<div style="padding:2px 0;${q.jawaban_benar === k ? 'color:var(--ok);font-weight:700' : 'color:var(--muted)'}">${k.toUpperCase()}. ${esc(q['opsi_' + k] || '')}${q.jawaban_benar === k ? ' ✓' : ''}</div>`).join('')}</div>`).join('') : empty('Belum ada soal.'));
+
+  }, { wide: true });
+
+};
+
+ACT.qAdd = async el => { const n = (await L('quizzes', { id: el.dataset.id }))[0].jumlah_opsi || 4; openForm('Tambah Soal', qFields(null, n), o => DB.insert('quiz_questions', { ...qRow(o, n), quiz_id: el.dataset.id })); };
+
+ACT.qEdit = async el => { const q = (await L('quiz_questions', { id: el.dataset.id }))[0], n = (await L('quizzes', { id: q.quiz_id }))[0].jumlah_opsi || 4; openForm('Ubah Soal', qFields(q, n), o => DB.update('quiz_questions', q.id, qRow(o, n))); };
+
+ACT.qDel = el => askConfirm('Hapus soal ini?', () => DB.remove('quiz_questions', el.dataset.id));
+
+ACT.qres = el => {
+
+  openLive('Hasil Kuis', async () => {
+
+    const [at, um] = await Promise.all([L('quiz_attempts', { quiz_id: el.dataset.id }, { col: 'submitted_at', asc: false }), usersMap()]);
+
+    return at.length ? `<div class="tw"><table><thead><tr><th>Siswa</th><th>Waktu</th><th class="n">Skor</th></tr></thead><tbody>${at.map(a => `<tr><td><b>${esc(um[a.siswa_id]?.nama_lengkap || '-')}</b></td><td>{fmtN(Number(a.skor))}</b></td></tr>`).join('')}</tbody></table></div>` : empty('Belum ada siswa yang mengerjakan.');
+
+  }, { wide: true });
+
+};
+
+
+
+
+
+// --- cetak laporan nilai ---
+
+function printReport(c, rows, guru) {
+
+  const s = S.settings, logo = safeImg(s.logo_url), tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  $$('#printArea').forEach(x => x.remove());
+
+  const pa = document.createElement('div'); pa.id = 'printArea';
+
+  pa.innerHTML = `<div class="pr-head">${logo ? `<img src="${esc(logo)}" alt="">` : ''}<div><b>{esc(s.alamat || '')}${s.telepon ? ' · Telp. ' + esc(s.telepon) : ''}</p></div></div>
+
+  <h2>LAPORAN NILAI</h2><p style="text-align:center">${s.tahun_ajaran ? 'Tahun ajaran ' + esc(s.tahun_ajaran) : ''}</p>
+
+  <p>Mata pelajaran: <b>{esc(c.kelas_nama)}</b> &nbsp;|&nbsp; Guru: <b>${esc(guru?.nama_lengkap || '-')}</b></p>
+
+  <table><thead><tr><th>No</th><th>Nama</th><th>NIS</th><th class="n">Rata Tugas</th><th class="n">Rata Kuis</th><th class="n">Kehadiran</th><th class="n">Nilai Akhir</th><th>Predikat</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>{esc(r.siswa.username)}</td><td class="n">{fmtN(r.qAvg)}</td><td class="n">{fmtN(r.final)}</b></td><td>${predikat(r.final)[0]}</td></tr>`).join('')}</tbody></table>
+
+  <div class="pr-sign"><div>Mengetahui,<br>Kepala Sekolah<br><br><br><br><b><u>${esc(s.kepala_sekolah || '..............................')}</u></b><br>NIP. {esc(tgl)}<br>Guru Mata Pelajaran<br><br><br><br><b><u>${esc(guru?.nama_lengkap || '..............................')}</u></b><br>NIP. ${esc(guru?.nip || '-')}</div></div>`;
+
+  document.body.appendChild(pa); document.body.classList.add('lms-printing');
+
+  const done = () => { document.body.classList.remove('lms-printing'); pa.remove(); window.removeEventListener('afterprint', done); };
+
+  window.addEventListener('afterprint', done);
+
+  setTimeout(() => { try { window.print(); } catch (e) { done(); toast('Pencetakan tidak tersedia di browser ini.', 'err'); } }, 60);
+
+}
+
+ACT.printRekap = async () => {
+
+  const c = (await coursesForRole()).find(x => x.id === S.course); if (!c) return;
+
+  const [rows, gu] = await Promise.all([computeGrades(c.id), c.guru_id ? L('users', { id: c.guru_id }) : []]);
+
+  if (!rows.length) return toast('Belum ada data siswa untuk dicetak.', 'err');
+
+  printReport(c, rows, gu[0]);
+
+};
+
+
+
+
+
+// --- absensi ---
+
+ACT.saveAbs = async () => {
+
+  const box = $('#absBox'); if (!box) return;
+
+  const rec = await L('attendance', { course_id: S.course, tanggal: S.absDate });
+
+  for (const sel of $$('select[data-sid]', box)) {
+
+    const r = rec.find(x => x.siswa_id === sel.dataset.sid);
+
+    if (r) { if (r.status !== sel.value) await DB.update('attendance', r.id, { status: sel.value }); }
+
+    else await DB.insert('attendance', { course_id: S.course, siswa_id: sel.dataset.sid, tanggal: S.absDate, status: sel.value });
+
+  }
+
+  toast('Absensi tersimpan'); await render();
+
+};
+
+ACT.absDel = el => { if (!can('hapus_absen')) return toast('Anda tidak memiliki akses menghapus absensi.', 'err'); askConfirm('Hapus catatan absen siswa ini pada tanggal terpilih?', () => DB.remove('attendance', el.dataset.id)); };
+
+ACT.absDelDay = async () => {
+
+  if (!can('hapus_absen')) return toast('Anda tidak memiliki akses menghapus absensi.', 'err');
+
+  const rec = await L('attendance', { course_id: S.course, tanggal: S.absDate });
+
+  askConfirm(`Hapus ${rec.length} catatan absensi pada ${fmtDate(S.absDate)}?`, async () => { for (const r of rec) await DB.remove('attendance', r.id); });
+
+};
+
+
+
+
+
+// --- tugas & kuis siswa ---
+
+ACT.asView = async el => {
+
+  const a = (await L('assignments', { id: el.dataset.id }))[0], s = (await L('submissions', { assignment_id: a.id, siswa_id: S.user.id }))[0], u = safeUrl(s?.link_file);
+
+  openModal(a.judul, `<p class="prose">${esc(a.deskripsi || 'Tidak ada instruksi.')}</p><p><small class="sub">Tenggat ${fmtDT(a.deadline)} · Nilai maks ${a.nilai_maks}</small></p>${s ? `<hr style="border:0;border-top:1px solid var(--line)"><p><b>Jawaban kamu</b></p><div class="prose">${esc(s.jawaban || '')}</div>${u ? `<p><a href="${esc(u)}" target="_blank" rel="noopener">Lampiran</a></p>` : ''}${s.nilai != null ? `<p>${tag('Nilai ' + s.nilai + '/' + a.nilai_maks, 'ok')} ${esc(s.feedback || '')}</p>` : ''}` : ''}<div class="form-actions"><button class="btn ghost" data-act="closeModal">Tutup</button></div>`);
+
+};
+
+ACT.asSubmit = async el => {
+
+  const a = (await L('assignments', { id: el.dataset.id }))[0], s = (await L('submissions', { assignment_id: a.id, siswa_id: S.user.id }))[0];
+
+  openForm(a.judul, [{ n: 'jawaban', l: 'Jawaban', t: 'textarea', v: s?.jawaban }, { n: 'link_file', l: 'Tautan lampiran (opsional)', v: s?.link_file, req: false, ph: 'https://…' }], async o => {
+
+    if (o.link_file && !safeUrl(o.link_file)) throw new Error('Tautan harus diawali http:// atau https://');
+
+    const row = { ...o, submitted_at: new Date().toISOString() };
+
+    if (s) await DB.update('submissions', s.id, row); else await DB.insert('submissions', { ...row, assignment_id: a.id, siswa_id: S.user.id, nilai: null, feedback: '' });
+
+  }, s ? 'Perbarui Jawaban' : 'Kirim Jawaban');
+
+};
+
+let quizTimer = null;
+
+ACT.quizStart = async el => {
+
+  const q = (await L('quizzes', { id: el.dataset.id }))[0], qs = await L('quiz_questions', { quiz_id: q.id }, { col: 'created_at' }), n = q.jumlah_opsi || 4;
+
+  let left = q.durasi_menit * 60, done = false;
+
+  const mmss = s => `{String(s % 60).padStart(2, '0')}`;
+
+  const m = openModal(q.judul, `<div class="timer"><span>Sisa waktu</span><span id="qtm">--:--</span></div><form id="qForm">${qs.map((x, i) => `<div class="q"><b>${i + 1}. ${esc(x.pertanyaan)}</b>${LETTERS.slice(0, n).filter(k => x['opsi_' + k]).map(k => `<label class="opt"><input type="radio" name="q_${x.id}" value="${k}"><span>${k.toUpperCase()}. ${esc(x['opsi_' + k])}</span></label>`).join('')}</div>`).join('')}<div class="form-actions"><button type="submit" class="btn">Kumpulkan Jawaban</button></div></form>`, { wide: true, onClose: () => { clearInterval(quizTimer); } });
+
+  const finish = async auto => {
+
+    if (done) return; done = true; clearInterval(quizTimer);
+
+    const ans = {}; let got = 0, tot = 0;
+
+    qs.forEach(x => { const c = $(`input[name="q_${x.id}"]:checked`, m); ans[x.id] = c ? c.value : null; tot += Number(x.bobot) || 1; if (c && c.value === x.jawaban_benar) got += Number(x.bobot) || 1; });
+
+    const skor = tot ? Math.round(got / tot * 1000) / 10 : 0;
+
+    try { await DB.insert('quiz_attempts', { quiz_id: q.id, siswa_id: S.user.id, skor, jawaban: ans, submitted_at: new Date().toISOString() }); } catch (e) { toast(errMsg(e), 'err'); done = false; return; }
+
+    m.remove();
+
+    openModal('Hasil Kuis', `<div class="score">{auto ? 'Waktu habis, jawaban dikumpulkan otomatis. ' : ''}${qs.filter(x => ans[x.id] === x.jawaban_benar).length} dari ${qs.length} soal benar.</p><div class="form-actions"><button class="btn" data-act="closeModal">Selesai</button></div>`);
+
+    await render();
+
+  };
+
+  $('#qform', m).addEventListener('submit', e => { e.preventDefault(); finish(false); });
+
+  clearInterval(quizTimer);
+
+  quizTimer = setInterval(() => { left--; const t = $('#qtm', m); if (t) t.textContent = mmss(Math.max(left, 0)); if (left <= 0) finish(true); }, 1000);
+
+};
+
+
+
+
+
+// --- umum ---
+
+ACT.closeModal = () => closeModal();
+
+ACT.nav = el => { closeAllModals(); go(el.dataset.p); };
+
+ACT.more = () => {
+
+  const rest = menuFor().slice(4);
+
+  openModal('Menu lainnya', `<div style="display:flex;flex-direction:column;gap:6px">${rest.map(([k, l, i]) => `<button class="nv {k}">${ico(i)} ${esc(l)}</button>`).join('')}<button class="nv" data-act="logout">${ico('out')} Keluar</button></div>`);
+
+};
+
+ACT.logout = async () => { closeAllModals(); await logout(); };
+
+
+
+
+
+const CHANGE = {
+
+  selCourse: el => { S.course = el.value; render(); },
+
+  fKelasS: el => { S.fKelasS = el.value; render(); },
+
+  fKelasM: el => { S.fKelasM = el.value; render(); },
+
+  absDate: el => { S.absDate = el.value || todayStr(); render(); },
+
+  impFile: async el => { const f = el.files[0]; if (!f) return; $('#impPrev').innerHTML = '<div class="boot" style="height:80px">Membaca file…</div>'; try { await importPreview(f); } catch (e) { $('#impPrev').innerHTML = empty(errMsg(e)); } },
+
+  logoFile: el => {
+
+    const f = el.files[0]; if (!f) return;
+
+    if (f.size > 300 * 1024) { toast('Ukuran logo maksimal 300 KB.', 'err'); el.value = ''; return; }
+
+    const r = new FileReader(); r.onload = () => { $('#logoUrl').value = r.result; const p = $('#logoPrev'); p.src = r.result; p.hidden = false; }; r.readAsDataURL(f);
+
+  }
+
+};
+
+const INPUT = {
+
+  filterRows: el => { const q = el.value.toLowerCase(), t = $('#' + el.dataset.target); if (!t) return; $$('tbody tr', t).forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(q); }); }
+
+};
+
+
+
+
+
+// ============ RENDER ============
+
+const brandLogo = s => `<div class="logo">${safeImg(s.logo_url) ? `<img src="${esc(s.logo_url)}" alt="">` : esc((s.nama_sekolah || 'L')[0])}</div>`;
+
+function renderLogin() {
+
+  const s = S.settings, tab = S.loginTab;
+
+  ROOT.innerHTML = `<div class="login-wrap"><div class="login glass"><div class="brand"><div><b>${esc(s.nama_sekolah)}</b><small>Sistem Pembelajaran Online</small></div></div>
+
+  <div class="seg" role="tablist"><button type="button" data-tab="user" class="{tab === 'admin' ? 'on' : ''}">Admin</button></div>
+
+  <form class="form" id="frmLogin" novalidate>
+
+    ${tab === 'user' ? `<label class="fld">Username / ID<input name="u" autocomplete="username" required autofocus></label>` : `<label class="fld">Email admin<input name="u" type="email" autocomplete="username" required autofocus></label>`}
+
+    <label class="fld">Password<input name="p" type="password" autocomplete="current-password" required></label>
+
+    <div class="err" id="loginErr" role="alert"></div>
+
+    <button class="btn" type="submit" style="width:100%">Masuk</button>
+
+  </form>
+
+  ${IS_PREVIEW ? `<div class="hint"><b>Mode preview.</b> Data contoh hanya di memori.<br>Admin: <code>${DEMO_ADMIN.email}</code> / <code>${DEMO_ADMIN.password}</code><br>Guru: <code>guru001</code> / <code>guru123</code><br>Siswa: <code>siswa001</code> / <code>siswa123</code></div>` : ''}
+
+  </div><div id="modalRoot"></div></div>`;
+
+  $$('.seg button', ROOT).forEach(b => b.onclick = () => { S.loginTab = b.dataset.tab; renderLogin(); });
+
+  $('#frmLogin').onsubmit = async e => {
+
+    e.preventDefault(); const f = e.target, btn = $('button[type=submit]', f), er = $('#loginErr'); er.textContent = '';
+
+    const u = f.u.value.trim(), p = f.p.value; if (!u || !p) { er.textContent = 'Isi username dan password.'; return; }
+
+    btn.disabled = true; btn.textContent = 'Memeriksa…';
+
+    try {
+
+      if (S.loginTab === 'admin') { S.user = await loginAdmin(u, p); S.role = 'admin'; }
+
+      else { const usr = await loginUser(u, p); S.user = usr; S.role = usr.role; }
+
+      await loadSettings(); S.page = 'dashboard'; S.course = null; S.asTab = 'tugas'; saveSession(); await renderApp();
+
+    } catch (err) { er.textContent = errMsg(err); btn.disabled = false; btn.textContent = 'Masuk'; }
+
+  };
+
+}
+
+async function renderApp() {
+
+  const s = S.settings, menu = menuFor(), inline = menu.length > 5 ? menu.slice(0, 4) : menu;
+
+  if (!menu.some(m => m[0] === S.page)) S.page = 'dashboard';
+
+  ROOT.innerHTML = `<div class="shell"><aside class="side glass"><div class="brand"><div><b>${esc(s.nama_sekolah)}</b><small>${ROLE_LABEL[S.role]}</small></div></div>
+
+  ${menu.map(([k, l, i]) => `<button class="nv" data-act="nav" data-p="${k}" data-nav="{ico(i)}<span>${esc(l)}</span></button>`).join('')}
+
+  <div class="who"><div><b>{esc(S.user.username || S.user.email || '')}</small></div><button class="btn ghost sm" data-act="logout">${ico('out')} Keluar</button></div></aside>
+
+  <main class="main" id="main" tabindex="-1"></main></div>
+
+  <nav class="bnav glass" aria-label="Navigasi utama">${inline.map(([k, l, i, sh]) => `<button class="bn" data-act="nav" data-p="${k}" data-nav="{ico(i)}<span>${esc(sh)}</span></button>`).join('')}${menu.length > 5 ? `<button class="bn" data-act="more" data-nav="__more">${ico('more')}<span>Lainnya</span></button>` : ''}</nav><div id="modalRoot"></div>`;
+
+  await render();
+
+}
+
+let rtok = 0;
+
+async function render() {
+
+  const main = $('#main'); if (!main) return;
+
+  const tok = ++rtok;
+
+  if (S.role === 'guru') { try { await loadSettings(); } catch (e) { /* pakai pengaturan terakhir */ } }
+
+  const first4 = menuFor().slice(0, 4);
+
+  $$('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === S.page || (b.dataset.nav === '__more' && !first4.some(m => m[0] === S.page))));
+
+  let html;
+
+  try { const fn = PAGES[S.role][S.page] || PAGES[S.role].dashboard; html = await fn(); }
+
+  catch (e) { console.error(e); html = head('Terjadi kendala', '') + empty(errMsg(e)); }
+
+  if (tok !== rtok) return;
+
+  const top = main.scrollTop; main.innerHTML = html; main.scrollTop = top;
+
+  const fs = $('#frmSet'); if (fs) fs.onsubmit = async e => {
+
+    e.preventDefault();
+
+    try {
+
+      const o = { nama_sekolah: fs.nama_sekolah.value.trim(), logo_url: fs.logo_url.value.trim(), alamat: fs.alamat.value.trim(), telepon: fs.telepon.value.trim(), tahun_ajaran: fs.tahun_ajaran.value.trim(), kepala_sekolah: fs.kepala_sekolah.value.trim(), nip_kepala: fs.nip_kepala.value.trim(), akses_guru: Object.fromEntries(Object.keys(AKSES_LABEL).map(k => [k, fs['akses_' + k].checked])) };
+
+      if (!o.nama_sekolah) throw new Error('Nama sekolah wajib diisi.');
+
+      if (o.logo_url && !safeImg(o.logo_url)) throw new Error('Logo harus berupa URL gambar yang diawali https:// atau file yang diunggah.');
+
+      const saved = S.settings.id ? await DB.update('settings', S.settings.id, o) : await DB.insert('settings', o);
+
+      S.settings = { ...S.settings, ...saved, akses_guru: { ...AKSES_DEFAULT, ...(saved.akses_guru || o.akses_guru) } };
+
+      await renderApp(); toast('Pengaturan tersimpan');
+
+    } catch (err) { toast(errMsg(err), 'err'); }
+
+  };
+
+  const fp = $('#frmPw'); if (fp) fp.onsubmit = async e => {
+
+    e.preventDefault(); try {
+
+      if (fp.nw.value.length < 6) throw new Error('Password baru minimal 6 karakter.'); if (fp.nw.value !== fp.nw2.value) throw new Error('Ulangi password baru dengan sama.');
+
+      if (IS_PREVIEW) { const u = mem.users.find(x => x.id === S.user.id); if (u.password !== fp.old.value) throw new Error('Password lama salah.'); u.password = fp.nw.value; }
+
+      else { const { data, error } = await sb.rpc('change_password', { p_id: S.user.id, p_old: fp.old.value, p_new: fp.nw.value }); if (error) throw error; if (!data) throw new Error('Password lama salah.'); }
+
+      fp.reset(); toast('Password diperbarui');
+
+    } catch (err) { toast(errMsg(err), 'err'); }
+
+  };
+
+}
+
+function go(p) { S.page = p; render(); const m = $('#main'); if (m) m.scrollTop = 0; }
+
+
+
+
+
+// ============ EVENT ============
+
+ROOT.addEventListener('click', async e => {
+
+  const t = e.target.closest('[data-act]'); if (!t) return;
+
+  const fn = ACT[t.dataset.act]; if (!fn) return;
+
+  try { await fn(t, e); } catch (err) { console.error(err); toast(errMsg(err), 'err'); }
+
+});
+
+ROOT.addEventListener('change', e => { const t = e.target.closest('[data-change]'); if (t && CHANGE[t.dataset.change]) CHANGE[t.dataset.change](t); });
+
+ROOT.addEventListener('input', e => { const t = e.target.closest('[data-input]'); if (t && INPUT[t.dataset.input]) INPUT[t.dataset.input](t); });
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modalRoot .modal')) closeModal(); });
+
+
+
+
+
+// ============ START ============
+
+(async function boot() {
+
+  setupPWA();
+
+  try {
+
+    if (!IS_PREVIEW) {
+
+      if (!/^https?:\/\//.test(SUPABASE_URL) || SUPABASE_ANON_KEY === 'ANON_KEY_ANDA') throw new Error('Isi SUPABASE_URL dan SUPABASE_ANON_KEY di bagian konfigurasi kode.');
+
+      const { createClient } = await import(SUPABASE_CDN);
+
+      sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    }
+
+    await autoSetupDatabase();
+
+    await loadSettings();
+
+    if (await restoreSession()) await renderApp(); else renderLogin();
+
+  } catch (e) {
+
+    console.error(e);
+
+    ROOT.innerHTML = `<div class="boot"><div class="login glass" style="text-align:left"><h3>Aplikasi belum siap</h3><p>${esc(errMsg(e))}</p><small class="sub">Pastikan SQL sudah dijalankan di Supabase dan konfigurasi sudah diisi.</small></div></div><div id="modalRoot"></div>`;
+
+  }
+
+})();
+
+//]]>
+
+</script>
+
+<script id="bb-studio-adapter">
+(function(){
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    var acc = qs.get("accent");
+    var th = qs.get("theme");
+    var css = [];
+    if (acc && /^#[0-9a-f]{3,6}$/i.test(acc)) {
+      css.push(":root{--primary:" + acc + "!important;--accent:" + acc + "!important;}");
+    }
+    if (th === "dark") {
+      css.push("body{background:#121212!important;color:#f4f4f4!important;}");
+    } else if (th === "light") {
+      css.push("body{background:#f8fafc!important;color:#0f172a!important;}");
+    }
+    if (css.length) {
+      var st = document.createElement("style");
+      st.textContent = css.join(" ");
+      document.head.appendChild(st);
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>

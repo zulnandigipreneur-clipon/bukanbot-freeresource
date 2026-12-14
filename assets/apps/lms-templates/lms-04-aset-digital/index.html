@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EduAssets Pro - Premium Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        /*<![CDATA[*/
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        /* =========================================================
+           SUPER FULLSCREEN OVERRIDE UNTUK BLOGGER
+           ========================================================= */
+        html, body { 
+            margin: 0 !important; 
+            padding: 0 !important; 
+            width: 100% !important; 
+            height: 100% !important; 
+            overflow: hidden !important; /* Kunci scroll bawaan blogger */
+        }
+
+
+        /* Wadah aplikasi kita dipaksa melayang di atas semua elemen blogger */
+        #app-container { 
+            display: block !important;
+            position: fixed !important; 
+            top: 0 !important; 
+            left: 0 !important; 
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important; 
+            height: 100vh !important; 
+            background-color: #fdfdfd !important; 
+            z-index: 99999 !important; /* Di atas blogger, tapi di bawah sweetalert */
+            overflow-y: auto !important; 
+            overflow-x: hidden !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important; 
+            color: #1e293b !important;
+            margin: 0 !important; 
+            padding: 0 !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+
+        /* Memastikan alert popup tampil paling depan */
+        .swal2-container {
+            z-index: 100000 !important;
+        }
+
+
+        /* App Styles (Sistem) */
+        * { -webkit-font-smoothing: antialiased; box-sizing: border-box; }
+        .bg-red-premium { background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%); }
+        
+        /* Sidebar Styles */
+        .sidebar { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 100; }
+        @media (max-width: 767px) {
+            .sidebar-closed { transform: translateX(-100%); }
+        }
+        
+        .loading-overlay { position: fixed; inset: 0; background: white; z-index: 99999999; display: flex; align-items: center; justify-content: center; }
+        .card-sharp { background: white; border-radius: 24px; border: 1px solid #f1f5f9; box-shadow: 0 4px 20px -5px rgba(0,0,0,0.05); }
+        .menu-btn.active { background-color: #e11d48; color: white !important; box-shadow: 0 8px 15px -3px rgba(225, 29, 72, 0.3); }
+
+
+        #reader { width: 100% !important; border: none !important; border-radius: 20px; overflow: hidden; }
+        #reader video { object-fit: cover !important; border-radius: 20px !important; }
+        
+        #sidebarOverlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 90; cursor: pointer; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        @media print { .no-print { display: none !important; } }
+        
+        .detail-item { display: flex; flex-direction: column; padding: 10px; background: #f8fafc; border-radius: 12px; border: 1px solid #f1f5f9; }
+        .detail-label { font-size: 9px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+        .detail-value { font-size: 12px; font-weight: 700; color: #334155; }
+        /*]]>*/
+    </style>
+</head>
+<body>
+
+
+<!-- KODE THUMBNAIL BLOGGER (DIBACA OLEH BLOGGER, DISEMBUNYIKAN DARI LAYAR) -->
+<div style="display: none !important; opacity: 0; width: 0; height: 0; overflow: hidden;">
+    <!-- Ganti URL di bawah ini dengan URL foto/gambar yang ingin Anda jadikan thumbnail di daftar artikel blog -->
+    <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" alt="Thumbnail EduAssets" />
+</div>
+<!-- WADAH UTAMA APLIKASI -->
+<div id="app-container">
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="text-center">
+            <div class="w-14 h-14 border-4 border-rose-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <p class="mt-4 font-black text-rose-700 tracking-widest uppercase text-xs" id="loadingText">SINKRONISASI...</p>
+        </div>
+    </div>
+
+
+    <div id="app">
+        <!-- LOGIN VIEW -->
+        <div id="loginView" class="hidden min-h-screen flex items-center justify-center bg-slate-50 p-6">
+            <div class="max-w-md w-full card-sharp p-10 shadow-2xl text-center">
+                <img id="loginLogo" src="" class="w-20 h-20 mx-auto mb-4 object-contain" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2232/2232688.png'">
+                <h2 class="text-3xl font-black text-slate-800 tracking-tighter uppercase" id="loginAppName">EduAssets</h2>
+                <p class="text-slate-400 mt-1 font-bold text-[10px] uppercase tracking-[0.2em] mb-10" id="loginSchoolName">EduAssets Academy</p>
+                <form onsubmit="handleLogin(event)" class="space-y-6 text-left">
+                    <div><label class="block text-xs font-black text-slate-400 uppercase mb-2">Username</label><input type="text" id="l_user" required class="w-full px-6 py-4 rounded-2xl border border-slate-100 bg-slate-50 focus:bg-white outline-none transition-all font-bold"></div>
+                    <div><label class="block text-xs font-black text-slate-400 uppercase mb-2">Password</label><input type="password" id="l_pass" required class="w-full px-6 py-4 rounded-2xl border border-slate-100 bg-slate-50 focus:bg-white outline-none transition-all font-bold"></div>
+                    <button type="submit" class="w-full bg-red-premium text-white font-black py-5 rounded-2xl shadow-xl uppercase tracking-widest hover:scale-[1.02] transition-transform">Masuk Sistem</button>
+                </form>
+            </div>
+        </div>
+
+
+        <!-- MAIN VIEW -->
+        <div id="mainView" class="hidden min-h-screen flex">
+            <!-- Sidebar -->
+            <aside id="sidebar" class="sidebar sidebar-closed md:transform-none fixed inset-y-0 left-0 w-72 h-full bg-white border-r border-slate-100 flex flex-col shadow-2xl md:shadow-none overflow-hidden">
+                <div class="p-8 flex items-center justify-between flex-shrink-0">
+                    <div class="flex items-center gap-3">
+                        <img id="sideLogo" src="" class="w-10 h-10 object-contain hidden" onerror="this.style.display='none'">
+                        <i id="sideIcon" class="fas fa-cubes text-rose-600 text-2xl"></i>
+                        <span id="sideAppName" class="text-xl font-black tracking-tighter uppercase">EDU<span class="text-rose-600">ASSETS</span></span>
+                    </div>
+                    <button onclick="toggleSidebar()" class="md:hidden text-slate-300 hover:text-rose-600"><i class="fas fa-times-circle text-2xl"></i></button>
+                </div>
+                <nav class="flex-grow px-4 py-2 space-y-2 overflow-y-auto no-scrollbar">
+                    <button onclick="switchMenu('dashboard')" id="m-dashboard" class="menu-btn active w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all"><i class="fas fa-chart-line w-6"></i> Dashboard</button>
+                    <button onclick="switchMenu('master')" id="m-master" class="menu-btn w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all"><i class="fas fa-building w-6"></i> Gedung & Ruang</button>
+                    <button onclick="switchMenu('input')" id="m-input" class="menu-btn w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all"><i class="fas fa-plus-square w-6"></i> Input Aset</button>
+                    <button onclick="switchMenu('list')" id="m-list" class="menu-btn w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all"><i class="fas fa-layer-group w-6"></i> Daftar Aset</button>
+                    <button onclick="switchMenu('peminjaman')" id="m-peminjaman" class="menu-btn w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all"><i class="fas fa-handshake w-6"></i> Peminjaman</button>
+                    <button onclick="switchMenu('laporan')" id="m-laporan" class="menu-btn w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all"><i class="fas fa-heart-crack w-6"></i> Laporan Rusak</button>
+                    <button onclick="switchMenu('settings')" id="m-settings" class="menu-btn w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all"><i class="fas fa-cog w-6"></i> Pengaturan</button>
+                </nav>
+                <div class="p-6 border-t border-slate-50 flex-shrink-0"><button onclick="handleLogout()" class="w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-black text-rose-600 hover:bg-rose-50 transition-all"><i class="fas fa-power-off w-6"></i> Keluar</button></div>
+            </aside>
+
+
+            <div id="sidebarOverlay" class="hidden" onclick="toggleSidebar()"></div>
+
+
+            <!-- Content Area -->
+            <div class="flex-grow flex flex-col md:ml-72 transition-all min-h-screen">
+                <header class="h-20 bg-white sticky top-0 border-b border-slate-100 flex items-center justify-between px-8 z-30 flex-shrink-0 shadow-sm">
+                    <div class="flex items-center gap-4">
+                        <button onclick="toggleSidebar()" class="p-3 bg-rose-50 text-rose-600 rounded-xl md:hidden transition-transform active:scale-90"><i class="fas fa-bars-staggered"></i></button>
+                        <h2 id="pageTitle" class="text-xl font-extrabold text-slate-800 tracking-tight">Dashboard</h2>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <p id="headerSchoolName" class="text-[10px] font-black text-slate-400 uppercase tracking-widest hidden sm:block">School Name</p>
+                        <button onclick="openScanner('search')" class="bg-rose-600 text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-lg hover:rotate-12 transition-all"><i class="fas fa-qrcode text-lg"></i></button>
+                    </div>
+                </header>
+
+
+                <main class="flex-grow p-6 md:p-10 space-y-10 overflow-y-auto">
+                    <!-- VIEW: DASHBOARD -->
+                    <div id="v-dashboard" class="view space-y-8">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="card-sharp p-8 flex items-center gap-6 shadow-sm"><div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center text-2xl"><i class="fas fa-boxes-stacked"></i></div><div><p class="text-slate-400 text-xs font-black tracking-widest uppercase">Total Aset</p><h3 class="text-3xl font-black" id="s-total">0</h3></div></div>
+                            <div class="card-sharp p-8 flex items-center gap-6 shadow-sm"><div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl"><i class="fas fa-clock-rotate-left"></i></div><div><p class="text-slate-400 text-xs font-black tracking-widest uppercase">Dipinjam</p><h3 class="text-3xl font-black" id="s-loans">0</h3></div></div>
+                            <div class="card-sharp p-8 flex items-center gap-6 shadow-sm"><div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center text-2xl"><i class="fas fa-triangle-exclamation"></i></div><div><p class="text-slate-400 text-xs font-black tracking-widest uppercase">Rusak</p><h3 class="text-3xl font-black" id="s-damages">0</h3></div></div>
+                        </div>
+                        <div class="bg-red-premium p-12 rounded-[3rem] text-white shadow-2xl relative overflow-hidden group">
+                            <div class="relative z-10"><h3 class="text-3xl sm:text-4xl font-black mb-4 tracking-tighter">Pencarian Aset Instan</h3><p class="text-rose-100 max-w-md mb-10 font-medium leading-relaxed">Gunakan kamera untuk memindai kode QR aset. Informasi lokasi, stok, dan spesifikasi akan muncul seketika.</p><button onclick="openScanner('search')" class="bg-white text-rose-600 font-black px-10 py-5 rounded-2xl flex items-center gap-3 shadow-2xl hover:bg-rose-50 transition-colors uppercase tracking-widest text-sm"><i class="fas fa-camera"></i> Aktifkan Pemindai</button></div>
+                            <i class="fas fa-qrcode absolute -right-16 -bottom-16 text-[20rem] text-white/10 rotate-12 group-hover:rotate-6 transition-transform duration-700"></i>
+                        </div>
+                    </div>
+
+
+                    <!-- VIEW: MASTER DATA -->
+                    <div id="v-master" class="view hidden space-y-10">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 text-left">
+                            <div class="space-y-6">
+                                <div class="card-sharp p-8 shadow-sm"><h3 class="text-xl font-black mb-6">Input Gedung</h3><div class="flex gap-2"><input type="text" id="mg_nama" placeholder="Nama Gedung Baru..." class="flex-grow px-5 py-4 bg-slate-50 border-none rounded-xl font-bold outline-none"><button onclick="handleSaveMaster('Buildings')" class="bg-slate-900 text-white px-6 py-4 rounded-xl font-bold"><i class="fas fa-save"></i></button></div></div>
+                                <div class="card-sharp overflow-hidden shadow-sm"><table class="w-full text-left text-sm"><thead class="bg-slate-50 font-black text-slate-400 uppercase text-[10px] tracking-widest"><th class="px-6 py-4">Gedung</th><th class="px-6 py-4 text-center">Hapus</th></thead><tbody id="t-buildings" class="divide-y divide-slate-50"></tbody></table></div>
+                            </div>
+                            <div class="space-y-6">
+                                <div class="card-sharp p-8 shadow-sm"><h3 class="text-xl font-black mb-6">Input Ruangan</h3><div class="space-y-4"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Pilih Gedung Dulu</label><select id="mr_gedung" class="w-full px-5 py-4 bg-slate-50 border-none rounded-xl font-bold outline-none shadow-sm"></select><div class="flex gap-2"><input type="text" id="mr_nama" placeholder="Nama Ruang Baru..." class="flex-grow px-5 py-4 bg-slate-50 border-none rounded-xl font-bold outline-none"><button onclick="handleSaveMaster('Rooms')" class="bg-slate-900 text-white px-6 py-4 rounded-xl font-bold"><i class="fas fa-save"></i></button></div></div></div>
+                                <div class="card-sharp overflow-hidden shadow-sm"><table class="w-full text-left text-sm"><thead class="bg-slate-50 font-black text-slate-400 uppercase text-[10px] tracking-widest"><th class="px-6 py-4">Ruangan</th><th class="px-6 py-4 text-center">Hapus</th></thead><tbody id="t-rooms" class="divide-y divide-slate-50"></tbody></table></div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- VIEW: INPUT ASET -->
+                    <div id="v-input" class="view hidden max-w-5xl mx-auto text-left">
+                        <div class="card-sharp p-6 sm:p-10 shadow-lg">
+                            <h3 class="text-2xl font-black mb-10 flex items-center gap-3"><i class="fas fa-plus-circle text-rose-600"></i> <span id="formAssetTitle">Registrasi Aset Baru</span></h3>
+                            <form id="f-asset" onsubmit="handleAssetSubmit(event)" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <input type="hidden" id="a_id">
+                                <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6 p-6 bg-slate-50 rounded-3xl border border-slate-100">
+                                    <div><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Gedung</label><select id="a_gedung" required class="w-full px-5 py-4 bg-white border-none rounded-2xl font-bold outline-none shadow-sm" onchange="filterRooms('input')"></select></div>
+                                    <div><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Ruangan</label><select id="a_ruang" required class="w-full px-5 py-4 bg-white border-none rounded-2xl font-bold outline-none shadow-sm"></select></div>
+                                </div>
+                                <div class="md:col-span-2 flex gap-4">
+                                    <div class="flex-grow"><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Kode Aset (Input/Scan)</label><input type="text" id="a_kode" required class="w-full px-6 py-4 bg-slate-100 border-none rounded-2xl font-mono font-bold text-rose-600 outline-none"></div>
+                                    <div class="flex items-end"><button type="button" onclick="openScanner('input')" class="h-[60px] w-[60px] bg-slate-900 text-white rounded-2xl flex items-center justify-center shadow-lg hover:rotate-12 transition-all"><i class="fas fa-qrcode"></i></button></div>
+                                </div>
+                                <div><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Nama Barang</label><input type="text" id="a_nama" required class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl font-bold outline-none h-14"></div>
+                                <div><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Merek</label><input type="text" id="a_merek" class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl font-bold outline-none h-14"></div>
+                                <div><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Bahan</label><input type="text" id="a_bahan" class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl font-bold outline-none h-14"></div>
+                                <div><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Asal Perolehan</label><input type="text" id="a_asal" class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl font-bold outline-none h-14"></div>
+                                <div><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Tahun</label><input type="number" id="a_tahun" value="2026" class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl font-bold text-center outline-none h-14"></div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Jumlah</label><input type="number" id="a_jumlah" required class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl font-bold text-center outline-none h-14"></div>
+                                    <div><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Satuan</label><input type="text" id="a_satuan" placeholder="Pcs" class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl font-bold text-center outline-none h-14"></div>
+                                </div>
+                                <div class="md:col-span-2"><label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Keterangan</label><input type="text" id="a_keterangan" class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl font-bold outline-none h-14"></div>
+                                <div class="md:col-span-2 pt-6 flex gap-3"><button type="submit" class="flex-grow bg-red-premium text-white font-black py-5 rounded-2xl shadow-xl uppercase tracking-widest transition-all active:scale-95">Simpan Data Aset</button><button type="button" onclick="cancelEdit()" id="btnCancelEdit" class="hidden bg-slate-200 text-slate-600 font-bold px-8 py-5 rounded-2xl">Batal</button></div>
+                            </form>
+                        </div>
+                    </div>
+
+
+                    <!-- VIEW: LIST ASET -->
+                    <div id="v-list" class="view hidden space-y-8 text-left">
+                        <div class="card-sharp p-6 space-y-4 shadow-md">
+                            <div class="flex items-center justify-between flex-wrap gap-4">
+                                <div class="relative w-full md:w-[400px] flex gap-2">
+                                    <div class="relative flex-grow">
+                                        <i class="fas fa-search absolute left-6 top-5 text-slate-300"></i>
+                                        <input type="text" id="searchAssetInput" placeholder="Cari nama atau kode aset..." oninput="applyFilters()" class="w-full pl-16 pr-6 py-4 bg-slate-50 border border-slate-100 rounded-3xl outline-none font-bold focus:ring-4 focus:ring-rose-50 transition-all">
+                                    </div>
+                                    <button onclick="openScanner('search')" class="bg-rose-600 text-white w-[60px] h-[60px] rounded-2xl shadow-lg flex items-center justify-center hover:rotate-12 transition-all flex-shrink-0"><i class="fas fa-camera"></i></button>
+                                </div>
+                                <div class="flex gap-2 w-full sm:w-auto">
+                                    <button onclick="printReport('assets')" class="flex-grow sm:flex-none bg-red-50 text-red-600 px-6 py-4 rounded-3xl font-black flex items-center justify-center gap-3 text-xs uppercase shadow-sm"><i class="fas fa-print"></i> Laporan</button>
+                                    <button onclick="printAllQR()" class="flex-grow sm:flex-none bg-slate-900 text-white px-8 py-4 rounded-3xl font-black flex items-center justify-center gap-3 text-xs uppercase shadow-sm"><i class="fas fa-qrcode"></i> Label QR</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-3xl border border-slate-100">
+                                <div><label class="text-[9px] font-black text-slate-400 uppercase mb-2 block tracking-widest text-center">Gedung</label><select id="f_gedung" onchange="filterRooms('filter'); applyFilters();" class="w-full px-4 py-3 bg-white border-none rounded-xl font-bold outline-none text-sm shadow-sm"></select></div>
+                                <div><label class="text-[9px] font-black text-slate-400 uppercase mb-2 block tracking-widest text-center">Ruangan</label><select id="f_ruang" onchange="applyFilters()" class="w-full px-4 py-3 bg-white border-none rounded-xl font-bold outline-none text-sm shadow-sm"></select></div>
+                                <div><label class="text-[9px] font-black text-slate-400 uppercase mb-2 block tracking-widest text-center">Tahun</label><select id="f_tahun" onchange="applyFilters()" class="w-full px-4 py-3 bg-white border-none rounded-xl font-bold outline-none text-sm shadow-sm"></select></div>
+                            </div>
+                        </div>
+                        <div class="card-sharp overflow-hidden shadow-sm">
+                            <div class="overflow-x-auto no-scrollbar"><table class="w-full text-left" id="mainAssetTable"><thead class="bg-slate-50 border-b border-slate-100"><th class="px-8 py-6 text-[10px] font-black uppercase text-slate-400 tracking-widest">Aset</th><th class="px-8 py-6 text-[10px] font-black uppercase text-slate-400 tracking-widest">Lokasi</th><th class="px-8 py-6 text-[10px] font-black uppercase text-slate-400 tracking-widest text-center">Tahun</th><th class="px-8 py-6 text-[10px] font-black uppercase text-slate-400 tracking-widest text-center">Stok</th><th class="px-8 py-6 text-[10px] font-black uppercase text-slate-400 tracking-widest text-center">Aksi</th></thead><tbody id="t-assets" class="divide-y divide-slate-50"></tbody></table></div>
+                        </div>
+                    </div>
+
+
+                    <!-- PEMINJAMAN -->
+                    <div id="v-peminjaman" class="view hidden space-y-8 text-left">
+                        <div class="card-sharp p-6 sm:p-10 shadow-md">
+                             <h3 class="text-xl font-black mb-8 border-b pb-4">Formulir Peminjaman</h3>
+                             <form onsubmit="handleTransaction(event, 'loan')" class="space-y-6">
+                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                    <div><label class="text-[10px] font-black text-slate-400 mb-2 block uppercase tracking-widest">Pilih Aset (Scan/Select)</label><div class="flex gap-2"><select id="p_asset" required class="flex-grow px-5 py-4 bg-slate-50 rounded-2xl font-bold border-none outline-none shadow-sm h-14"></select><button type="button" onclick="openScanner('loan')" class="bg-rose-600 text-white w-14 h-14 rounded-2xl shadow-lg flex items-center justify-center flex-shrink-0 active:scale-90 transition-transform"><i class="fas fa-qrcode"></i></button></div></div>
+                                    <div><label class="text-[10px] font-black text-slate-400 mb-2 block uppercase tracking-widest">Nama Peminjam</label><input type="text" id="p_user" required class="w-full px-5 py-4 bg-slate-50 rounded-2xl font-bold border-none outline-none shadow-sm h-14"></div>
+                                 </div>
+                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                                    <div><label class="text-[10px] font-black text-slate-400 mb-2 block uppercase tracking-widest">Estimasi Tgl Kembali</label><input type="date" id="p_date" required class="w-full px-5 py-4 bg-slate-50 rounded-2xl font-bold border-none outline-none shadow-sm h-14"></div>
+                                    <div class="sm:col-span-2"><label class="text-[10px] font-black text-slate-400 mb-2 block uppercase tracking-widest">Keperluan / Alasan</label><input type="text" id="p_desc" required class="w-full px-5 py-4 bg-slate-50 rounded-2xl font-bold border-none outline-none shadow-sm h-14"></div>
+                                 </div>
+                                 <div class="pt-4 border-t flex flex-col sm:flex-row gap-4"><button type="submit" class="flex-grow bg-slate-900 text-white font-black py-5 rounded-2xl shadow-xl uppercase tracking-widest hover:bg-rose-600 transition-all active:scale-95">Simpan Peminjaman</button><button type="button" onclick="printReport('loans')" class="bg-red-50 text-red-600 px-8 py-5 rounded-2xl font-black shadow-sm uppercase tracking-widest">Laporan</button></div>
+                             </form>
+                        </div>
+                        <div class="card-sharp overflow-hidden shadow-sm">
+                            <div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50 text-[10px] font-black uppercase text-slate-400 tracking-widest"><th class="px-8 py-4">Aset</th><th class="px-8 py-4">Peminjam</th><th class="px-8 py-4">Tgl Pinjam</th><th class="px-8 py-4 text-center">Status</th><th class="px-8 py-4 text-center">Hapus</th></thead><tbody id="t-loans" class="divide-y divide-slate-50"></tbody></table></div>
+                        </div>
+                    </div>
+
+
+                    <!-- LAPORAN RUSAK -->
+                    <div id="v-laporan" class="view hidden space-y-8 text-left">
+                        <div class="card-sharp p-6 sm:p-10 shadow-md">
+                            <h3 class="text-xl font-black mb-8 text-rose-600 border-b border-rose-50 pb-4">Laporan Kerusakan</h3>
+                            <form onsubmit="handleTransaction(event, 'damage')" class="space-y-6">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                    <div><label class="text-[10px] font-black text-slate-400 mb-2 block uppercase tracking-widest">Pilih Aset (Scan/Select)</label><div class="flex gap-2"><select id="d_asset" required class="flex-grow px-5 py-4 bg-slate-50 rounded-2xl font-bold border-none outline-none shadow-sm h-14"></select><button type="button" onclick="openScanner('damage')" class="bg-slate-900 text-white w-14 h-14 rounded-2xl shadow-lg flex items-center justify-center active:scale-90 transition-transform"><i class="fas fa-qrcode"></i></button></div></div>
+                                    <div><label class="text-[10px] font-black text-slate-400 mb-2 block uppercase tracking-widest">Nama Pelapor</label><input type="text" id="d_user" required class="w-full px-5 py-4 bg-slate-50 rounded-2xl font-bold border-none outline-none shadow-sm h-14"></div>
+                                </div>
+                                <div><label class="text-[10px] font-black text-slate-400 mb-2 block uppercase tracking-widest">Detail Kerusakan / Kronologi</label><textarea id="d_desc" required rows="3" class="w-full px-5 py-4 bg-slate-50 rounded-2xl font-bold border-none outline-none shadow-sm resize-none"></textarea></div>
+                                <div class="pt-4 border-t flex flex-col sm:flex-row gap-4"><button type="submit" class="flex-grow bg-red-600 text-white font-black py-5 rounded-2xl shadow-xl uppercase tracking-widest hover:bg-slate-900 transition-all active:scale-95">Kirim Laporan</button><button type="button" onclick="printReport('damages')" class="bg-rose-50 text-rose-600 px-8 py-5 rounded-2xl font-black shadow-sm uppercase tracking-widest">Laporan</button></div>
+                            </form>
+                        </div>
+                        <div class="card-sharp overflow-hidden shadow-sm"><div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50 text-[10px] font-black uppercase text-slate-400 tracking-widest"><th class="px-8 py-4">Aset</th><th class="px-8 py-4">Deskripsi</th><th class="px-8 py-4">Tanggal</th><th class="px-8 py-4 text-center">Status</th><th class="px-8 py-4 text-center">Hapus</th></thead><tbody id="t-damages" class="divide-y divide-slate-50"></tbody></table></div></div>
+                    </div>
+
+
+                    <!-- SETTINGS -->
+                    <div id="v-settings" class="view hidden max-w-4xl mx-auto text-left">
+                        <div class="card-sharp p-6 sm:p-10 shadow-lg">
+                            <h3 class="text-2xl font-black mb-8 flex items-center gap-3 text-slate-800"><i class="fas fa-cog text-rose-600"></i> Pengaturan Aplikasi</h3>
+                            <form id="f-settings" onsubmit="handleSettingsSubmit(event)" class="space-y-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="md:col-span-2 p-6 bg-rose-50 rounded-3xl border border-rose-100 mb-4">
+                                        <h4 class="text-xs font-black text-rose-600 uppercase tracking-widest mb-4 text-center sm:text-left">Branding Utama</h4>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                            <div><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Nama Aplikasi</label><input type="text" id="s_nama_aplikasi" required class="w-full px-5 py-4 bg-white border-none rounded-xl font-bold outline-none shadow-sm h-14"></div>
+                                            <div><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Nama Sekolah</label><input type="text" id="s_nama_sekolah" required class="w-full px-5 py-4 bg-white border-none rounded-xl font-bold outline-none shadow-sm h-14"></div>
+                                        </div>
+                                    </div>
+                                    <div class="md:col-span-2"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Logo URL (HTTPS)</label><input type="text" id="s_logo_url" required class="w-full px-5 py-4 bg-slate-50 rounded-xl font-bold border-none h-14 shadow-sm"></div>
+                                    <div class="md:col-span-2"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Alamat Lengkap</label><input type="text" id="s_alamat" required class="w-full px-5 py-4 bg-slate-50 rounded-xl font-bold border-none h-14 shadow-sm"></div>
+                                    <div><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Kepala Sekolah</label><input type="text" id="s_kepsek" required class="w-full px-5 py-4 bg-slate-50 rounded-xl font-bold border-none h-14 shadow-sm"></div>
+                                    <div><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">NIP Kepsek</label><input type="text" id="s_nip_kepsek" required class="w-full px-5 py-4 bg-slate-50 rounded-xl font-bold border-none h-14 shadow-sm"></div>
+                                    <div><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">Waka Sarpras</label><input type="text" id="s_waka_sarpras" required class="w-full px-5 py-4 bg-slate-50 rounded-xl font-bold border-none h-14 shadow-sm"></div>
+                                    <div><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">NIP Waka</label><input type="text" id="s_nip_waka" required class="w-full px-5 py-4 bg-slate-50 rounded-xl font-bold border-none h-14 shadow-sm"></div>
+                                </div>
+                                <button type="submit" class="w-full bg-slate-900 text-white font-black py-5 rounded-2xl shadow-xl uppercase transition-all hover:bg-rose-600 active:scale-95">Simpan Profil & Branding</button>
+                            </form>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Scanner Modal -->
+    <div id="scannerModal" class="fixed inset-0 bg-slate-900/90 hidden items-center justify-center p-6" style="z-index: 100001;">
+        <div class="bg-white w-full max-w-lg rounded-[3rem] overflow-hidden shadow-2xl relative">
+            <div class="p-8 flex items-center justify-between border-b border-slate-50">
+                <h4 class="text-xl font-black tracking-tight">Kamera Scanner</h4>
+                <button onclick="closeScanner()" class="bg-rose-50 text-rose-600 px-5 py-2 rounded-2xl font-black text-xs border border-rose-100 shadow-sm uppercase tracking-widest">Tutup</button>
+            </div>
+            <div class="p-6"><div id="reader"></div></div>
+            <div class="p-10 text-center bg-slate-50"><p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Dekatkan kamera ke Kode QR Aset</p></div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    //<![CDATA[
+    
+    // =========================================================================
+    // 1. MASUKKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI (1 KALI SAJA DI BAWAH INI)
+    // =========================================================================
+    const GAS_URL = "ISI_DENGAN_URL_WEB_APP_ANDA_DISINI"; 
+    // =========================================================================
+
+
+    // --- Variabel Global ---
+    let appData = { assets: [], buildings: [], rooms: [], loans: [], damages: [], settings: {} };
+    let html5QrCode = null;
+    let currentScanContext = '';
+
+
+    // Load inisialisasi aplikasi secara aman setelah semua DOM selesai dimuat
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(checkAuth, 300);
+    });
+
+
+    // --- Core API Request ---
+    async function fetchApi(action, payload = {}) {
+        if(!GAS_URL || GAS_URL === "ISI_DENGAN_URL_WEB_APP_ANDA_DISINI") {
+            // Hanya tampilkan popup alert jika pengguna melakukan klik/action, bukan saat auto-load pertama kali.
+            if(action !== 'getAllData') {
+                Swal.fire('Konfigurasi URL Belum Diatur', 'Silakan masukkan URL Web App Google Apps Script ke variabel GAS_URL pada baris kode HTML.', 'error');
+            }
+            return { success: false };
+        }
+        try {
+            const response = await fetch(GAS_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: action, payload: payload })
+            });
+            return await response.json();
+        } catch (error) {
+            console.error("API Error:", error);
+            return { success: false, message: error.toString() };
+        }
+    }
+
+
+    // --- UI Helpers ---
+    function toggleSidebar() { 
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        if(!sidebar || !overlay) return;
+        sidebar.classList.toggle('sidebar-closed'); 
+        overlay.classList.toggle('hidden');
+    }
+
+
+    function startLoading(t = "LOADING...") { 
+        const el = document.getElementById('loadingText');
+        const overlay = document.getElementById('loadingOverlay');
+        if(el) el.innerText = t; 
+        if(overlay) overlay.style.display = 'flex'; 
+    }
+    
+    function endLoading() { 
+        const overlay = document.getElementById('loadingOverlay');
+        if(overlay) overlay.style.display = 'none'; 
+    }
+
+
+    function switchMenu(m) {
+        document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+        document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+        
+        const view = document.getElementById('v-' + m);
+        const btn = document.getElementById('m-' + m);
+        if(view) view.classList.remove('hidden');
+        if(btn) btn.classList.add('active');
+        
+        const labels = { dashboard: 'Dashboard', master: 'Gedung & Ruang', input: 'Input Aset', list: 'Daftar Aset', peminjaman: 'Peminjaman', laporan: 'Laporan Rusak', settings: 'Pengaturan' };
+        const pageTitle = document.getElementById('pageTitle');
+        if(pageTitle) pageTitle.innerText = labels[m] || 'Menu';
+        
+        if(window.innerWidth < 768) {
+            const sidebar = document.getElementById('sidebar');
+            if(sidebar && !sidebar.classList.contains('sidebar-closed')) toggleSidebar();
+        }
+    }
+
+
+    // --- Auth Functions ---
+    async function checkAuth() {
+        const user = JSON.parse(localStorage.getItem('edu_session'));
+        if(user) {
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('mainView').classList.remove('hidden');
+            await loadData();
+            switchMenu('dashboard');
+        } else {
+            const res = await fetchApi('getAllData');
+            if(res && res.success) updateSettingsUI(res.settings);
+            document.getElementById('loginView').classList.remove('hidden');
+            document.getElementById('mainView').classList.add('hidden');
+            endLoading();
+        }
+    }
+
+
+    async function handleLogin(e) {
+        e.preventDefault();
+        const u = document.getElementById('l_user').value;
+        const p = document.getElementById('l_pass').value;
+        startLoading("VERIFIKASI...");
+        
+        const res = await fetchApi('loginUser', {username:u, password:p});
+        if(res && res.success) { 
+            localStorage.setItem('edu_session', JSON.stringify(res.user)); 
+            checkAuth(); 
+        } else { 
+            endLoading(); 
+            Swal.fire('Gagal', res.message || 'Login ditolak.', 'error'); 
+        }
+    }
+
+
+    function handleLogout() { localStorage.removeItem('edu_session'); checkAuth(); }
+
+
+    // --- QR Scanner ---
+    function openScanner(ctx) {
+        currentScanContext = ctx;
+        Swal.fire({
+            title: 'Akses Kamera',
+            text: 'Aplikasi memerlukan izin kamera browser untuk memindai QR Code aset.',
+            icon: 'info',
+            showCancelButton: true,
+            confirmButtonText: 'Buka Kamera',
+            confirmButtonColor: '#e11d48'
+        }).then(result => {
+            if(result.isConfirmed) {
+                const modal = document.getElementById('scannerModal');
+                if(modal) {
+                    // Tampilkan modal kamera dengan merubah display
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                }
+                
+                // Jeda 300ms agar CSS Modal tampil dengan sempurna sebelum merender Kamera (mencegah error)
+                setTimeout(() => {
+                    if(html5QrCode) {
+                        try { html5QrCode.stop().catch(e=>{}); } catch(e){}
+                    }
+                    html5QrCode = new Html5Qrcode("reader");
+                    html5QrCode.start(
+                        { facingMode: "environment" }, 
+                        { fps: 15, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 }, 
+                        (txt) => {
+                            closeScanner();
+                            // Proses Text Berdasarkan Menu yang Membuka Kamera
+                            if(ctx === 'search') { 
+                                document.getElementById('searchAssetInput').value = txt; 
+                                applyFilters(); 
+                                showAssetDetail(txt); 
+                            } else if(ctx === 'input') { 
+                                document.getElementById('a_kode').value = txt; 
+                            } else if(ctx === 'loan') { 
+                                const el = document.getElementById('p_asset');
+                                el.value = txt;
+                                if(el.value !== txt) Swal.fire('Tidak Ditemukan', 'Kode aset ('+txt+') tidak dikenali / tidak ada dalam daftar.', 'warning');
+                            } else if(ctx === 'damage') { 
+                                const el = document.getElementById('d_asset');
+                                el.value = txt;
+                                if(el.value !== txt) Swal.fire('Tidak Ditemukan', 'Kode aset ('+txt+') tidak dikenali / tidak ada dalam daftar.', 'warning');
+                            }
+                        }
+                    ).catch(e => { 
+                        closeScanner();
+                        Swal.fire('Error', 'Browser menolak akses kamera. Pastikan memberikan izin.', 'error'); 
+                    });
+                }, 300);
+            }
+        });
+    }
+
+
+    function closeScanner() {
+        if(html5QrCode) { 
+            html5QrCode.stop().then(() => {
+                html5QrCode.clear();
+                html5QrCode = null;
+            }).catch(e => console.log(e)); 
+        }
+        const modal = document.getElementById('scannerModal');
+        if(modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    }
+
+
+    // --- Data Rendering ---
+    async function loadData() {
+        startLoading("SINKRONISASI...");
+        const res = await fetchApi('getAllData');
+        endLoading();
+        if(res && res.success) { 
+            appData = res; 
+            renderUI(res); 
+        }
+    }
+
+
+    function updateSettingsUI(s) {
+        if(!s) return;
+        const appName = s.nama_aplikasi || 'EduAssets';
+        const schoolName = s.nama_sekolah || 'Instansi';
+        const logoUrl = s.logo_url || '';
+
+
+        const ids = {
+            'loginSchoolName': schoolName, 'loginAppName': appName,
+            'headerAppName': appName, 'headerSchoolName': schoolName,
+            'sideAppName': appName.toUpperCase()
+        };
+
+
+        for(let id in ids) { const el = document.getElementById(id); if(el) el.innerText = ids[id]; }
+        
+        const elLoginLogo = document.getElementById('loginLogo');
+        const elSideLogo = document.getElementById('sideLogo');
+        const elSideIcon = document.getElementById('sideIcon');
+
+
+        if(elLoginLogo) elLoginLogo.src = logoUrl;
+        
+        if(logoUrl) {
+            if(elSideLogo) { elSideLogo.src = logoUrl; elSideLogo.classList.remove('hidden'); }
+            if(elSideIcon) elSideIcon.classList.add('hidden');
+        } else {
+            if(elSideLogo) elSideLogo.classList.add('hidden');
+            if(elSideIcon) elSideIcon.classList.remove('hidden');
+        }
+
+
+        for(let key in s) { const el = document.getElementById('s_' + key); if(el) el.value = s[key]; }
+    }
+
+
+    function renderUI(res) {
+        updateSettingsUI(res.settings);
+        const assets = res.assets || [];
+        const sTotal = document.getElementById('s-total');
+        const sLoans = document.getElementById('s-loans');
+        const sDamages = document.getElementById('s-damages');
+
+
+        if(sTotal) sTotal.innerText = assets.length;
+        if(sLoans) sLoans.innerText = (res.loans || []).filter(l => l.Status === 'Dipinjam').length;
+        if(sDamages) sDamages.innerText = (res.damages || []).length;
+
+
+        const t = document.getElementById('t-assets');
+        if(t) {
+            t.innerHTML = assets.length ? '' : '<tr><td colspan="5" class="p-10 text-center text-slate-300">Belum ada aset</td></tr>';
+            assets.forEach(a => {
+                const kd = a.Kode || a.kode || '-';
+                const th = a.Tahun || a.tahun || '-';
+                t.innerHTML += `<tr data-gedung="${a.Gedung||a.gedung}" data-ruang="${a.Ruangan||a.ruangan}" data-tahun="${th}">
+                    <td class="px-8 py-6"><b>${a['Nama Barang']||a.nama}</b><br><span class="text-[10px] font-bold text-rose-500 font-mono">${kd}</span></td>
+                    <td class="px-8 py-6 text-sm text-slate-500">${a.Gedung||a.gedung}, ${a.Ruangan||a.ruangan}</td>
+                    <td class="px-8 py-6 text-center font-bold text-slate-400 text-xs">${th}</td>
+                    <td class="px-8 py-6 text-center"><span class="bg-rose-50 text-rose-600 px-3 py-1 rounded-full text-[10px] font-black">${a.jumlah || a.Jumlah || 0} ${a.satuan || a.Satuan || ''}</span></td>
+                    <td class="px-8 py-6 text-center"><div class="flex gap-2 justify-center"><button onclick="showAssetDetail('${kd}')" class="w-8 h-8 rounded-lg bg-slate-50 text-slate-400 hover:text-rose-600 shadow-sm transition-all"><i class="fas fa-eye text-xs"></i></button><button onclick="handleDeleteRow('Assets', '${a.ID || a.id}')" class="w-8 h-8 rounded-lg bg-slate-50 text-slate-400 hover:text-red-600 shadow-sm transition-all"><i class="fas fa-trash text-xs"></i></button></div></td>
+                </tr>`;
+            });
+        }
+
+
+        const renderMasterTable = (id, data, labelKey, sheet) => {
+            const el = document.getElementById(id);
+            if(!el) return;
+            el.innerHTML = data.length ? '' : '<tr><td colspan="2" class="px-6 py-4 text-center text-slate-400 italic text-xs">Kosong</td></tr>';
+            data.forEach(d => { const label = d[labelKey] || d[labelKey.replace(' ', '')] || 'Item'; el.innerHTML += `<tr><td class="px-6 py-4 font-bold text-slate-700">${label}</td><td class="px-6 py-4 text-center"><button onclick="handleDeleteRow('${sheet}', '${d.GedungID || d.RuangID || d.id}')" class="text-red-400 hover:text-red-600 transition-all"><i class="fas fa-trash-alt"></i></button></td></tr>`; });
+        };
+        renderMasterTable('t-buildings', res.buildings || [], 'Nama Gedung', 'Buildings');
+        renderMasterTable('t-rooms', res.rooms || [], 'Nama Ruang', 'Rooms');
+
+
+        const bList = res.buildings || [];
+        let bOpts = '<option value="">Pilih Gedung...</option>';
+        let fbOpts = '<option value="">Semua Gedung</option>';
+        bList.forEach(b => {
+            const bid = b.GedungID || b.id;
+            const bname = b['Nama Gedung'] || b.NamaGedung || b.nama;
+            if(bid && bname) { bOpts += `<option value="${bid}">${bname}</option>`; fbOpts += `<option value="${bname}">${bname}</option>`; }
+        });
+        
+        const elMrGedung = document.getElementById('mr_gedung');
+        const elAGedung = document.getElementById('a_gedung');
+        const elFGedung = document.getElementById('f_gedung');
+        if(elMrGedung) elMrGedung.innerHTML = bOpts;
+        if(elAGedung) elAGedung.innerHTML = bOpts;
+        if(elFGedung) elFGedung.innerHTML = fbOpts;
+        
+        const years = [...new Set(assets.map(a => a.Tahun || a.tahun))].sort((a,b) => b-a);
+        let fyOpts = '<option value="">Semua Tahun</option>';
+        years.forEach(y => { if(y) fyOpts += `<option value="${y}">${y}</option>`; });
+        const elFTahun = document.getElementById('f_tahun');
+        if(elFTahun) elFTahun.innerHTML = fyOpts;
+
+
+        const assetOptions = assets.map(a => `<option value="${a.Kode || a.kode}">${a['Nama Barang'] || a.nama} (${a.Kode || a.kode})</option>`).join('');
+        const elPAsset = document.getElementById('p_asset');
+        const elDAsset = document.getElementById('d_asset');
+        if(elPAsset) elPAsset.innerHTML = `<option value="">Pilih Aset...</option>` + assetOptions;
+        if(elDAsset) elDAsset.innerHTML = `<option value="">Pilih Aset...</option>` + assetOptions;
+
+
+        window.allRooms = res.rooms || [];
+        renderSimpleTable('t-loans', res.loans || [], ['Nama Aset', 'Peminjam', 'Tgl Pinjam', 'Status'], 'Loans');
+        renderSimpleTable('t-damages', res.damages || [], ['Nama Aset', 'Deskripsi', 'Tgl Lapor', 'Status'], 'Damages');
+        
+        filterRooms('input');
+        filterRooms('filter');
+        applyFilters();
+    }
+
+
+    function renderSimpleTable(id, data, cols, sheet) {
+        const el = document.getElementById(id);
+        if(!el) return;
+        el.innerHTML = data.length ? '' : '<tr><td colspan="6" class="p-6 text-center text-slate-300 font-bold uppercase text-[10px]">Kosong</td></tr>';
+        data.forEach(d => { 
+            const row = document.createElement('tr');
+            row.innerHTML = cols.map(c => `<td class="px-8 py-4 font-bold text-sm text-slate-700">${d[c] || '-'}</td>`).join('') + 
+                           `<td class="px-8 py-4 text-center"><button onclick="handleDeleteRow('${sheet}', '${d.ID || d.id}')" class="text-red-400 hover:text-red-600 transition-all"><i class="fas fa-trash-alt"></i></button></td>`;
+            el.appendChild(row);
+        });
+    }
+
+
+    function filterRooms(ctx) {
+        const elGedung = document.getElementById(ctx === 'input' ? 'a_gedung' : 'f_gedung');
+        const rSelect = document.getElementById(ctx === 'input' ? 'a_ruang' : 'f_ruang');
+        if(!elGedung || !rSelect) return;
+        const gVal = elGedung.value;
+        const filtered = (window.allRooms || []).filter(r => {
+            const gid = r.GedungID || r.gedungId;
+            if(ctx === 'filter') {
+                const gObj = appData.buildings.find(b => (b.GedungID||b.id) == gid);
+                const gName = gObj ? (gObj['Nama Gedung']||gObj.NamaGedung||gObj.nama) : '';
+                return !gVal || gName === gVal;
+            }
+            return gid == gVal;
+        });
+        let rOpts = ctx === 'input' ? '<option value="">Pilih Ruangan...</option>' : '<option value="">Semua Ruangan</option>';
+        filtered.forEach(r => { const rname = r['Nama Ruang'] || r.NamaRuang || r.nama; rOpts += `<option value="${rname}">${rname}</option>`; });
+        rSelect.innerHTML = rOpts;
+    }
+
+
+    function applyFilters() {
+        const elSearch = document.getElementById('searchAssetInput');
+        const elG = document.getElementById('f_gedung');
+        const elR = document.getElementById('f_ruang');
+        const elT = document.getElementById('f_tahun');
+        if(!elSearch || !elG || !elR || !elT) return;
+        const search = elSearch.value.toLowerCase();
+        const rows = document.querySelectorAll('#t-assets tr');
+        rows.forEach(row => {
+            const matchSearch = row.innerText.toLowerCase().includes(search);
+            const matchGedung = !elG.value || row.getAttribute('data-gedung') === elG.value;
+            const matchRuang = !elR.value || row.getAttribute('data-ruang') === elR.value;
+            const matchTahun = !elT.value || row.getAttribute('data-tahun') == elT.value;
+            row.style.display = (matchSearch && matchGedung && matchRuang && matchTahun) ? '' : 'none';
+        });
+    }
+
+
+    // --- Action Handlers ---
+    async function handleAssetSubmit(e) {
+        e.preventDefault();
+        const p = { id: document.getElementById('a_id').value, kode: document.getElementById('a_kode').value, nama: document.getElementById('a_nama').value, merek: document.getElementById('a_merek').value, bahan: document.getElementById('a_bahan').value, asal: document.getElementById('a_asal').value, tahun: document.getElementById('a_tahun').value, jumlah: document.getElementById('a_jumlah').value, satuan: document.getElementById('a_satuan').value, keterangan: document.getElementById('a_keterangan').value, gedung: document.getElementById('a_gedung').options[document.getElementById('a_gedung').selectedIndex].text, ruangan: document.getElementById('a_ruang').value };
+        startLoading("MENYIMPAN...");
+        
+        const res = await fetchApi('saveAsset', p);
+        endLoading();
+        if(res && res.success) {
+            cancelEdit(); 
+            await loadData(); 
+            switchMenu('list');
+        } else { Swal.fire('Gagal', 'Terjadi kesalahan saat menyimpan', 'error'); }
+    }
+
+
+    function showAssetDetail(kode) {
+        const a = appData.assets.find(x => (x.kode || x.Kode) == kode);
+        if(!a) { if(currentScanContext === 'search') Swal.fire('Gagal', 'Aset tidak ditemukan', 'error'); return; }
+        const nm = a['Nama Barang'] || a.nama || 'Aset';
+        const detailHtml = `<div id="qrp" class="flex justify-center mb-6"></div><div class="grid grid-cols-2 gap-3 text-left"><div class="detail-item col-span-2"><span class="detail-label">Nama Barang</span><span class="detail-value text-rose-600 font-bold">${nm}</span></div><div class="detail-item"><span class="detail-label">Kode Aset</span><span class="detail-value">${kode}</span></div><div class="detail-item"><span class="detail-label">Merek</span><span class="detail-value">${a.merek || a.Merek || '-'}</span></div><div class="detail-item"><span class="detail-label">Bahan</span><span class="detail-value">${a.bahan || a.Bahan || '-'}</span></div><div class="detail-item"><span class="detail-label">Asal Perolehan</span><span class="detail-value">${a['Asal Perolehan'] || a.asal || '-'}</span></div><div class="detail-item"><span class="detail-label">Tahun</span><span class="detail-value">${a.tahun || a.Tahun || '-'}</span></div><div class="detail-item"><span class="detail-label">Stok</span><span class="detail-value font-black">${(a.jumlah||a.Jumlah)} ${(a.satuan||a.Satuan)}</span></div><div class="detail-item col-span-2"><span class="detail-label">Lokasi</span><span class="detail-value">${(a.gedung||a.Gedung)}, ${(a.ruangan||a.Ruangan)}</span></div><div class="detail-item col-span-2"><span class="detail-label">Keterangan</span><span class="detail-value">${a.keterangan || a.Keterangan || '-'}</span></div></div>`;
+        Swal.fire({ title: '<span class="text-rose-600 font-black">Detail Aset</span>', html: detailHtml, showCancelButton: true, confirmButtonText: 'Edit Aset', confirmButtonColor: '#e11d48', cancelButtonText: 'Tutup', didOpen: () => { new QRCode(document.getElementById("qrp"), {text: kode, width: 140, height: 140}); } }).then(res => { if(res.isConfirmed) prepEditAsset(a.ID || a.id); });
+    }
+
+
+    function prepEditAsset(id) {
+        const a = appData.assets.find(x => (x.id || x.ID) == id);
+        if(!a) return;
+        document.getElementById('a_id').value = id;
+        document.getElementById('a_kode').value = a.kode || a.Kode || "";
+        document.getElementById('a_nama').value = a.nama || a['Nama Barang'] || "";
+        document.getElementById('a_merek').value = a.merek || a.Merek || "";
+        document.getElementById('a_bahan').value = a.bahan || a.Bahan || "";
+        document.getElementById('a_asal').value = a['Asal Perolehan'] || a.asal || "";
+        document.getElementById('a_tahun').value = a.tahun || a.Tahun || 2026;
+        document.getElementById('a_jumlah').value = a.jumlah || a.Jumlah || 0;
+        document.getElementById('a_satuan').value = a.satuan || a.Satuan || "";
+        document.getElementById('a_keterangan').value = a.keterangan || a.Keterangan || "";
+        
+        const gSelect = document.getElementById('a_gedung');
+        const gName = a.Gedung || a.gedung;
+        if(gSelect) { for(let i=0; i<gSelect.options.length; i++) { if(gSelect.options[i].text === gName) { gSelect.selectedIndex = i; break; } } }
+        
+        filterRooms('input');
+        
+        setTimeout(() => { const rSelect = document.getElementById('a_ruang'); const rName = a.Ruangan || a.ruangan; if(rSelect) { for(let i=0; i<rSelect.options.length; i++) { if(rSelect.options[i].text === rName) { rSelect.selectedIndex = i; break; } } } }, 100);
+        
+        switchMenu('input');
+        document.getElementById('btnCancelEdit').classList.remove('hidden');
+        document.getElementById('formAssetTitle').innerText = "Edit Data Aset";
+    }
+
+
+    function cancelEdit() { document.getElementById('f-asset').reset(); document.getElementById('a_id').value = ""; document.getElementById('formAssetTitle').innerText = "Registrasi Aset Baru"; document.getElementById('btnCancelEdit').classList.add('hidden'); }
+
+
+    async function handleTransaction(e, type) {
+        e.preventDefault();
+        const s = document.getElementById(type === 'loan' ? 'p_asset' : 'd_asset');
+        const p = { assetId: s.value, assetName: s.options[s.selectedIndex].text.split(' (')[0], peminjam: type === 'loan' ? document.getElementById('p_user').value : null, pelapor: type === 'damage' ? document.getElementById('d_user').value : null, keperluan: type === 'loan' ? document.getElementById('p_desc').value : null, deskripsi: type === 'damage' ? document.getElementById('d_desc').value : null, tglKembali: type === 'loan' ? document.getElementById('p_date').value : null };
+        startLoading("MEMPROSES...");
+        
+        const res = await fetchApi('saveTransaction', { type: type, data: p });
+        endLoading();
+        if(res && res.success) {
+            await loadData();
+            document.getElementById(type === 'loan' ? 'p_user' : 'd_user').value = '';
+            Swal.fire('Sukses', 'Data disimpan', 'success');
+        } else { Swal.fire('Gagal', 'Terjadi kesalahan', 'error'); }
+    }
+
+
+    async function handleSettingsSubmit(e) {
+        e.preventDefault();
+        const p = { nama_aplikasi: document.getElementById('s_nama_aplikasi').value, nama_sekolah: document.getElementById('s_nama_sekolah').value, logo_url: document.getElementById('s_logo_url').value, alamat: document.getElementById('s_alamat').value, kepsek: document.getElementById('s_kepsek').value, nip_kepsek: document.getElementById('s_nip_kepsek').value, waka_sarpras: document.getElementById('s_waka_sarpras').value, nip_waka: document.getElementById('s_nip_waka').value };
+        startLoading("MENYIMPAN...");
+        
+        const res = await fetchApi('updateSettings', p);
+        endLoading();
+        if(res && res.success) {
+            await loadData();
+            Swal.fire('Berhasil', 'Pengaturan disimpan', 'success');
+        } else { Swal.fire('Gagal', 'Terjadi kesalahan', 'error'); }
+    }
+
+
+    async function handleSaveMaster(type) {
+        const val = type === 'Buildings' ? document.getElementById('mg_nama').value : document.getElementById('mr_nama').value;
+        if(!val) return;
+        const d = type === 'Buildings' ? {nama: val} : {gedungId: document.getElementById('mr_gedung').value, nama: val};
+        if(type === 'Rooms' && !d.gedungId) { Swal.fire('Gagal', 'Pilih Gedung dulu!', 'warning'); return; }
+        startLoading("MENYIMPAN...");
+        
+        const res = await fetchApi('saveMaster', { type: type, data: d });
+        endLoading();
+        if(res && res.success) {
+            await loadData();
+            document.getElementById(type==='Buildings'?'mg_nama':'mr_nama').value="";
+        } else { Swal.fire('Gagal', 'Terjadi kesalahan', 'error'); }
+    }
+
+
+    function handleDeleteRow(sheet, id) { 
+        Swal.fire({ title: 'Hapus data ini?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#e11d48' }).then(async (r) => { 
+            if(r.isConfirmed) { 
+                startLoading("MENGHAPUS..."); 
+                const res = await fetchApi('deleteData', { sheet: sheet, id: id });
+                endLoading();
+                if(res && res.success) {
+                    await loadData();
+                } else { Swal.fire('Gagal', 'Data tidak terhapus', 'error'); }
+            } 
+        }); 
+    }
+
+
+    // --- Printing ---
+    function printReport(type) {
+        const win = window.open('', '_blank');
+        const s = appData.settings;
+        let title = '', hds = [], keys = [], data = [];
+        if(type === 'assets') { title = 'LAPORAN DAFTAR ASET'; hds = ['KODE', 'NAMA', 'LOKASI', 'THN', 'STOK']; keys = ['kode', 'nama', 'loc', 'tahun', 'stok']; data = appData.assets.map(a => ({ kode: a.Kode||a.kode, nama: a['Nama Barang']||a.nama, loc: (a.Gedung||a.gedung)+' '+(a.Ruangan||a.ruangan), tahun: a.Tahun||a.tahun, stok: (a.Jumlah||a.jumlah)+' '+(a.Satuan||a.satuan) })); }
+        else { title = (type==='loans' ? 'LAPORAN PEMINJAMAN' : 'LAPORAN KERUSAKAN'); hds = ['NAMA ASET', 'KETERANGAN', 'TANGGAL', 'STATUS']; keys = ['Nama Aset', 'Ket', 'Tgl', 'Status']; data = (type==='loans' ? appData.loans : appData.damages).map(x => ({ 'Nama Aset': x['Nama Aset'], Ket: x.Peminjam || x.Deskripsi, Tgl: x['Tgl Pinjam'] || x['Tgl Lapor'], Status: x.Status })); }
+        const html = `<html><head><style>body{font-family:'Plus Jakarta Sans',sans-serif;padding:40px;color:#333;}.h{display:flex;align-items:center;border-bottom:3px solid #000;margin-bottom:20px;padding-bottom:15px;}.l{width:80px;height:80px;margin-right:25px;object-fit:contain;}.i{flex-grow:1;text-align:center;}.i h1{margin:0;font-size:20px;font-weight:800;}.i p{margin:5px 0 0 0;font-size:12px;color:#666;}h2{text-align:center;font-size:16px;margin-bottom:20px;text-decoration:underline;}table{width:100%;border-collapse:collapse;margin-bottom:30px;}th,td{border:1px solid #999;padding:10px;font-size:11px;text-align:left;}th{background:#f4f4f4;font-weight:bold;text-transform:uppercase;}.ttd-area{margin-top:50px;display:flex;justify-content:space-between;page-break-inside:avoid;}.ttd{text-align:center;width:250px;font-size:13px;}.ttd .nm{margin-top:70px;font-weight:800;text-decoration:underline;display:block;}.ttd .nip{font-size:12px;display:block;}</style></head><body><div class="h">${s.logo_url?`<img src="${s.logo_url}" class="l">`:''}<div class="i"><h1>${s.nama_sekolah.toUpperCase()}</h1><p>${s.alamat}</p></div></div><h2>${title}</h2><table><thead><tr>${hds.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${data.length?data.map(d=>`<tr>${keys.map(k=>`<td>${d[k]||''}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${hds.length}" style="text-align:center">Data Kosong</td></tr>`}</tbody></table><div class="ttd-area"><div class="ttd">Mengetahui,<br>Kepala Sekolah<span class="nm">${s.kepsek}</span><span class="nip">NIP. ${s.nip_kepsek}</span></div><div class="ttd">Dicetak pada: ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}<br>Waka Sarpras<span class="nm">${s.waka_sarpras}</span><span class="nip">NIP. ${s.nip_waka}</span></div></div><script>window.print();<\/script></body></html>`;
+        win.document.write(html); win.document.close();
+    }
+
+
+    function printAllQR() {
+        const win = window.open('', '_blank');
+        win.document.write('<html><head><style>.g{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center;font-family:sans-serif;}.c{border:1px solid #eee;padding:10px;page-break-inside:avoid;}</style></head><body><div class="g">');
+        appData.assets.forEach(a => win.document.write(`<div class="c"><h4>${a['Nama Barang']||a.nama}</h4><div id="c-${a.ID||a.id}" style="display:inline-block"></div><p>${a.Kode||a.kode}</p></div>`));
+        win.document.write('</div><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>');
+        appData.assets.forEach(a => win.document.write(`new QRCode(document.getElementById("c-${a.ID||a.id}"), {text:"${a.Kode||a.kode}", width:120, height:120});`));
+        win.document.write('setTimeout(()=>{window.print();},1000);<\/script></body></html>');
+        win.document.close();
+    }
+    //]]>
+</script>
+
+<script id="bb-studio-adapter">
+(function(){
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    var acc = qs.get("accent");
+    var th = qs.get("theme");
+    var css = [];
+    if (acc && /^#[0-9a-f]{3,6}$/i.test(acc)) {
+      css.push(":root{--primary:" + acc + "!important;--accent:" + acc + "!important;}");
+    }
+    if (th === "dark") {
+      css.push("body{background:#121212!important;color:#f4f4f4!important;}");
+    } else if (th === "light") {
+      css.push("body{background:#f8fafc!important;color:#0f172a!important;}");
+    }
+    if (css.length) {
+      var st = document.createElement("style");
+      st.textContent = css.join(" ");
+      document.head.appendChild(st);
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>

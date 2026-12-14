@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portofolio Digital Guru</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Warna dasar Neumorphism */
+            --bg-color: #ebf0f5; /* Abu-abu kebiruan terang (Background luar) */
+            --surface-color: #ffffff; /* Putih bersih (Elemen menonjol/kartu) */
+            --text-main: #4a5568;
+            --text-heading: #2d3748;
+            --shadow-light: #ffffff;
+            --shadow-dark: #b8c9d9;
+            --accent-start: #3b82f6; /* Biru terang */
+            --accent-end: #4f46e5;   /* Indigo */
+        }
+
+
+        html, body { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            overflow: hidden; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+        }
+
+
+        #app-wrapper {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--bg-color); 
+            z-index: 9999999; overflow-y: auto; overflow-x: hidden;
+        }
+
+
+        /* --- KELAS UTILITAS NEUMORPHISM --- */
+        
+        /* Bentuk Menonjol (Kartu, Kontainer) */
+        .neu-flat {
+            background-color: var(--surface-color);
+            box-shadow: 10px 10px 20px rgba(184, 201, 217, 0.4), 
+                       -10px -10px 20px rgba(255, 255, 255, 0.8);
+        }
+
+
+        /* Bentuk Tenggelam (Input, Track Progress Bar) */
+        .neu-pressed {
+            background-color: var(--bg-color);
+            box-shadow: inset 5px 5px 10px 0 rgba(184, 201, 217, 0.5), 
+                        inset -5px -5px 10px 0 rgba(255, 255, 255, 0.8);
+        }
+
+
+        /* Tombol Standar */
+        .neu-btn {
+            background-color: var(--surface-color);
+            box-shadow: 6px 6px 12px rgba(184, 201, 217, 0.4), 
+                       -6px -6px 12px rgba(255, 255, 255, 0.8);
+            transition: all 0.2s ease-in-out;
+            color: var(--text-main);
+            border: none;
+            outline: none;
+        }
+        .neu-btn:active {
+            box-shadow: inset 4px 4px 8px rgba(184, 201, 217, 0.4), 
+                        inset -4px -4px 8px rgba(255, 255, 255, 0.7);
+        }
+
+
+        /* Tombol Aksen / Aktif */
+        .neu-btn-primary {
+            background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+            box-shadow: 6px 6px 12px rgba(184, 201, 217, 0.4), 
+                       -6px -6px 12px rgba(255, 255, 255, 0.8);
+            color: white;
+            transition: all 0.2s ease-in-out;
+            border: none;
+            outline: none;
+        }
+        .neu-btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 3px 3px 6px rgba(184, 201, 217, 0.4), 
+                       -3px -3px 6px rgba(255, 255, 255, 0.8);
+        }
+
+
+        /* Input Form */
+        .neu-input {
+            background-color: var(--bg-color);
+            box-shadow: inset 4px 4px 8px rgba(163, 177, 198, 0.5), 
+                        inset -4px -4px 8px rgba(255, 255, 255, 0.6);
+            border: none;
+            outline: none;
+            color: var(--text-heading);
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            transition: all 0.2s ease;
+        }
+        .neu-input:focus {
+            box-shadow: inset 6px 6px 10px rgba(163, 177, 198, 0.7), 
+                        inset -6px -6px 10px rgba(255, 255, 255, 0.8);
+        }
+
+
+        /* Progress Bar Neumorphism Override */
+        progress {
+            appearance: none; -webkit-appearance: none;
+            border: none; height: 16px; border-radius: 20px;
+            background-color: transparent;
+            box-shadow: inset 4px 4px 8px rgba(163,177,198, 0.6), inset -4px -4px 8px rgba(255,255,255, 0.6);
+            overflow: hidden;
+        }
+        progress::-webkit-progress-bar { background-color: transparent; }
+        progress::-webkit-progress-value {
+            background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+            border-radius: 20px;
+        }
+        progress::-moz-progress-bar {
+            background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+            border-radius: 20px;
+        }
+
+
+        /* Timeline / Jejak Langkah Override */
+        .timeline-container { position: relative; padding-left: 2rem; }
+        .timeline-container::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; 
+            border-radius: 2px;
+            box-shadow: inset 2px 2px 4px rgba(163,177,198, 0.5), inset -2px -2px 4px rgba(255,255,255, 0.5);
+        }
+        .timeline-item { position: relative; margin-bottom: 2rem; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -2.35rem; top: 0.25rem; width: 1.2rem; height: 1.2rem;
+            border-radius: 50%; background: var(--accent-start); 
+            box-shadow: 0 0 0 4px var(--bg-color), 3px 3px 6px rgba(163,177,198,0.6);
+        }
+
+
+        .hidden-element { display: none !important; }
+        .loader { border: 4px solid var(--bg-color); border-top: 4px solid var(--accent-end); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: auto; box-shadow: 2px 2px 5px rgba(163, 177, 198, 0.6);}
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+
+        /* Sembunyikan Scrollbar default untuk horizontal scroll galeri */
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+
+<!-- Thumbnail tersembunyi untuk Blogger -->
+<div style="display:none;">
+    <img src="https://via.placeholder.com/1200x630.png?text=Portofolio+Digital+Guru" alt="Thumbnail Portofolio">
+</div>
+
+
+<div id="app-wrapper">
+    <!-- Navbar Publik (Mengambang Neumorphism) -->
+    <div class="px-4 pt-4 pb-4 sticky top-0 z-50 bg-[var(--bg-color)] shadow-[0_10px_10px_-10px_rgba(184,201,217,0.5)]">
+        <nav id="public-nav" class="neu-flat rounded-full max-w-7xl mx-auto px-6 py-3">
+            <div class="flex justify-between items-center h-12">
+                <div class="flex items-center">
+                    <div class="neu-pressed w-10 h-10 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                        <i class="fas fa-graduation-cap text-xl"></i>
+                    </div>
+                    <span class="font-bold text-xl text-gray-800" id="nav-title">Guru Inovatif</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="#beranda" class="neu-btn px-4 py-2 rounded-full text-sm font-medium">Beranda</a>
+                    <a href="#tentang" class="neu-btn px-4 py-2 rounded-full text-sm font-medium">Tentang</a>
+                    <a href="#jejak" class="neu-btn px-4 py-2 rounded-full text-sm font-medium">Jejak Langkah</a>
+                    <a href="#karya" class="neu-btn px-4 py-2 rounded-full text-sm font-medium">Karya</a>
+                    <a href="#skills" class="neu-btn px-4 py-2 rounded-full text-sm font-medium">Keahlian</a>
+                    <a href="#kontak" class="neu-btn px-4 py-2 rounded-full text-sm font-medium">Kontak</a>
+                    <button onclick="showLoginModal()" class="neu-btn-primary px-5 py-2 rounded-full font-medium ml-2"><i class="fas fa-lock text-sm mr-1"></i> Login</button>
+                </div>
+                <!-- Mobile menu button -->
+                <div class="flex items-center md:hidden">
+                    <button onclick="toggleMobileMenu()" class="neu-btn w-10 h-10 rounded-full flex items-center justify-center text-gray-600 focus:outline-none">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden mt-4 neu-flat rounded-2xl p-4 mx-auto max-w-7xl">
+            <div class="flex flex-col space-y-3">
+                <a href="#beranda" onclick="toggleMobileMenu()" class="neu-btn px-4 py-3 rounded-xl text-center font-medium">Beranda</a>
+                <a href="#tentang" onclick="toggleMobileMenu()" class="neu-btn px-4 py-3 rounded-xl text-center font-medium">Tentang</a>
+                <a href="#jejak" onclick="toggleMobileMenu()" class="neu-btn px-4 py-3 rounded-xl text-center font-medium">Jejak Langkah</a>
+                <a href="#karya" onclick="toggleMobileMenu()" class="neu-btn px-4 py-3 rounded-xl text-center font-medium">Karya</a>
+                <a href="#skills" onclick="toggleMobileMenu()" class="neu-btn px-4 py-3 rounded-xl text-center font-medium">Keahlian</a>
+                <a href="#kontak" onclick="toggleMobileMenu()" class="neu-btn px-4 py-3 rounded-xl text-center font-medium">Kontak</a>
+                <button onclick="showLoginModal(); toggleMobileMenu();" class="neu-btn-primary px-4 py-3 rounded-xl font-bold"><i class="fas fa-lock mr-2"></i> Login Admin</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen" class="flex flex-col items-center justify-center min-h-screen">
+        <div class="loader mb-6"></div>
+        <div class="neu-pressed px-6 py-3 rounded-full">
+            <p class="font-medium">Memuat Portofolio...</p>
+        </div>
+    </div>
+
+
+    <!-- TAMPILAN PUBLIK -->
+    <div id="public-view" class="hidden-element pb-20">
+        <!-- Hero Section -->
+        <section id="beranda" class="py-12 md:py-20 relative overflow-hidden">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <div class="neu-flat rounded-[40px] p-8 md:p-14">
+                    <div class="inline-block neu-flat p-2 rounded-full mb-8">
+                        <img id="pub-foto" src="" alt="Foto Profil" class="w-32 h-32 md:w-48 md:h-48 rounded-full object-cover">
+                    </div>
+                    <h1 id="pub-nama" class="text-4xl md:text-5xl font-extrabold mb-3 text-[var(--text-heading)]">Nama Guru</h1>
+                    <div class="inline-block neu-pressed px-6 py-2 rounded-full mb-8">
+                        <h2 id="pub-gelar" class="text-lg md:text-xl font-medium text-blue-600">Gelar / Posisi</h2>
+                    </div>
+                    <p id="pub-sambutan" class="text-lg max-w-2xl mx-auto mb-10 opacity-80">Kalimat sambutan singkat yang menginspirasi.</p>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <a href="#kontak" class="neu-btn-primary font-bold py-3 px-8 rounded-full">Hubungi Saya</a>
+                        <a href="#karya" class="neu-btn font-bold py-3 px-8 rounded-full">Lihat Karya</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Tentang Saya -->
+        <section id="tentang" class="py-16">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="neu-flat rounded-[30px] p-8 md:p-12 text-center">
+                    <h2 class="text-3xl font-bold text-[var(--text-heading)] mb-6">Tentang Saya</h2>
+                    <div class="neu-pressed w-20 h-2 rounded-full mx-auto mb-8"></div>
+                    <p id="pub-tentang" class="text-lg leading-relaxed mb-10 text-justify md:text-center opacity-80">
+                        Deskripsi detail mengenai profil guru, visi, dan misi.
+                    </p>
+                    <!-- Social Media -->
+                    <div id="pub-sosmed" class="flex flex-wrap justify-center gap-6">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Jejak Langkah -->
+        <section id="jejak" class="py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-[var(--text-heading)] mb-4">Jejak Langkah</h2>
+                    <div class="neu-pressed w-20 h-2 rounded-full mx-auto"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Pendidikan -->
+                    <div class="neu-flat rounded-[30px] p-8">
+                        <div class="neu-pressed w-16 h-16 rounded-full flex items-center justify-center mb-6 text-blue-600 mx-auto">
+                            <i class="fas fa-graduation-cap text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-8">Pendidikan</h3>
+                        <div id="timeline-pendidikan" class="timeline-container"></div>
+                    </div>
+                    <!-- Pengalaman Kerja -->
+                    <div class="neu-flat rounded-[30px] p-8">
+                        <div class="neu-pressed w-16 h-16 rounded-full flex items-center justify-center mb-6 text-blue-600 mx-auto">
+                            <i class="fas fa-briefcase text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-8">Kerja</h3>
+                        <div id="timeline-kerja" class="timeline-container"></div>
+                    </div>
+                    <!-- Organisasi -->
+                    <div class="neu-flat rounded-[30px] p-8">
+                        <div class="neu-pressed w-16 h-16 rounded-full flex items-center justify-center mb-6 text-blue-600 mx-auto">
+                            <i class="fas fa-users text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-center mb-8">Organisasi</h3>
+                        <div id="timeline-organisasi" class="timeline-container"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Galeri Karya -->
+        <section id="karya" class="py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-[var(--text-heading)] mb-4">Galeri Karya</h2>
+                    <div class="neu-pressed w-20 h-2 rounded-full mx-auto"></div>
+                </div>
+                
+                <!-- Filter Buttons (Akan di-generate otomatis oleh JS) -->
+                <div class="neu-flat rounded-[30px] p-4 flex flex-wrap justify-center gap-4 mb-12 max-w-4xl mx-auto" id="karya-filters">
+                    <!-- Tombol filter akan dimasukkan di sini oleh JavaScript -->
+                </div>
+
+
+                <div id="pub-karya-grid" class="flex overflow-x-auto gap-8 pb-12 pt-6 px-6 -mx-6 snap-x hide-scroll">
+                    <!-- Karya injected here -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Skills & Bahasa -->
+        <section id="skills" class="py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-[var(--text-heading)] mb-4">Keahlian & Bahasa</h2>
+                    <div class="neu-pressed w-20 h-2 rounded-full mx-auto"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <!-- Skills -->
+                    <div class="neu-flat rounded-[30px] p-8 md:p-10">
+                        <div class="flex items-center mb-8">
+                            <div class="neu-pressed w-12 h-12 rounded-full flex items-center justify-center text-blue-600 mr-4">
+                                <i class="fas fa-tools text-xl"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold">Skill Teknis</h3>
+                        </div>
+                        <div id="pub-skills-list" class="space-y-8">
+                            <!-- Injected -->
+                        </div>
+                    </div>
+                    <!-- Bahasa -->
+                    <div class="neu-flat rounded-[30px] p-8 md:p-10">
+                        <div class="flex items-center mb-8">
+                            <div class="neu-pressed w-12 h-12 rounded-full flex items-center justify-center text-blue-600 mr-4">
+                                <i class="fas fa-language text-xl"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold">Bahasa</h3>
+                        </div>
+                        <div id="pub-bahasa-list" class="space-y-8">
+                            <!-- Injected -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Kontak -->
+        <section id="kontak" class="py-16 mb-10">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-[var(--text-heading)] mb-4">Hubungi Saya</h2>
+                    <div class="neu-pressed w-20 h-2 rounded-full mx-auto"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <!-- Kolom Kiri: Kata Mutiara -->
+                    <div class="neu-flat rounded-[30px] p-8 md:p-10 flex flex-col justify-center items-center text-center">
+                        <div class="neu-pressed w-16 h-16 rounded-full flex items-center justify-center text-blue-600 mb-8">
+                            <i class="fas fa-quote-left text-2xl"></i>
+                        </div>
+                        <p class="text-xl italic font-medium leading-relaxed mb-6 opacity-80 text-[var(--text-heading)]">
+                            "Pendidikan adalah senjata paling ampuh yang bisa Anda gunakan untuk mengubah dunia."
+                        </p>
+                        <div class="neu-pressed w-12 h-1 rounded-full mb-4"></div>
+                        <h4 class="font-bold text-blue-600 tracking-wide uppercase text-sm">Nelson Mandela</h4>
+                    </div>
+
+
+                    <!-- Kolom Kanan: Form Kontak (Lebih Kecil) -->
+                    <div class="neu-flat rounded-[30px] p-8 md:p-10">
+                        <form id="contact-form" onsubmit="handleContactSubmit(event)">
+                            <div class="mb-5">
+                                <label class="block font-medium mb-2 pl-2 text-sm">Nama Anda</label>
+                                <input type="text" id="kontak-nama" required class="neu-input">
+                            </div>
+                            <div class="mb-5">
+                                <label class="block font-medium mb-2 pl-2 text-sm">Email Anda</label>
+                                <input type="email" id="kontak-email" required class="neu-input">
+                            </div>
+                            <div class="mb-8">
+                                <label class="block font-medium mb-2 pl-2 text-sm">Pesan</label>
+                                <textarea id="kontak-pesan" required rows="4" class="neu-input resize-none"></textarea>
+                            </div>
+                            <button type="submit" id="btn-kirim-pesan" class="neu-btn-primary w-full font-bold py-3 rounded-xl text-lg">
+                                <i class="fas fa-paper-plane mr-2"></i> Kirim Pesan
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <footer class="py-8 text-center opacity-60">
+            <p>&copy; 2026 Portofolio Digital Guru. Dibuat dengan <i class="fas fa-heart text-red-500 mx-1"></i> gaya Neumorphism.</p>
+        </footer>
+    </div>
+
+
+    <!-- TAMPILAN ADMIN DASHBOARD -->
+    <div id="admin-view" class="hidden-element flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar Admin -->
+        <div class="w-full md:w-72 flex-shrink-0 z-10 md:relative hidden md:block p-4" id="admin-sidebar">
+            <div class="neu-flat rounded-[30px] h-full flex flex-col p-6 sticky top-4">
+                <div class="text-center mb-8 mt-4">
+                    <div class="neu-pressed w-16 h-16 rounded-full flex items-center justify-center text-blue-600 mx-auto mb-4">
+                        <i class="fas fa-cogs text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-[var(--text-heading)]">Dashboard</h2>
+                    <p class="text-sm opacity-70 mt-1">Area Administrator</p>
+                </div>
+                
+                <nav class="flex-1 space-y-4">
+                    <a href="#" onclick="switchAdminTab('tab-profil')" class="admin-tab neu-btn-primary block py-3 px-6 text-center font-medium rounded-xl"><i class="fas fa-user mr-2"></i> Profil</a>
+                    <a href="#" onclick="switchAdminTab('tab-jejak')" class="admin-tab neu-btn block py-3 px-6 text-center font-medium rounded-xl"><i class="fas fa-route mr-2"></i> Jejak</a>
+                    <a href="#" onclick="switchAdminTab('tab-karya')" class="admin-tab neu-btn block py-3 px-6 text-center font-medium rounded-xl"><i class="fas fa-images mr-2"></i> Karya</a>
+                    <a href="#" onclick="switchAdminTab('tab-skills')" class="admin-tab neu-btn block py-3 px-6 text-center font-medium rounded-xl"><i class="fas fa-star mr-2"></i> Skill & Bahasa</a>
+                    <a href="#" onclick="switchAdminTab('tab-pesan')" class="admin-tab neu-btn block py-3 px-6 text-center font-medium rounded-xl relative"><i class="fas fa-envelope mr-2"></i> Pesan <span id="badge-pesan" class="absolute top-2 right-4 bg-red-500 text-white text-xs px-2 py-0.5 rounded-full shadow-md">0</span></a>
+                </nav>
+                
+                <div class="mt-8 space-y-4">
+                    <button onclick="goToPublic()" class="neu-btn w-full block py-3 px-6 text-center font-medium rounded-xl text-blue-600"><i class="fas fa-external-link-alt mr-2"></i> Lihat Web</button>
+                    <button onclick="logout()" class="neu-btn w-full block py-3 px-6 text-center font-medium rounded-xl text-red-500"><i class="fas fa-sign-out-alt mr-2"></i> Keluar</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Main Content Admin -->
+        <div class="flex-1 p-4 md:p-8 overflow-y-auto w-full pb-20">
+            <div class="flex justify-between items-center mb-8 md:hidden neu-flat p-4 rounded-2xl">
+                <h1 class="text-xl font-bold">Admin Panel</h1>
+                <button onclick="document.getElementById('admin-sidebar').classList.toggle('hidden')" class="neu-btn w-10 h-10 rounded-full flex items-center justify-center">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+
+            <!-- TAB: PROFIL -->
+            <div id="tab-profil" class="admin-tab-content neu-flat p-8 rounded-[30px]">
+                <h2 class="text-2xl font-bold mb-8 flex items-center"><div class="neu-pressed w-10 h-10 rounded-full flex items-center justify-center mr-4 text-blue-600"><i class="fas fa-user"></i></div> Informasi Profil</h2>
+                <form id="form-profil" onsubmit="saveProfile(event)">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div><label class="block font-medium mb-2 pl-2">Nama Lengkap</label><input type="text" id="input-nama" class="neu-input"></div>
+                        <div><label class="block font-medium mb-2 pl-2">Gelar / Posisi</label><input type="text" id="input-gelar" class="neu-input"></div>
+                        <div class="md:col-span-2"><label class="block font-medium mb-2 pl-2">URL Foto Profil</label><input type="text" id="input-foto" class="neu-input" placeholder="https://..."></div>
+                        <div class="md:col-span-2"><label class="block font-medium mb-2 pl-2">Kalimat Sambutan (Hero)</label><input type="text" id="input-sambutan" class="neu-input"></div>
+                        <div class="md:col-span-2"><label class="block font-medium mb-2 pl-2">Tentang Saya</label><textarea id="input-tentang" rows="4" class="neu-input resize-none"></textarea></div>
+                    </div>
+                    <div class="neu-pressed h-1 rounded-full mb-8"></div>
+                    <h3 class="text-xl font-bold mb-6">Media Sosial (URL)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                        <div><label class="block font-medium mb-2 pl-2"><i class="fab fa-instagram text-pink-600"></i> Instagram</label><input type="text" id="input-ig" class="neu-input" placeholder="https://instagram.com/..."></div>
+                        <div><label class="block font-medium mb-2 pl-2"><i class="fab fa-facebook text-blue-600"></i> Facebook</label><input type="text" id="input-fb" class="neu-input" placeholder="https://facebook.com/..."></div>
+                        <div><label class="block font-medium mb-2 pl-2"><i class="fab fa-threads text-black"></i> Threads</label><input type="text" id="input-threads" class="neu-input" placeholder="https://threads.net/..."></div>
+                        <div><label class="block font-medium mb-2 pl-2"><i class="fab fa-tiktok text-black"></i> TikTok</label><input type="text" id="input-tiktok" class="neu-input" placeholder="https://tiktok.com/@..."></div>
+                        <div><label class="block font-medium mb-2 pl-2"><i class="fab fa-whatsapp text-green-500"></i> WhatsApp</label><input type="text" id="input-wa" class="neu-input" placeholder="62812... (Awal 62, Tanpa + atau 0)"></div>
+                        <div><label class="block font-medium mb-2 pl-2"><i class="fab fa-linkedin text-blue-700"></i> LinkedIn</label><input type="text" id="input-linkedin" class="neu-input" placeholder="https://linkedin.com/in/..."></div>
+                        <div><label class="block font-medium mb-2 pl-2"><i class="fab fa-youtube text-red-600"></i> YouTube</label><input type="text" id="input-yt" class="neu-input" placeholder="https://youtube.com/..."></div>
+                        <div><label class="block font-medium mb-2 pl-2"><i class="fas fa-envelope text-gray-500"></i> Email Kontak</label><input type="text" id="input-email" class="neu-input"></div>
+                    </div>
+                    <button type="submit" class="neu-btn-primary px-8 py-3 rounded-xl font-bold float-right"><i class="fas fa-save mr-2"></i> Simpan Profil</button>
+                    <div class="clear-both"></div>
+                </form>
+            </div>
+
+
+            <!-- TAB: JEJAK LANGKAH -->
+            <div id="tab-jejak" class="admin-tab-content hidden-element">
+                <div class="neu-flat p-8 rounded-[30px] mb-8">
+                    <h2 class="text-2xl font-bold mb-8 flex items-center"><div class="neu-pressed w-10 h-10 rounded-full flex items-center justify-center mr-4 text-blue-600"><i class="fas fa-plus"></i></div> Tambah Jejak</h2>
+                    <form id="form-jejak" onsubmit="addJejak(event)" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block font-medium mb-2 pl-2">Kategori</label>
+                            <select id="jejak-tipe" class="neu-input">
+                                <option value="Pendidikan">Pendidikan</option>
+                                <option value="Kerja">Pengalaman Kerja</option>
+                                <option value="Organisasi">Organisasi</option>
+                            </select>
+                        </div>
+                        <div><label class="block font-medium mb-2 pl-2">Tahun (Misal: 2018 - 2022)</label><input type="text" id="jejak-tahun" required class="neu-input"></div>
+                        <div class="md:col-span-2"><label class="block font-medium mb-2 pl-2">Institusi / Perusahaan</label><input type="text" id="jejak-institusi" required class="neu-input"></div>
+                        <div class="md:col-span-2"><label class="block font-medium mb-2 pl-2">Deskripsi</label><textarea id="jejak-deskripsi" rows="2" required class="neu-input resize-none"></textarea></div>
+                        <div class="md:col-span-2 text-right"><button type="submit" class="neu-btn-primary px-8 py-3 rounded-xl font-bold"><i class="fas fa-plus mr-2"></i> Tambah</button></div>
+                    </form>
+                </div>
+                <div class="neu-flat p-8 rounded-[30px] overflow-x-auto">
+                    <h2 class="text-xl font-bold mb-6">Daftar Jejak Langkah</h2>
+                    <table class="w-full text-left">
+                        <thead><tr class="opacity-60 border-b border-[var(--shadow-dark)]"><th class="p-3">Kategori</th><th class="p-3">Tahun</th><th class="p-3">Institusi</th><th class="p-3 w-20 text-center">Aksi</th></tr></thead>
+                        <tbody id="table-jejak"></tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- TAB: KARYA -->
+            <div id="tab-karya" class="admin-tab-content hidden-element">
+                <div class="neu-flat p-8 rounded-[30px] mb-8">
+                    <h2 class="text-2xl font-bold mb-8 flex items-center"><div class="neu-pressed w-10 h-10 rounded-full flex items-center justify-center mr-4 text-blue-600"><i class="fas fa-plus"></i></div> Tambah Karya</h2>
+                    <form id="form-karya" onsubmit="addKarya(event)" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="md:col-span-2"><label class="block font-medium mb-2 pl-2">Judul</label><input type="text" id="karya-judul" required class="neu-input"></div>
+                        <div>
+                            <label class="block font-medium mb-2 pl-2">Kategori (Pilih atau Ketik Baru)</label>
+                            <!-- Menggunakan Input dengan Datalist agar dinamis -->
+                            <input list="kategori-list" id="karya-kategori" class="neu-input" placeholder="Contoh: Modul, Jurnal, Video..." required>
+                            <datalist id="kategori-list">
+                                <!-- Option kategori otomatis dimuat lewat JS -->
+                            </datalist>
+                        </div>
+                        <div><label class="block font-medium mb-2 pl-2">URL Gambar Cover</label><input type="text" id="karya-gambar" required class="neu-input"></div>
+                        <div class="md:col-span-2"><label class="block font-medium mb-2 pl-2">URL Link (Opsional)</label><input type="text" id="karya-link" class="neu-input"></div>
+                        <div class="md:col-span-2"><label class="block font-medium mb-2 pl-2">Deskripsi</label><textarea id="karya-deskripsi" rows="2" required class="neu-input resize-none"></textarea></div>
+                        <div class="md:col-span-2 text-right"><button type="submit" class="neu-btn-primary px-8 py-3 rounded-xl font-bold"><i class="fas fa-plus mr-2"></i> Tambah</button></div>
+                    </form>
+                </div>
+                <div class="neu-flat p-8 rounded-[30px] overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead><tr class="opacity-60 border-b border-[var(--shadow-dark)]"><th class="p-3 w-24">Gambar</th><th class="p-3">Judul</th><th class="p-3">Kategori</th><th class="p-3 w-20 text-center">Aksi</th></tr></thead>
+                        <tbody id="table-karya"></tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- TAB: SKILLS & BAHASA -->
+            <div id="tab-skills" class="admin-tab-content hidden-element">
+                <div class="neu-flat p-8 rounded-[30px] mb-8">
+                    <h2 class="text-2xl font-bold mb-8 flex items-center"><div class="neu-pressed w-10 h-10 rounded-full flex items-center justify-center mr-4 text-blue-600"><i class="fas fa-plus"></i></div> Tambah Keahlian</h2>
+                    <form id="form-skills" onsubmit="addSkill(event)" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block font-medium mb-2 pl-2">Jenis</label>
+                            <select id="skill-tipe" class="neu-input">
+                                <option value="Skill">Skill Teknis/Pedagogik</option>
+                                <option value="Bahasa">Bahasa</option>
+                            </select>
+                        </div>
+                        <div><label class="block font-medium mb-2 pl-2">Nama Skill</label><input type="text" id="skill-nama" required class="neu-input"></div>
+                        <div><label class="block font-medium mb-2 pl-2">Icon FontAwesome</label><input type="text" id="skill-icon" class="neu-input" placeholder="fas fa-star"></div>
+                        <div><label class="block font-medium mb-2 pl-2">Progress (%)</label><input type="number" id="skill-progress" required min="1" max="100" class="neu-input" placeholder="85"></div>
+                        <div class="md:col-span-2 text-right"><button type="submit" class="neu-btn-primary px-8 py-3 rounded-xl font-bold"><i class="fas fa-plus mr-2"></i> Tambah</button></div>
+                    </form>
+                </div>
+                <div class="neu-flat p-8 rounded-[30px] overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead><tr class="opacity-60 border-b border-[var(--shadow-dark)]"><th class="p-3">Jenis</th><th class="p-3">Nama</th><th class="p-3">Progress</th><th class="p-3 w-20 text-center">Aksi</th></tr></thead>
+                        <tbody id="table-skills"></tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- TAB: PESAN -->
+            <div id="tab-pesan" class="admin-tab-content hidden-element">
+                <div class="neu-flat p-8 rounded-[30px] overflow-x-auto">
+                    <h2 class="text-2xl font-bold mb-8 flex items-center"><div class="neu-pressed w-10 h-10 rounded-full flex items-center justify-center mr-4 text-blue-600"><i class="fas fa-envelope-open"></i></div> Kotak Masuk</h2>
+                    <table class="w-full text-left">
+                        <thead><tr class="opacity-60 border-b border-[var(--shadow-dark)]"><th class="p-3 w-32">Tanggal</th><th class="p-3 w-48">Pengirim</th><th class="p-3">Pesan</th><th class="p-3 w-20 text-center">Aksi</th></tr></thead>
+                        <tbody id="table-pesan"></tbody>
+                    </table>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+
+    <!-- MODAL LOGIN NEUMORPHISM -->
+    <div id="login-modal" class="hidden-element fixed inset-0 flex items-center justify-center z-[99999999] backdrop-blur-sm bg-black/20">
+        <div class="neu-flat p-10 rounded-[40px] max-w-sm w-full mx-4 relative border border-white/20">
+            <button onclick="hideLoginModal()" class="neu-btn absolute top-6 right-6 w-10 h-10 rounded-full flex items-center justify-center"><i class="fas fa-times"></i></button>
+            <div class="text-center mb-8">
+                <div class="neu-pressed w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-600">
+                    <i class="fas fa-user-lock text-3xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-[var(--text-heading)]">Login</h2>
+                <p id="login-error" class="text-red-500 text-sm mt-3 font-medium hidden-element">Kredensial tidak valid!</p>
+            </div>
+            <form onsubmit="handleLogin(event)">
+                <div class="mb-6">
+                    <label class="block font-medium mb-2 pl-4 text-sm">Username</label>
+                    <input type="text" id="login-user" required class="neu-input rounded-full">
+                </div>
+                <div class="mb-8">
+                    <label class="block font-medium mb-2 pl-4 text-sm">Password</label>
+                    <input type="password" id="login-pass" required class="neu-input rounded-full">
+                </div>
+                <button type="submit" id="btn-login" class="neu-btn-primary w-full font-bold py-4 rounded-full text-lg shadow-lg shadow-blue-500/30 transition-all">Masuk</button>
+            </form>
+            
+            <div id="dummy-info" class="mt-8 p-4 neu-pressed rounded-2xl text-center text-xs opacity-70 hidden-element">
+                <b>Mode Preview Aktif!</b><br>
+                Admin: admin / WebApp Studio<br>
+                Peserta: peserta / WebApp Studio
+            </div>
+        </div>
+    </div>
+
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-8 right-8 neu-flat bg-green-50 px-8 py-4 rounded-full flex items-center transform translate-y-20 opacity-0 transition-all duration-300 z-[99999999] border-2 border-green-400">
+        <div class="neu-pressed w-8 h-8 rounded-full flex items-center justify-center text-green-500 mr-3"><i class="fas fa-check"></i></div> 
+        <span id="toast-msg" class="font-bold text-green-700">Sukses!</span>
+    </div>
+
+
+</div>
+
+
+<script>
+    // ==========================================
+    // KONFIGURASI APLIKASI
+    // ==========================================
+    const IS_PREVIEW = true; 
+    const GAS_URL = "URL_DEPLOY_GAS_ANDA_DISINI"; 
+
+
+    let appData = { profil: {}, jejak: [], karya: [], skills: [], pesan: [] };
+    let currentUser = null; 
+
+
+    // ==========================================
+    // INISIALISASI
+    // ==========================================
+    document.addEventListener('DOMContentLoaded', () => {
+        if(IS_PREVIEW) {
+            document.getElementById('dummy-info').classList.remove('hidden-element');
+            loadDummyData();
+        } else {
+            fetchDataFromGAS();
+        }
+    });
+
+
+    function loadDummyData() {
+        appData = {
+            profil: {
+                nama: "Budi Santoso, M.Kom.",
+                gelar: "Guru Penggerak Digital",
+                sambutan: "Membangun masa depan lewat barisan kode dan kreativitas pedagogik.",
+                tentang: "Saya adalah pendidik yang percaya bahwa desain dan teknologi berjalan beriringan untuk menciptakan pengalaman belajar yang tak terlupakan.",
+                foto: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
+                ig: "#", fb: "#", threads: "#", tiktok: "#", wa: "6281234567890", linkedin: "#", yt: "#", email: "budi@sekolah.id"
+            },
+            jejak: [
+                { id: "j1", tipe: "Pendidikan", tahun: "2010 - 2014", institusi: "Universitas Negeri Bandung", deskripsi: "S1 Pendidikan Komputer" },
+                { id: "j3", tipe: "Kerja", tahun: "2015 - Sekarang", institusi: "SMA Nusantara", deskripsi: "Guru TIK dan Pembina Robotika" }
+            ],
+            karya: [
+                { id: "k1", judul: "Aplikasi Fisika VR", kategori: "Inovasi Pembelajaran", gambar: "https://images.unsplash.com/photo-1593508512255-86ab42a8e620?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", deskripsi: "Simulasi VR hukum Newton.", link: "#" },
+                { id: "k2", judul: "Modul Web Design", kategori: "Modul", gambar: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", deskripsi: "Modul interaktif dengan Neumorphism.", link: "#" },
+                { id: "k3", judul: "Google Educator", kategori: "Sertifikat", gambar: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80", deskripsi: "Sertifikasi L2", link: "#" }
+            ],
+            skills: [
+                { id: "s1", tipe: "Skill", nama: "UI/UX Design", icon: "fas fa-pen-nib", progress: "90" },
+                { id: "s2", tipe: "Skill", nama: "Web Dev", icon: "fas fa-code", progress: "85" },
+                { id: "s4", tipe: "Bahasa", nama: "English", icon: "fas fa-language", progress: "80" }
+            ],
+            pesan: [
+                { id: "p1", tanggal: "20/04/2026", pengirim: "Siswa A", email: "a@mail.com", isi: "Desain web bapak keren sekali!" }
+            ]
+        };
+        renderAll();
+    }
+
+
+    function fetchDataFromGAS() {
+        const url = `${GAS_URL}?action=getData`;
+        fetch(url).then(res => res.json()).then(data => {
+            if(data.status === 'success') { appData = data.data; renderAll(); }
+        }).catch(e => {
+            document.getElementById('loading-screen').innerHTML = "<p class='text-red-500 font-bold'>Error koneksi GAS.</p>";
+        });
+    }
+
+
+    // ==========================================
+    // RENDER FUNGSI (Tampilan Diperbarui ke Struktur Neumorphism)
+    // ==========================================
+    function renderAll() {
+        document.getElementById('loading-screen').classList.add('hidden-element');
+        document.getElementById('public-view').classList.remove('hidden-element');
+        
+        renderProfil(); 
+        renderJejak(); 
+        renderKaryaFilters(); // Build Filter Kategori Dinamis
+        renderKarya('Semua'); 
+        renderSkills(); 
+        renderAdminTables();
+    }
+
+
+    function renderProfil() {
+        const p = appData.profil;
+        document.getElementById('pub-foto').src = p.foto || 'https://via.placeholder.com/150';
+        document.getElementById('pub-nama').innerText = p.nama || 'Nama Guru';
+        document.getElementById('pub-gelar').innerText = p.gelar || '-';
+        document.getElementById('pub-sambutan').innerText = p.sambutan || '';
+        document.getElementById('pub-tentang').innerText = p.tentang || '';
+        
+        let sosmedHtml = '';
+        if(p.ig) sosmedHtml += `<a href="${p.ig}" target="_blank" class="neu-btn w-14 h-14 rounded-full flex items-center justify-center text-pink-600 text-2xl"><i class="fab fa-instagram"></i></a>`;
+        if(p.fb) sosmedHtml += `<a href="${p.fb}" target="_blank" class="neu-btn w-14 h-14 rounded-full flex items-center justify-center text-blue-600 text-2xl"><i class="fab fa-facebook-f"></i></a>`;
+        if(p.threads) sosmedHtml += `<a href="${p.threads}" target="_blank" class="neu-btn w-14 h-14 rounded-full flex items-center justify-center text-black text-2xl"><i class="fab fa-threads"></i></a>`;
+        if(p.tiktok) sosmedHtml += `<a href="${p.tiktok}" target="_blank" class="neu-btn w-14 h-14 rounded-full flex items-center justify-center text-black text-2xl"><i class="fab fa-tiktok"></i></a>`;
+        if(p.wa) sosmedHtml += `<a href="https://wa.me/${p.wa}" target="_blank" class="neu-btn w-14 h-14 rounded-full flex items-center justify-center text-green-500 text-2xl"><i class="fab fa-whatsapp"></i></a>`;
+        if(p.linkedin) sosmedHtml += `<a href="${p.linkedin}" target="_blank" class="neu-btn w-14 h-14 rounded-full flex items-center justify-center text-blue-700 text-2xl"><i class="fab fa-linkedin-in"></i></a>`;
+        if(p.yt) sosmedHtml += `<a href="${p.yt}" target="_blank" class="neu-btn w-14 h-14 rounded-full flex items-center justify-center text-red-600 text-2xl"><i class="fab fa-youtube"></i></a>`;
+        if(p.email) sosmedHtml += `<a href="mailto:${p.email}" class="neu-btn w-14 h-14 rounded-full flex items-center justify-center text-[var(--text-main)] text-2xl"><i class="fas fa-envelope"></i></a>`;
+        document.getElementById('pub-sosmed').innerHTML = sosmedHtml;
+
+
+        document.getElementById('input-nama').value = p.nama || '';
+        document.getElementById('input-gelar').value = p.gelar || '';
+        document.getElementById('input-foto').value = p.foto || '';
+        document.getElementById('input-sambutan').value = p.sambutan || '';
+        document.getElementById('input-tentang').value = p.tentang || '';
+        document.getElementById('input-ig').value = p.ig || '';
+        document.getElementById('input-fb').value = p.fb || '';
+        document.getElementById('input-threads').value = p.threads || '';
+        document.getElementById('input-tiktok').value = p.tiktok || '';
+        document.getElementById('input-wa').value = p.wa || '';
+        document.getElementById('input-linkedin').value = p.linkedin || '';
+        document.getElementById('input-yt').value = p.yt || '';
+        document.getElementById('input-email').value = p.email || '';
+    }
+
+
+    function renderJejak() {
+        const edu = appData.jejak.filter(j => j.tipe === 'Pendidikan');
+        const work = appData.jejak.filter(j => j.tipe === 'Kerja');
+        const org = appData.jejak.filter(j => j.tipe === 'Organisasi');
+
+
+        const generateHTML = (arr) => arr.map(j => `
+            <div class="timeline-item">
+                <span class="text-xs font-bold text-blue-600 neu-pressed px-3 py-1 rounded-full inline-block mb-3">${j.tahun}</span>
+                <h4 class="font-bold text-[var(--text-heading)] mb-1">${j.institusi}</h4>
+                <p class="text-sm opacity-80">${j.deskripsi}</p>
+            </div>
+        `).join('');
+
+
+        document.getElementById('timeline-pendidikan').innerHTML = generateHTML(edu) || '<p class="text-sm opacity-50">Belum ada data.</p>';
+        document.getElementById('timeline-kerja').innerHTML = generateHTML(work) || '<p class="text-sm opacity-50">Belum ada data.</p>';
+        document.getElementById('timeline-organisasi').innerHTML = generateHTML(org) || '<p class="text-sm opacity-50">Belum ada data.</p>';
+    }
+
+
+    // Fungsi Baru: Mendapatkan kategori unik dari data yang ada
+    function getUniqueCategories() {
+        const categories = appData.karya.map(k => k.kategori);
+        return [...new Set(categories)].filter(c => c); // Hapus duplikat dan nilai kosong
+    }
+
+
+    // Fungsi Baru: Merender Tombol Filter Publik & Datalist Admin
+    function renderKaryaFilters() {
+        const categories = getUniqueCategories();
+        
+        // 1. Render Tombol Filter Publik
+        let filterHtml = `<button class="filter-btn neu-btn-primary px-6 py-3 rounded-full font-medium active" onclick="filterKarya('Semua')">Semua</button>`;
+        categories.forEach(cat => {
+            filterHtml += `<button class="filter-btn neu-btn px-6 py-3 rounded-full font-medium" onclick="filterKarya('${cat}')">${cat}</button>`;
+        });
+        document.getElementById('karya-filters').innerHTML = filterHtml;
+
+
+        // 2. Render Datalist Admin (Dropdown dinamis)
+        const datalist = document.getElementById('kategori-list');
+        datalist.innerHTML = categories.map(cat => `<option value="${cat}">`).join('');
+    }
+
+
+    function filterKarya(kategori) {
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            // Gunakan pencocokan teks persis (exact match)
+            if(btn.innerText === kategori) {
+                btn.className = 'filter-btn neu-btn-primary px-6 py-3 rounded-full font-medium active';
+            } else {
+                btn.className = 'filter-btn neu-btn px-6 py-3 rounded-full font-medium';
+            }
+        });
+        renderKarya(kategori);
+    }
+
+
+    function renderKarya(filter) {
+        let list = appData.karya;
+        if(filter !== 'Semua') list = list.filter(k => k.kategori === filter);
+
+
+        const html = list.map(k => `
+            <div class="neu-flat rounded-[30px] p-5 flex flex-col flex-shrink-0 w-[280px] md:w-[320px] snap-center">
+                <div class="neu-pressed rounded-2xl p-2 mb-5">
+                    <img src="${k.gambar || 'https://via.placeholder.com/400x250'}" alt="${k.judul}" class="w-full h-40 md:h-48 object-cover rounded-xl">
+                </div>
+                <div class="flex-grow flex flex-col px-2">
+                    <span class="text-xs font-bold text-blue-600 mb-2 uppercase tracking-wider">${k.kategori}</span>
+                    <h3 class="text-xl font-bold text-[var(--text-heading)] mb-3">${k.judul}</h3>
+                    <p class="text-sm mb-5 flex-grow opacity-80 line-clamp-3">${k.deskripsi}</p>
+                    ${k.link && k.link !== '#' ? `<a href="${k.link}" target="_blank" class="neu-btn text-center py-2 rounded-xl font-bold text-blue-600 hover:text-blue-700 mt-auto"><i class="fas fa-external-link-alt mr-2"></i> Buka Tautan</a>` : ''}
+                </div>
+            </div>
+        `).join('');
+        document.getElementById('pub-karya-grid').innerHTML = html || '<p class="w-full text-center py-8 opacity-50">Belum ada karya untuk kategori ini.</p>';
+    }
+
+
+    function renderSkills() {
+        const skills = appData.skills.filter(s => s.tipe === 'Skill');
+        const bahasa = appData.skills.filter(s => s.tipe === 'Bahasa');
+
+
+        const generateHTML = (arr) => arr.map(s => `
+            <div>
+                <div class="flex justify-between items-end mb-3 px-1">
+                    <span class="font-bold"><i class="${s.icon || 'fas fa-check'} text-blue-600 mr-2 w-5 text-center"></i> ${s.nama}</span>
+                    <span class="text-sm font-bold text-blue-600">${s.progress}%</span>
+                </div>
+                <progress value="${s.progress}" max="100" class="w-full"></progress>
+            </div>
+        `).join('');
+
+
+        document.getElementById('pub-skills-list').innerHTML = generateHTML(skills) || '<p class="text-sm opacity-50">Belum ada data.</p>';
+        document.getElementById('pub-bahasa-list').innerHTML = generateHTML(bahasa) || '<p class="text-sm opacity-50">Belum ada data.</p>';
+    }
+
+
+    // ==========================================
+    // LOGIKA ADMIN & INTERAKSI
+    // ==========================================
+    function showLoginModal() { document.getElementById('login-modal').classList.remove('hidden-element'); }
+    function hideLoginModal() { 
+        document.getElementById('login-modal').classList.add('hidden-element'); 
+        document.getElementById('login-error').classList.add('hidden-element');
+        document.getElementById('login-pass').value = '';
+    }
+    function toggleMobileMenu() { document.getElementById('mobile-menu').classList.toggle('hidden'); }
+
+
+    function handleLogin(e) {
+        e.preventDefault();
+        const u = document.getElementById('login-user').value;
+        const p = document.getElementById('login-pass').value;
+        const btn = document.getElementById('btn-login');
+        
+        btn.innerHTML = "<i class='fas fa-spinner fa-spin'></i>"; btn.disabled = true;
+
+
+        if(IS_PREVIEW) {
+            setTimeout(() => {
+                if(u === 'admin' && p === 'WebApp Studio') loginSuccess('admin');
+                else if (u === 'peserta' && p === 'WebApp Studio') loginSuccess('peserta');
+                else document.getElementById('login-error').classList.remove('hidden-element');
+                btn.innerText = "Masuk"; btn.disabled = false;
+            }, 800);
+            return;
+        }
+
+
+        fetch(`${GAS_URL}?action=login&user=${encodeURIComponent(u)}&pass=${encodeURIComponent(p)}`)
+            .then(res => res.json())
+            .then(data => {
+                btn.innerText = "Masuk"; btn.disabled = false;
+                if(data.status === 'success') loginSuccess(data.role);
+                else document.getElementById('login-error').classList.remove('hidden-element');
+            }).catch(err => { alert("Kesalahan server."); btn.innerText = "Masuk"; btn.disabled = false; });
+    }
+
+
+    function loginSuccess(role) {
+        currentUser = role;
+        hideLoginModal();
+        if(role === 'admin') {
+            document.getElementById('public-view').classList.add('hidden-element');
+            document.getElementById('public-nav').parentElement.classList.add('hidden-element');
+            document.getElementById('admin-view').classList.remove('hidden-element');
+            showToast("Login Admin");
+            renderAdminTables();
+        } else {
+            showToast("Login Peserta (BACA SAJA)");
+        }
+    }
+
+
+    function logout() {
+        currentUser = null;
+        document.getElementById('admin-view').classList.add('hidden-element');
+        document.getElementById('public-view').classList.remove('hidden-element');
+        document.getElementById('public-nav').parentElement.classList.remove('hidden-element');
+        showToast("Logout Berhasil");
+    }
+
+
+    function goToPublic() {
+        document.getElementById('admin-view').classList.add('hidden-element');
+        document.getElementById('public-view').classList.remove('hidden-element');
+        document.getElementById('public-nav').parentElement.classList.remove('hidden-element');
+        if(!document.getElementById('btn-back-admin')) {
+            const btn = document.createElement('button');
+            btn.id = 'btn-back-admin';
+            btn.innerHTML = '<i class="fas fa-cogs mr-2"></i> Dashboard';
+            btn.className = 'fixed bottom-8 left-8 neu-btn-primary px-6 py-3 rounded-full font-bold z-50';
+            btn.onclick = () => {
+                document.getElementById('public-view').classList.add('hidden-element');
+                document.getElementById('public-nav').parentElement.classList.add('hidden-element');
+                document.getElementById('admin-view').classList.remove('hidden-element');
+                btn.remove();
+            };
+            document.getElementById('app-wrapper').appendChild(btn);
+        }
+    }
+
+
+    function switchAdminTab(tabId) {
+        document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden-element'));
+        document.getElementById(tabId).classList.remove('hidden-element');
+        
+        document.querySelectorAll('.admin-tab').forEach(el => {
+            el.className = 'admin-tab neu-btn block py-3 px-6 text-center font-medium rounded-xl';
+        });
+        event.currentTarget.className = 'admin-tab neu-btn-primary block py-3 px-6 text-center font-medium rounded-xl';
+    }
+
+
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-msg').innerText = msg;
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+    }
+
+
+    // ==========================================
+    // FUNGSI CRUD ADMIN
+    // ==========================================
+    function postData(action, payload, callback) {
+        if(IS_PREVIEW) { setTimeout(() => callback({status: 'success'}), 500); return; }
+        fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: action, data: payload }) })
+        .then(res => res.json()).then(data => callback(data)).catch(e => alert("Error"));
+    }
+
+
+    function saveProfile(e) {
+        e.preventDefault();
+        const data = {
+            nama: document.getElementById('input-nama').value, gelar: document.getElementById('input-gelar').value,
+            foto: document.getElementById('input-foto').value, sambutan: document.getElementById('input-sambutan').value,
+            tentang: document.getElementById('input-tentang').value, ig: document.getElementById('input-ig').value,
+            fb: document.getElementById('input-fb').value, threads: document.getElementById('input-threads').value,
+            tiktok: document.getElementById('input-tiktok').value, wa: document.getElementById('input-wa').value,
+            linkedin: document.getElementById('input-linkedin').value, yt: document.getElementById('input-yt').value,
+            email: document.getElementById('input-email').value
+        };
+        const btn = e.target.querySelector('button'); btn.innerHTML = "<i class='fas fa-spinner fa-spin mr-2'></i> Menyimpan";
+        postData('updateProfile', data, (res) => {
+            if(res.status === 'success') { appData.profil = data; renderProfil(); showToast("Profil Disimpan!"); }
+            btn.innerHTML = "<i class='fas fa-save mr-2'></i> Simpan Profil";
+        });
+    }
+
+
+    function addJejak(e) {
+        e.preventDefault();
+        const data = { id: 'j'+Date.now(), tipe: document.getElementById('jejak-tipe').value, tahun: document.getElementById('jejak-tahun').value, institusi: document.getElementById('jejak-institusi').value, deskripsi: document.getElementById('jejak-deskripsi').value };
+        postData('addJejak', data, () => { appData.jejak.push(data); e.target.reset(); renderJejak(); renderAdminTables(); showToast("Jejak ditambahkan!"); });
+    }
+
+
+    function addKarya(e) {
+        e.preventDefault();
+        const data = { id: 'k'+Date.now(), judul: document.getElementById('karya-judul').value, kategori: document.getElementById('karya-kategori').value, gambar: document.getElementById('karya-gambar').value, link: document.getElementById('karya-link').value, deskripsi: document.getElementById('karya-deskripsi').value };
+        postData('addKarya', data, () => { 
+            appData.karya.push(data); 
+            e.target.reset(); 
+            renderKaryaFilters(); // Update tombol & dropdown dengan kategori baru (jika ada)
+            filterKarya(data.kategori); // Otomatis pindah ke tab kategori yang baru ditambahkan
+            renderAdminTables(); 
+            showToast("Karya ditambahkan!"); 
+        });
+    }
+
+
+    function addSkill(e) {
+        e.preventDefault();
+        const data = { id: 's'+Date.now(), tipe: document.getElementById('skill-tipe').value, nama: document.getElementById('skill-nama').value, icon: document.getElementById('skill-icon').value, progress: document.getElementById('skill-progress').value };
+        postData('addSkill', data, () => { appData.skills.push(data); e.target.reset(); renderSkills(); renderAdminTables(); showToast("Skill ditambahkan!"); });
+    }
+
+
+    function deleteItem(type, id) {
+        if(!confirm("Yakin hapus?")) return;
+        postData('deleteData', {tipe: type, id: id}, () => {
+            if(type==='jejak'){appData.jejak = appData.jejak.filter(i=>i.id!==id); renderJejak();}
+            if(type==='karya'){
+                appData.karya = appData.karya.filter(i=>i.id!==id); 
+                renderKaryaFilters(); // Re-render filter (hilangkan tombol jika kategori kosong)
+                filterKarya('Semua');
+            }
+            if(type==='skill'){appData.skills = appData.skills.filter(i=>i.id!==id); renderSkills();}
+            if(type==='pesan'){appData.pesan = appData.pesan.filter(i=>i.id!==id);}
+            renderAdminTables(); showToast("Data dihapus");
+        });
+    }
+
+
+    function renderAdminTables() {
+        document.getElementById('table-jejak').innerHTML = appData.jejak.map(j => `
+            <tr class="border-b border-[var(--shadow-dark)]"><td class="p-3">${j.tipe}</td><td class="p-3">${j.tahun}</td><td class="p-3 font-medium">${j.institusi}</td>
+            <td class="p-3 text-center"><button onclick="deleteItem('jejak', '${j.id}')" class="neu-btn w-10 h-10 rounded-full text-red-500"><i class="fas fa-trash"></i></button></td></tr>
+        `).join('');
+
+
+        document.getElementById('table-karya').innerHTML = appData.karya.map(k => `
+            <tr class="border-b border-[var(--shadow-dark)]"><td class="p-3"><div class="neu-pressed p-1 rounded-lg"><img src="${k.gambar}" class="w-16 h-10 object-cover rounded"></div></td><td class="p-3 font-medium">${k.judul}</td><td class="p-3 text-xs opacity-70">${k.kategori}</td>
+            <td class="p-3 text-center"><button onclick="deleteItem('karya', '${k.id}')" class="neu-btn w-10 h-10 rounded-full text-red-500"><i class="fas fa-trash"></i></button></td></tr>
+        `).join('');
+
+
+        document.getElementById('table-skills').innerHTML = appData.skills.map(s => `
+            <tr class="border-b border-[var(--shadow-dark)]"><td class="p-3">${s.tipe}</td><td class="p-3"><i class="${s.icon} mr-2 text-blue-600"></i> ${s.nama}</td><td class="p-3 font-bold">${s.progress}%</td>
+            <td class="p-3 text-center"><button onclick="deleteItem('skill', '${s.id}')" class="neu-btn w-10 h-10 rounded-full text-red-500"><i class="fas fa-trash"></i></button></td></tr>
+        `).join('');
+
+
+        document.getElementById('table-pesan').innerHTML = appData.pesan.map(p => `
+            <tr class="border-b border-[var(--shadow-dark)]"><td class="p-3 text-xs opacity-70">${p.tanggal}</td><td class="p-3 font-medium leading-tight">${p.pengirim}<br><span class="text-xs text-blue-600">${p.email}</span></td><td class="p-3 text-sm opacity-90">${p.isi}</td>
+            <td class="p-3 text-center"><button onclick="deleteItem('pesan', '${p.id}')" class="neu-btn w-10 h-10 rounded-full text-red-500"><i class="fas fa-trash"></i></button></td></tr>
+        `).join('') || '<tr><td colspan="4" class="p-6 text-center opacity-50">Belum ada pesan.</td></tr>';
+        
+        document.getElementById('badge-pesan').innerText = appData.pesan.length;
+    }
+
+
+    function handleContactSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btn-kirim-pesan');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Mengirim...'; btn.disabled = true;
+
+
+        const data = { id: 'p'+Date.now(), tanggal: new Date().toLocaleDateString('id-ID'), pengirim: document.getElementById('kontak-nama').value, email: document.getElementById('kontak-email').value, isi: document.getElementById('kontak-pesan').value };
+        postData('addMessage', data, () => {
+            btn.innerHTML = '<i class="fas fa-check mr-2"></i> Terkirim';
+            showToast("Pesan dikirim!"); e.target.reset();
+            setTimeout(() => { btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i> Kirim Pesan'; btn.disabled = false; }, 3000);
+        });
+    }
+</script>
+
+<script id="bb-studio-adapter">
+(function(){
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    var acc = qs.get("accent");
+    var th = qs.get("theme");
+    var css = [];
+    if (acc && /^#[0-9a-f]{3,6}$/i.test(acc)) {
+      css.push(":root{--primary:" + acc + "!important;--accent:" + acc + "!important;}");
+    }
+    if (th === "dark") {
+      css.push("body{background:#121212!important;color:#f4f4f4!important;}");
+    } else if (th === "light") {
+      css.push("body{background:#f8fafc!important;color:#0f172a!important;}");
+    }
+    if (css.length) {
+      var st = document.createElement("style");
+      st.textContent = css.join(" ");
+      document.head.appendChild(st);
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>

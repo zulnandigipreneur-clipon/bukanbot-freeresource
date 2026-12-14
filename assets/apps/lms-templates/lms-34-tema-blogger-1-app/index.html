@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tema Blogger 1 App — Single-Page WebApp Host</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #0b1120; color: #e2e8f0; }
+    .glass { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.2); }
+    pre::-webkit-scrollbar { height: 6px; width: 6px; }
+    pre::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+  <div class="max-w-5xl mx-auto space-y-5">
+    <header class="glass rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-orange-500/15 border border-orange-400/30 text-orange-300 text-xs font-semibold mb-2">
+          <span>Blogger XML Wrapper</span><span>•</span><span>Zero Header/Footer</span>
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold text-white">Tema Blogger 1 App — Hosting WebApp Gratis</h1>
+        <p class="text-sm text-slate-400 mt-1">Ubah Blogger menjadi host aplikasi 1 halaman (SPA/HTML) utuh dengan Tailwind CSS, FontAwesome, dan eksekusi JS penuh.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="copyXmlBtn" class="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-semibold text-sm transition cursor-pointer">Salin Tema XML</button>
+        <button id="dlXmlBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-medium text-sm transition cursor-pointer">Unduh .xml</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 glass rounded-2xl p-5 space-y-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-orange-300">Cara Pakai di Blogger</h2>
+        <ol class="space-y-3 text-sm text-slate-300">
+          <li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-orange-500/20 text-orange-300 flex items-center justify-center text-xs font-bold">1</span><span>Buka dashboard <strong>Blogger → Tema → Edit HTML</strong>.</span></li>
+          <li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-orange-500/20 text-orange-300 flex items-center justify-center text-xs font-bold">2</span><span>Hapus seluruh isi tema lama, lalu tempel kode <strong>tema-blogger-1-app.xml</strong>.</span></li>
+          <li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-orange-500/20 text-orange-300 flex items-center justify-center text-xs font-bold">3</span><span>Ganti baris <code class="px-1.5 py-0.5 rounded bg-slate-800 text-orange-300 text-xs">[HAPUS SAYA DAN PASTE KODE HTML DISINI]</code> dengan kode HTML aplikasi Anda.</span></li>
+          <li class="flex gap-3"><span class="w-6 h-6 shrink-0 rounded-full bg-orange-500/20 text-orange-300 flex items-center justify-center text-xs font-bold">4</span><span>Simpan & buka blog — mesin injeksi otomatis menjalankan CSS, DOM, dan semua event JS.</span></li>
+        </ol>
+        <div class="pt-3 border-t border-slate-800">
+          <div class="text-xs font-semibold text-slate-400 mb-2">Fitur Mesin Injeksi Otomatis:</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-emerald-300">✓ Tailwind CDN Built-in</div>
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-emerald-300">✓ FontAwesome 6 Ready</div>
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-emerald-300">✓ Re-exec Script Tags</div>
+            <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-emerald-300">✓ Full-Screen Viewport</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 glass rounded-2xl overflow-hidden flex flex-col">
+        <div class="px-4 py-3 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span class="ml-2 text-xs font-mono text-slate-400">tema-blogger-1-app.xml</span>
+          </div>
+          <span class="text-xs text-slate-500 font-mono">4,422 chars</span>
+        </div>
+        <pre class="p-4 text-xs font-mono text-sky-200 overflow-auto max-h-[380px] leading-relaxed">&lt;?xml version="1.0" encoding="UTF-8" ?&gt;
+&lt;!DOCTYPE html&gt;
+&lt;html b:css='false' b:defaultwidgetversion='2' b:js='false' b:layoutsVersion='3' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'&gt;
+&lt;head&gt;
+  &lt;meta charset='UTF-8'/&gt;
+  &lt;meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no' name='viewport'/&gt;
+  &lt;title&gt;&lt;data:blog.pageTitle/&gt;&lt;/title&gt;
+
+  &lt;!-- Memuat Tailwind CSS &amp; FontAwesome secara langsung agar tidak diblokir Chrome --&gt;
+  &lt;script src='https://cdn.tailwindcss.com'/&gt;
+  &lt;link href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css' rel='stylesheet'/&gt;
+  &lt;link href='https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;amp;display=swap' rel='stylesheet'/&gt;
+
+  &lt;b:skin&gt;&lt;![CDATA[
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100vh; overflow-x: hidden; font-family: 'Inter', sans-serif; }
+  ]]&gt;&lt;/b:skin&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;b:section id='hidden-sec' showaddelement='no' style='display:none;'/&gt;
+
+  &lt;!-- Wadah tempat aplikasi dirender --&gt;
+  &lt;div id='app-mount'/&gt;
+
+  &lt;!-- ========================================================================= --&gt;
+  &lt;!-- TEMPEL 1 KODE HTML UTUH ANDA DI BAWAH BARIS //&lt;![CDATA[ DI DALAM SINI     --&gt;
+  &lt;!-- ========================================================================= --&gt;
+  &lt;script id='raw-html-source' type='text/plain'&gt;
+  //&lt;![CDATA[
+
+[HAPUS SAYA DAN PASTE KODE HTML DISINI]
+
+  //]]&gt;
+  &lt;/script&gt;
+  &lt;!-- ========================================================================= --&gt;
+  &lt;!-- BATAS AKHIR TEMPEL HTML UTUH (JANGAN UBAH KODE DI BAWAH INI)              --&gt;
+  &lt;!-- ========================================================================= --&gt;
+
+  &lt;!-- Mesin Injeksi Otomatis (Menjalankan CSS, HTML, dan semua fungsi Klik JS) --&gt;
+  &lt;script&gt;
+  //&lt;![CDATA[
+  (function() {
+    let raw = document.getElementById('raw-html-source').textContent;
+    // Bersihkan penanda CDATA
+    raw = raw.replace(/^\s*\/\/&lt;!\[CDATA\[/, '').replace(/\/\/\]\]&gt;\s*$/, '');
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(raw, 'text/html');
+
+    // 1. Salin class dan style dari &lt;body&gt; aplikasi ke &lt;body&gt; Blogger
+    if (doc.body) {
+      if (doc.body.className) document.body.className = doc.body.className;
+      if (doc.body.getAttribute('style')) document.body.setAttribute('style', doc.body.getAttribute('style'));
+    }
+
+    // 2. Masukkan semua &lt;style&gt; dan &lt;link&gt; dari aplikasi ke &lt;head&gt;
+    doc.querySelectorAll('style, link[rel="stylesheet"]').forEach(el =&gt; {
+      document.head.appendChild(el.cloneNode(true));
+    });
+
+    // 3. Masukkan seluruh isi HTML ke layar
+    const mount = document.getElementById('app-mount');
+    // Pindahkan script agar dieksekusi terpisah setelah elemen tampil
+    const scripts = Array.from(doc.querySelectorAll('script'));
+    scripts.forEach(s =&gt; s.remove());
+    mount.innerHTML = doc.body ? doc.body.innerHTML : raw;
+
+    // 4. Jalankan ulang semua &lt;script&gt; agar tombol, login, dan menu berfungsi 100%
+    async function runScripts() {
+      for (const oldScript of scripts) {
+        // Lewati script tailwind jika sudah dimuat di head utama
+        if (oldScript.src &amp;&amp; oldScript.src.includes('tailwindcss.com')) continue;
+
+        const newScript = document.createElement('script');
+        Array.from(oldScript.attributes).forEach(attr =&gt; newScript.setAttribute(attr.name, attr.value));
+
+        if (oldScript.src) {
+          await new Promise((resolve) =&gt; {
+            newScript.onload = resolve;
+            newScript.onerror = resolve;
+            document.body.appendChild(newScript);
+          });
+        } else {
+          // Pastikan event DOMContentLoaded tetap terpicu
+          let code = oldScript.textContent;
+          newScript.textContent = code;
+          document.body.appendChild(newScript);
+        }
+      }
+      // Picu ulang event DOMContentLoaded jika script aplikasi membutuhkannya
+      window.dispatchEvent(new Event('DOMContentLoaded'));
+      window.dispatchEvent(new Event('load'));
+    }
+
+    runScripts();
+  })();
+  //]]&gt;
+  &lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+      </div>
+    </div>
+  </div>
+  <script>
+    const RAW_XML = "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\r\n<!DOCTYPE html>\r\n<html b:css='false' b:defaultwidgetversion='2' b:js='false' b:layoutsVersion='3' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>\r\n<head>\r\n  <meta charset='UTF-8'/>\r\n  <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no' name='viewport'/>\r\n  <title><data:blog.pageTitle/><\/title>\r\n\r\n  <!-- Memuat Tailwind CSS & FontAwesome secara langsung agar tidak diblokir Chrome -->\r\n  <script src='https://cdn.tailwindcss.com'/>\r\n  <link href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css' rel='stylesheet'/>\r\n  <link href='https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap' rel='stylesheet'/>\r\n\r\n  <b:skin><![CDATA[\r\n    * { margin: 0; padding: 0; box-sizing: border-box; }\r\n    html, body { width: 100%; min-height: 100vh; overflow-x: hidden; font-family: 'Inter', sans-serif; }\r\n  ]]><\/b:skin>\r\n<\/head>\r\n<body>\r\n\r\n  <b:section id='hidden-sec' showaddelement='no' style='display:none;'/>\r\n\r\n  <!-- Wadah tempat aplikasi dirender -->\r\n  <div id='app-mount'/>\r\n\r\n  <!-- ========================================================================= -->\r\n  <!-- TEMPEL 1 KODE HTML UTUH ANDA DI BAWAH BARIS //<![CDATA[ DI DALAM SINI     -->\r\n  <!-- ========================================================================= -->\r\n  <script id='raw-html-source' type='text/plain'>\r\n  //<![CDATA[\r\n\r\n[HAPUS SAYA DAN PASTE KODE HTML DISINI]\r\n\r\n  //]]>\r\n  <\/script>\r\n  <!-- ========================================================================= -->\r\n  <!-- BATAS AKHIR TEMPEL HTML UTUH (JANGAN UBAH KODE DI BAWAH INI)              -->\r\n  <!-- ========================================================================= -->\r\n\r\n  <!-- Mesin Injeksi Otomatis (Menjalankan CSS, HTML, dan semua fungsi Klik JS) -->\r\n  <script>\r\n  //<![CDATA[\r\n  (function() {\r\n    let raw = document.getElementById('raw-html-source').textContent;\r\n    // Bersihkan penanda CDATA\r\n    raw = raw.replace(/^\\s*\\/\\/<!\\[CDATA\\[/, '').replace(/\\/\\/\\]\\]>\\s*$/, '');\r\n\r\n    const parser = new DOMParser();\r\n    const doc = parser.parseFromString(raw, 'text/html');\r\n\r\n    // 1. Salin class dan style dari <body> aplikasi ke <body> Blogger\r\n    if (doc.body) {\r\n      if (doc.body.className) document.body.className = doc.body.className;\r\n      if (doc.body.getAttribute('style')) document.body.setAttribute('style', doc.body.getAttribute('style'));\r\n    }\r\n\r\n    // 2. Masukkan semua <style> dan <link> dari aplikasi ke <head>\r\n    doc.querySelectorAll('style, link[rel=\"stylesheet\"]').forEach(el => {\r\n      document.head.appendChild(el.cloneNode(true));\r\n    });\r\n\r\n    // 3. Masukkan seluruh isi HTML ke layar\r\n    const mount = document.getElementById('app-mount');\r\n    // Pindahkan script agar dieksekusi terpisah setelah elemen tampil\r\n    const scripts = Array.from(doc.querySelectorAll('script'));\r\n    scripts.forEach(s => s.remove());\r\n    mount.innerHTML = doc.body ? doc.body.innerHTML : raw;\r\n\r\n    // 4. Jalankan ulang semua <script> agar tombol, login, dan menu berfungsi 100%\r\n    async function runScripts() {\r\n      for (const oldScript of scripts) {\r\n        // Lewati script tailwind jika sudah dimuat di head utama\r\n        if (oldScript.src && oldScript.src.includes('tailwindcss.com')) continue;\r\n\r\n        const newScript = document.createElement('script');\r\n        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));\r\n\r\n        if (oldScript.src) {\r\n          await new Promise((resolve) => {\r\n            newScript.onload = resolve;\r\n            newScript.onerror = resolve;\r\n            document.body.appendChild(newScript);\r\n          });\r\n        } else {\r\n          // Pastikan event DOMContentLoaded tetap terpicu\r\n          let code = oldScript.textContent;\r\n          newScript.textContent = code;\r\n          document.body.appendChild(newScript);\r\n        }\r\n      }\r\n      // Picu ulang event DOMContentLoaded jika script aplikasi membutuhkannya\r\n      window.dispatchEvent(new Event('DOMContentLoaded'));\r\n      window.dispatchEvent(new Event('load'));\r\n    }\r\n\r\n    runScripts();\r\n  })();\r\n  //]]>\r\n  <\/script>\r\n\r\n<\/body>\r\n<\/html>";
+    document.getElementById('copyXmlBtn').onclick = async () => {
+      try { await navigator.clipboard.writeText(RAW_XML); } catch {}
+      const btn = document.getElementById('copyXmlBtn');
+      btn.textContent = '✓ Tersalin ke Clipboard';
+      setTimeout(() => btn.textContent = 'Salin Tema XML', 1800);
+    };
+    document.getElementById('dlXmlBtn').onclick = () => {
+      const blob = new Blob([RAW_XML], { type: 'application/xml' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tema-blogger-1-app.xml';
+      a.click();
+    };
+  </script>
+</body>
+</html>

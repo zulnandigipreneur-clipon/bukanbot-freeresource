@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>E-Sarpras Sekolah - Sistem Manajemen KIB A-F & KIR</title>
+    <!-- PWA Manifest via Data URI -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"E-Sarpras Sekolah KIB A-F","short_name":"E-Sarpras","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#1e40af","description":"Aplikasi Manajemen Sarana Prasarana Sekolah KIB A-F & KIR","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%231e40af%27/%3E%3Cpath d=%27M25 75V35l25-15 25 15v40H60V55H40v20H25z%27 fill=%27%23ffffff%27/%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}'>
+    <meta name="theme-color" content="#1e40af">
+    
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        corp: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+
+    <style>
+        /* Reset & Full Page Override untuk Blogger */
+        #esarp-root-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #f8fafc;
+            z-index: 999999;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #0f172a;
+        }
+
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+
+        .glass-modal {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+
+        /* Responsive Navigation Layout (Media Queries Wajib) */
+        @media (min-width: 1024px) {
+            .desktop-sidebar {
+                display: flex !important;
+                width: 270px;
+                flex-shrink: 0;
+            }
+            .mobile-bottom-nav {
+                display: none !important;
+            }
+            .main-content-area {
+                padding-bottom: 2rem;
+            }
+        }
+
+
+        @media (max-width: 1023px) {
+            .desktop-sidebar {
+                display: none !important;
+            }
+            .mobile-bottom-nav {
+                display: flex !important;
+                position: fixed;
+                bottom: 12px;
+                left: 12px;
+                right: 12px;
+                height: 66px;
+                background: rgba(255, 255, 255, 0.94);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border: 1px solid rgba(203, 213, 225, 0.85);
+                border-radius: 20px;
+                box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.14);
+                z-index: 1000;
+                justify-content: space-around;
+                align-items: center;
+                padding: 0 6px;
+            }
+            .main-content-area {
+                padding-bottom: 96px !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 antialiased selection:bg-corp-600 selection:text-white">
+
+
+<div id="esarp-root-wrapper">
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[9999999] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+
+    <!-- ================= HALAMAN LOGIN CLEAN ================= -->
+    <div id="login-screen" class="w-full h-full flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-blue-50/50 to-indigo-50/60 overflow-y-auto">
+        <div class="glass-panel w-full max-w-md rounded-3xl shadow-xl p-6 sm:p-8 border border-white">
+            <!-- Header Logo & Nama Aplikasi + Nama Sekolah -->
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-corp-800 to-corp-500 flex items-center justify-center text-white text-3xl font-bold mx-auto shadow-lg shadow-corp-600/25 mb-3.5 overflow-hidden border-2 border-white">
+                    <img id="login-logo-img" src="" alt="Logo Sekolah" class="w-full h-full object-contain bg-white p-1.5 hidden" onerror="this.classList.add('hidden'); document.getElementById('login-logo-icon').classList.remove('hidden');">
+                    <i id="login-logo-icon" class="fa-solid fa-building-columns"></i>
+                </div>
+                <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight leading-tight" id="login-app-name">E-Sarpras Sekolah</h1>
+                <p class="text-sm font-bold text-corp-700 mt-0.5" id="login-school-name">Sistem Manajemen Aset Sekolah</p>
+                <p class="text-xs text-slate-500 mt-1">Sistem Informasi Manajemen Aset KIB A-F & KIR</p>
+                <div id="mode-badge-login" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
+                    <span class="w-2 h-2 rounded-full bg-slate-400 animate-pulse"></span>
+                    <span>Menghubungkan ke Cloud Firestore...</span>
+                </div>
+            </div>
+
+
+            <!-- Role Switcher Tabs -->
+            <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 rounded-2xl mb-6">
+                <button type="button" onclick="window.switchLoginTab('user')" id="tab-login-user" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-corp-800 shadow-sm">
+                    <i class="fa-solid fa-user-check mr-1.5"></i>Guru / Staf
+                </button>
+                <button type="button" onclick="window.switchLoginTab('admin')" id="tab-login-admin" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                    <i class="fa-solid fa-user-shield mr-1.5"></i>Admin Sarpras
+                </button>
+            </div>
+
+
+            <!-- Form Login User/Guru (Validasi Dokumen Database Firestore) -->
+            <form id="form-login-user" onsubmit="window.handleUserLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">NIP / Username</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-id-badge absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="user-login-id" required placeholder="Masukkan NIP / Username Anda" class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-corp-600 focus:border-transparent transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="user-login-pass" required placeholder="Masukkan Kata Sandi" class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-corp-600 focus:border-transparent transition">
+                    </div>
+                </div>
+                <button type="submit" id="btn-submit-user" class="w-full py-3 px-4 bg-corp-700 hover:bg-corp-800 text-white font-bold rounded-xl shadow-lg shadow-corp-700/25 transition flex items-center justify-center gap-2 text-sm">
+                    <span>Masuk sebagai Guru / PJ Ruang</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <div class="p-3 bg-blue-50/80 border border-blue-100 rounded-xl text-xs text-slate-600 leading-relaxed">
+                    <p class="font-bold text-corp-800 mb-0.5"><i class="fa-solid fa-circle-info mr-1"></i>Akses Guru / Staf:</p>
+                    <p>Gunakan NIP / Username dan Kata Sandi yang telah didaftarkan oleh Admin Sarpras pada menu Pengaturan Pengguna.</p>
+                </div>
+            </form>
+
+
+            <!-- Form Login Admin (Firebase Authentication) -->
+            <form id="form-login-admin" onsubmit="window.handleAdminLogin(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Email Admin (Firebase Auth)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="email" id="admin-login-email" required placeholder="Masukkan Email Admin" class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-corp-600 focus:border-transparent transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password Admin</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="admin-login-pass" required placeholder="Masukkan Password Admin" class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-corp-600 focus:border-transparent transition">
+                    </div>
+                </div>
+                <button type="submit" id="btn-submit-admin" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-lg shadow-slate-900/20 transition flex items-center justify-center gap-2 text-sm">
+                    <span>Masuk Panel Admin Sarpras</span>
+                    <i class="fa-solid fa-shield-halved"></i>
+                </button>
+                <div class="p-3 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-600 leading-relaxed">
+                    <p class="font-bold text-slate-800 mb-0.5"><i class="fa-solid fa-lock mr-1"></i>Autentikasi Firebase:</p>
+                    <p>Masuk menggunakan Email & Password administrator yang terdaftar pada layanan <strong>Firebase Authentication</strong>.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= APLIKASI UTAMA (DASHBOARD SHELL) ================= -->
+    <div id="app-shell" class="w-full h-full hidden flex-row overflow-hidden bg-slate-50">
+        
+        <!-- DESKTOP FIXED SIDEBAR -->
+        <aside class="desktop-sidebar flex-col justify-between bg-white border-r border-slate-200/90 h-full select-none z-30">
+            <div>
+                <!-- Brand Header -->
+                <div class="h-16 px-4 flex items-center gap-3 border-b border-slate-100">
+                    <div class="w-10 h-10 rounded-xl bg-corp-700 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-corp-700/20 shrink-0 overflow-hidden border border-slate-100">
+                        <img id="sidebar-logo-img" src="" alt="Logo" class="w-full h-full object-contain bg-white p-1 hidden" onerror="this.classList.add('hidden'); document.getElementById('sidebar-logo-icon').classList.remove('hidden');">
+                        <i id="sidebar-logo-icon" class="fa-solid fa-boxes-stacked"></i>
+                    </div>
+                    <div class="overflow-hidden flex-1">
+                        <h2 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider text-corp-700 truncate" id="sidebar-app-name">E-Sarpras</h2>
+                        <p class="font-bold text-slate-800 text-xs truncate" id="sidebar-school-name">SMAN 1 Nusantara</p>
+                        <p class="text-[10px] font-medium text-slate-400 truncate" id="sidebar-npsn">NPSN: 20261045</p>
+                    </div>
+                </div>
+
+
+                <!-- Navigation Menu List (Sejajar & Konsisten) -->
+                <div class="p-3.5 space-y-1.5">
+                    <p class="px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Menu Utama</p>
+                    
+                    <button onclick="window.navigateMenu('dashboard')" id="nav-desk-dashboard" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all bg-corp-50 text-corp-700 text-left">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="w-5 h-5 flex items-center justify-center shrink-0"><i class="fa-solid fa-chart-pie text-sm"></i></span>
+                            <span class="truncate">Dashboard Ringkasan</span>
+                        </span>
+                        <span class="w-2 h-2 rounded-full bg-transparent shrink-0"></span>
+                    </button>
+
+
+                    <button onclick="window.navigateMenu('kib')" id="nav-desk-kib" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100 text-left">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="w-5 h-5 flex items-center justify-center shrink-0"><i class="fa-solid fa-layer-group text-sm"></i></span>
+                            <span class="truncate">Data Aset KIB A-F</span>
+                        </span>
+                        <span class="px-2 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-extrabold shrink-0" id="badge-total-kib">0</span>
+                    </button>
+
+
+                    <button onclick="window.navigateMenu('kir')" id="nav-desk-kir" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100 text-left">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="w-5 h-5 flex items-center justify-center shrink-0"><i class="fa-solid fa-door-open text-sm"></i></span>
+                            <span class="truncate">Inventaris Ruangan (KIR)</span>
+                        </span>
+                        <span class="w-2 h-2 rounded-full bg-transparent shrink-0"></span>
+                    </button>
+
+
+                    <button onclick="window.navigateMenu('tickets')" id="nav-desk-tickets" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100 text-left">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <span class="w-5 h-5 flex items-center justify-center shrink-0"><i class="fa-solid fa-screwdriver-wrench text-sm"></i></span>
+                            <span class="truncate">Pinjam & Lapor Rusak</span>
+                        </span>
+                        <span class="px-2 py-0.5 text-[10px] rounded-full bg-rose-100 text-rose-700 font-extrabold hidden shrink-0" id="badge-pending-tickets">0</span>
+                    </button>
+
+
+                    <div id="admin-only-sidebar-group" class="pt-3 mt-2 border-t border-slate-100 space-y-1.5">
+                        <p class="px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Panel Administrator</p>
+                        <button onclick="window.navigateMenu('settings')" id="nav-desk-settings" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100 text-left">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-5 h-5 flex items-center justify-center shrink-0"><i class="fa-solid fa-users-gear text-sm"></i></span>
+                                <span class="truncate">Pengguna & Profil Sekolah</span>
+                            </span>
+                            <span class="w-2 h-2 rounded-full bg-transparent shrink-0"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- User Profile Footer -->
+            <div class="p-3.5 border-t border-slate-100 bg-slate-50/60">
+                <div class="flex items-center gap-3 p-2 rounded-xl bg-white border border-slate-200/80 mb-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-corp-100 text-corp-800 flex items-center justify-center font-bold text-sm shrink-0" id="user-avatar-sidebar">
+                        AD
+                    </div>
+                    <div class="overflow-hidden flex-1">
+                        <p class="text-xs font-bold text-slate-900 truncate" id="user-name-sidebar">Administrator</p>
+                        <p class="text-[10px] font-semibold text-corp-700 truncate" id="user-role-sidebar">Admin Sarpras</p>
+                    </div>
+                </div>
+                <button onclick="window.handleLogout()" class="w-full py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Keluar Sesi</span>
+                </button>
+            </div>
+        </aside>
+
+
+        <!-- MAIN WORKSPACE AREA -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden">
+            <!-- Top Glass Header -->
+            <header class="glass-header h-16 px-4 sm:px-6 flex items-center justify-between shrink-0 z-20">
+                <div class="flex items-center gap-3">
+                    <div class="lg:hidden w-9 h-9 rounded-xl bg-corp-700 text-white flex items-center justify-center font-bold overflow-hidden border border-slate-200">
+                        <img id="mobile-logo-img" src="" alt="Logo" class="w-full h-full object-contain bg-white p-1 hidden" onerror="this.classList.add('hidden'); document.getElementById('mobile-logo-icon').classList.remove('hidden');">
+                        <i id="mobile-logo-icon" class="fa-solid fa-building-columns text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-base font-extrabold text-slate-900" id="topbar-title">Dashboard Ringkasan</h1>
+                        <p class="text-[11px] text-slate-500 hidden sm:block" id="topbar-subtitle">Pantau kondisi dan nilai aset KIB A sampai KIB F secara real-time</p>
+                    </div>
+                </div>
+
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span id="connection-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span class="hidden sm:inline">Firestore Terhubung</span>
+                    </span>
+
+
+                    <button onclick="window.printCurrentReport()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 shadow-sm" title="Buka Pratinjau Cetak di Tab Baru">
+                        <i class="fa-solid fa-print text-corp-700"></i>
+                        <span class="hidden md:inline">Cetak Laporan</span>
+                    </button>
+
+
+                    <button onclick="window.handleLogout()" class="lg:hidden p-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold" title="Keluar">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </header>
+
+
+            <!-- Scrollable Content Views -->
+            <main class="main-content-area flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+                
+                <!-- ================= VIEW 1: DASHBOARD RINGKASAN ================= -->
+                <section id="view-dashboard" class="space-y-6">
+                    <!-- Top Summary Banner -->
+                    <div class="bg-gradient-to-r from-corp-900 via-corp-800 to-indigo-900 rounded-3xl p-5 sm:p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur text-[11px] font-bold uppercase tracking-wider mb-2" id="dash-academic-year">Tahun Anggaran 2026</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold" id="dash-school-title">SMAN 1 Nusantara</h2>
+                            <p class="text-xs sm:text-sm text-blue-100 mt-1" id="dash-school-address">Rekapitulasi Kartu Inventaris Barang (KIB A-F) & Kartu Inventaris Ruangan</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 min-w-[220px]">
+                            <p class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Total Nilai Perolehan Aset</p>
+                            <p class="text-xl sm:text-2xl font-extrabold mt-0.5" id="dash-total-value">Rp 0</p>
+                            <p class="text-[11px] text-blue-200 mt-1"><span id="dash-total-items" class="font-bold text-white">0</span> Unit Terdaftar</p>
+                        </div>
+                    </div>
+
+
+                    <!-- Grid Kartu KIB A - F -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Ringkasan Kategori KIB A s.d. KIB F</h3>
+                            <span class="text-xs text-slate-400">Klik kartu untuk membuka detail KIB</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="dash-kib-cards"></div>
+                    </div>
+
+
+                    <!-- Kondisi Aset & Aktivitas Terbaru -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Grafik Kondisi Aset -->
+                        <div class="glass-panel rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900 mb-1">Persentase Kondisi Sarpras</h3>
+                                <p class="text-xs text-slate-500 mb-5">Distribusi kelayakan fisik seluruh aset sekolah</p>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between text-xs font-bold mb-1">
+                                            <span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-1.5"></i>Kondisi Baik</span>
+                                            <span id="cond-baik-label">0 Unit (0%)</span>
+                                        </div>
+                                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div id="cond-baik-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+
+
+                                    <div>
+                                        <div class="flex justify-between text-xs font-bold mb-1">
+                                            <span class="text-amber-700"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>Rusak Ringan</span>
+                                            <span id="cond-rr-label">0 Unit (0%)</span>
+                                        </div>
+                                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div id="cond-rr-bar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+
+
+                                    <div>
+                                        <div class="flex justify-between text-xs font-bold mb-1">
+                                            <span class="text-rose-700"><i class="fa-solid fa-circle-xmark mr-1.5"></i>Rusak Berat</span>
+                                            <span id="cond-rb-label">0 Unit (0%)</span>
+                                        </div>
+                                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div id="cond-rb-bar" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                                <span>Total Ruangan (KIR): <strong class="text-slate-800" id="dash-room-count">0</strong></span>
+                                <button onclick="window.navigateMenu('kir')" class="text-corp-700 font-bold hover:underline">Lihat KIR <i class="fa-solid fa-arrow-right ml-1 text-[10px]"></i></button>
+                            </div>
+                        </div>
+
+
+                        <!-- Tiket Layanan & Laporan Terbaru -->
+                        <div class="glass-panel rounded-2xl p-5 shadow-sm lg:col-span-2">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-slate-900">Aktivitas Peminjaman & Laporan Kerusakan</h3>
+                                    <p class="text-xs text-slate-500">Pengajuan terbaru dari guru dan penanggung jawab ruang</p>
+                                </div>
+                                <button onclick="window.navigateMenu('tickets')" class="px-3 py-1.5 rounded-xl bg-corp-50 text-corp-700 text-xs font-bold hover:bg-corp-100 transition">
+                                    Kelola Semua
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                                            <th class="py-2.5 px-3">Tipe</th>
+                                            <th class="py-2.5 px-3">Nama Aset</th>
+                                            <th class="py-2.5 px-3">Pelapor / Peminjam</th>
+                                            <th class="py-2.5 px-3">Tanggal</th>
+                                            <th class="py-2.5 px-3">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dash-recent-tickets" class="divide-y divide-slate-100 text-xs"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- ================= VIEW 2: MANAJEMEN KIB A - F ================= -->
+                <section id="view-kib" class="space-y-5 hidden">
+                    <!-- KIB Sub-Navigation Tabs -->
+                    <div class="glass-panel p-2 rounded-2xl shadow-sm flex flex-wrap gap-1.5">
+                        <button onclick="window.selectKibCategory('A')" id="tab-kib-A" class="flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all bg-corp-700 text-white shadow-sm">
+                            <span class="block text-[10px] opacity-80">KIB A</span>Tanah
+                        </button>
+                        <button onclick="window.selectKibCategory('B')" id="tab-kib-B" class="flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
+                            <span class="block text-[10px] opacity-75">KIB B</span>Peralatan & Mesin
+                        </button>
+                        <button onclick="window.selectKibCategory('C')" id="tab-kib-C" class="flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
+                            <span class="block text-[10px] opacity-75">KIB C</span>Gedung & Bangunan
+                        </button>
+                        <button onclick="window.selectKibCategory('D')" id="tab-kib-D" class="flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
+                            <span class="block text-[10px] opacity-75">KIB D</span>Jalan, Irigasi, Jaringan
+                        </button>
+                        <button onclick="window.selectKibCategory('E')" id="tab-kib-E" class="flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
+                            <span class="block text-[10px] opacity-75">KIB E</span>Aset Tetap Lainnya
+                        </button>
+                        <button onclick="window.selectKibCategory('F')" id="tab-kib-F" class="flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
+                            <span class="block text-[10px] opacity-75">KIB F</span>Konstruksi Dlm Pengerjaan
+                        </button>
+                    </div>
+
+
+                    <!-- Filter & Action Bar -->
+                    <div class="glass-panel p-4 rounded-2xl shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                        <div class="flex flex-1 flex-col sm:flex-row gap-2.5">
+                            <div class="relative flex-1">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" id="kib-search-input" oninput="window.renderKibTable()" placeholder="Cari nama barang, kode aset, merk, lokasi..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-corp-600">
+                            </div>
+                            <select id="kib-filter-kondisi" onchange="window.renderKibTable()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-corp-600">
+                                <option value="ALL">Semua Kondisi</option>
+                                <option value="Baik">Kondisi Baik</option>
+                                <option value="Rusak Ringan">Rusak Ringan</option>
+                                <option value="Rusak Berat">Rusak Berat</option>
+                            </select>
+                        </div>
+
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="window.printCurrentReport('KIB')" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-print text-corp-700"></i>
+                                <span>Cetak KIB Ini</span>
+                            </button>
+                            <button onclick="window.openAssetModal()" id="btn-add-asset" class="px-4 py-2.5 rounded-xl bg-corp-700 hover:bg-corp-800 text-white text-xs font-bold shadow-md shadow-corp-700/20 transition flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Tambah Data KIB</span>
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <!-- KIB Table Container -->
+                    <div class="glass-panel rounded-2xl shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/60">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900" id="kib-table-heading">Kartu Inventaris Barang (KIB A) - Tanah</h3>
+                                <p class="text-xs text-slate-500" id="kib-table-subheading">Daftar inventaris tanah milik sekolah</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-500">Subtotal Kategori: </span>
+                                <strong class="text-sm font-extrabold text-corp-800" id="kib-category-subtotal">Rp 0</strong>
+                            </div>
+                        </div>
+
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead id="kib-table-thead" class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500"></thead>
+                                <tbody id="kib-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- ================= VIEW 3: KARTU INVENTARIS RUANGAN (KIR) ================= -->
+                <section id="view-kir" class="space-y-5 hidden">
+                    <div class="glass-panel p-4 sm:p-5 rounded-2xl shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                            <div class="flex-1 max-w-xs">
+                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Pilih Ruangan (KIR)</label>
+                                <select id="kir-room-select" onchange="window.renderKirView()" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-corp-600"></select>
+                            </div>
+                            <div id="kir-room-meta" class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-200/80 text-xs">
+                                <p class="text-slate-500">Penanggung Jawab Ruang: <strong class="text-slate-900" id="kir-pj-name">-</strong></p>
+                                <p class="text-[11px] text-slate-400">Kode Ruang: <span id="kir-room-code">-</span> | Gedung: <span id="kir-room-building">-</span></p>
+                            </div>
+                        </div>
+
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="window.openRoomModal()" id="btn-add-room" class="px-3.5 py-2.5 rounded-xl bg-corp-700 hover:bg-corp-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-door-closed"></i>
+                                <span>Tambah Ruangan</span>
+                            </button>
+                            <button onclick="window.printCurrentReport('KIR')" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-print"></i>
+                                <span>Cetak Lembar KIR</span>
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <!-- Daftar Ruangan Ringkas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="kir-room-cards"></div>
+
+
+                    <!-- Tabel Barang dalam Ruangan -->
+                    <div class="glass-panel rounded-2xl shadow-sm overflow-hidden">
+                        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900" id="kir-table-title">Daftar Barang di Ruangan</h3>
+                                <p class="text-xs text-slate-500">Menampilkan aset KIB B & KIB E yang ditempatkan pada ruangan terpilih</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-corp-50 text-corp-700 font-bold text-xs" id="kir-item-count">0 Barang</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                    <tr>
+                                        <th class="py-3 px-4">No</th>
+                                        <th class="py-3 px-4">Kode & NUP</th>
+                                        <th class="py-3 px-4">Nama Barang</th>
+                                        <th class="py-3 px-4">Merk / Spesifikasi</th>
+                                        <th class="py-3 px-4">Tahun</th>
+                                        <th class="py-3 px-4">Kondisi</th>
+                                        <th class="py-3 px-4">Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kir-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- ================= VIEW 4: PEMINJAMAN & LAPOR KERUSAKAN ================= -->
+                <section id="view-tickets" class="space-y-6 hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Form Pengajuan -->
+                        <div class="glass-panel rounded-2xl p-5 shadow-sm h-fit">
+                            <h3 class="text-sm font-extrabold text-slate-900 mb-1">Buat Pengajuan Baru</h3>
+                            <p class="text-xs text-slate-500 mb-4">Pinjam peralatan sarpras atau laporkan kerusakan barang</p>
+
+
+                            <form id="form-ticket" onsubmit="window.handleSaveTicket(event)" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Layanan</label>
+                                    <select id="ticket-type" onchange="window.toggleTicketFields()" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-corp-600">
+                                        <option value="Peminjaman">Peminjaman Barang Sarpras</option>
+                                        <option value="Kerusakan">Laporan Kerusakan Aset</option>
+                                    </select>
+                                </div>
+
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Aset / Barang</label>
+                                    <select id="ticket-asset-id" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-corp-600"></select>
+                                </div>
+
+
+                                <div id="ticket-return-group">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Rencana Tanggal Kembali</label>
+                                    <input type="date" id="ticket-return-date" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-corp-600">
+                                </div>
+
+
+                                <div id="ticket-condition-group" class="hidden">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Usulan Status Kerusakan</label>
+                                    <select id="ticket-new-condition" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-rose-700 focus:outline-none focus:ring-2 focus:ring-corp-600">
+                                        <option value="Rusak Ringan">Rusak Ringan (Perlu Servis)</option>
+                                        <option value="Rusak Berat">Rusak Berat (Tidak Dapat Dipakai)</option>
+                                    </select>
+                                </div>
+
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Keperluan / Detail Kerusakan</label>
+                                    <textarea id="ticket-desc" rows="3" required placeholder="Jelaskan keperluan peminjaman atau detail kerusakan fisik..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-corp-600"></textarea>
+                                </div>
+
+
+                                <button type="submit" class="w-full py-2.5 px-4 bg-corp-700 hover:bg-corp-800 text-white font-bold rounded-xl text-xs shadow-md shadow-corp-700/20 transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>Kirim Pengajuan Layanan</span>
+                                </button>
+                            </form>
+                        </div>
+
+
+                        <!-- Daftar Riwayat & Persetujuan -->
+                        <div class="glass-panel rounded-2xl p-5 shadow-sm lg:col-span-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-slate-900">Daftar Pengajuan Peminjaman & Laporan Rusak</h3>
+                                    <p class="text-xs text-slate-500">Admin dapat memvalidasi persetujuan dan otomatis memperbarui kondisi aset KIB</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <select id="ticket-filter-status" onchange="window.renderTicketsTable()" class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700">
+                                        <option value="ALL">Semua Status</option>
+                                        <option value="Menunggu">Menunggu</option>
+                                        <option value="Disetujui">Disetujui / Dipinjam</option>
+                                        <option value="Selesai">Selesai / Diperbaiki</option>
+                                        <option value="Ditolak">Ditolak</option>
+                                    </select>
+                                    <button onclick="window.printCurrentReport('TICKETS')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                                        <i class="fa-solid fa-print"></i>
+                                        <span>Cetak Layanan</span>
+                                    </button>
+                                </div>
+                            </div>
+
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                            <th class="py-3 px-3">Tipe & Tanggal</th>
+                                            <th class="py-3 px-3">Barang</th>
+                                            <th class="py-3 px-3">Pengaju</th>
+                                            <th class="py-3 px-3">Keterangan</th>
+                                            <th class="py-3 px-3">Status</th>
+                                            <th class="py-3 px-3 text-right">Tindakan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tickets-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- ================= VIEW 5: PENGGUNA & PROFIL SEKOLAH (ADMIN) ================= -->
+                <section id="view-settings" class="space-y-6 hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        
+                        <!-- Profil Identitas Sekolah & Branding Aplikasi -->
+                        <div class="glass-panel rounded-2xl p-5 shadow-sm">
+                            <div class="flex items-center gap-2.5 mb-4">
+                                <div class="w-9 h-9 rounded-xl bg-corp-50 text-corp-700 flex items-center justify-center font-bold">
+                                    <i class="fa-solid fa-school"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-slate-900">Branding Aplikasi & Profil Sekolah</h3>
+                                    <p class="text-xs text-slate-500">Digunakan pada Halaman Login, Sidebar, dan Kop Surat Cetak KIB / KIR</p>
+                                </div>
+                            </div>
+
+
+                            <form id="form-school-profile" onsubmit="window.handleSaveSchoolProfile(event)" class="space-y-3.5">
+                                <div class="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-100 space-y-3">
+                                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-corp-800"><i class="fa-solid fa-palette mr-1"></i>Identitas Aplikasi & Logo</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Aplikasi</label>
+                                            <input type="text" id="prof-app-name" required placeholder="E-Sarpras Sekolah" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-corp-800">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">URL Logo Sekolah / Instansi</label>
+                                            <input type="url" id="prof-logo-url" placeholder="https://.../logo.png (Kosongkan jika ikon)" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah</label>
+                                        <input type="text" id="prof-nama" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">NPSN / Kode Satker</label>
+                                        <input type="text" id="prof-npsn" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                    </div>
+                                </div>
+
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap Sekolah</label>
+                                    <input type="text" id="prof-alamat" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                </div>
+
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kepala Sekolah</label>
+                                        <input type="text" id="prof-kepsek" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">NIP Kepala Sekolah</label>
+                                        <input type="text" id="prof-nip-kepsek" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                    </div>
+                                </div>
+
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">Wakasek Sarpras / Pengurus Barang</label>
+                                        <input type="text" id="prof-pengurus" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">NIP Pengurus Barang</label>
+                                        <input type="text" id="prof-nip-pengurus" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                    </div>
+                                </div>
+
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Anggaran Aktif</label>
+                                    <input type="text" id="prof-tahun" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                </div>
+
+
+                                <button type="submit" class="w-full py-2.5 px-4 bg-corp-700 hover:bg-corp-800 text-white font-bold rounded-xl text-xs shadow-md transition">
+                                    <i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Identitas Sekolah
+                                </button>
+                            </form>
+                        </div>
+
+
+                        <!-- Manajemen Akun Guru / Staf (Hybrid Login) -->
+                        <div class="glass-panel rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <div>
+                                        <h3 class="text-sm font-extrabold text-slate-900">Akun Guru / Staf (Database Login)</h3>
+                                        <p class="text-xs text-slate-500">Akun ini login melalui validasi dokumen koleksi <code class="font-bold">sarpras_users</code></p>
+                                    </div>
+                                </div>
+
+
+                                <!-- Form Tambah User Cepat -->
+                                <form id="form-add-user" onsubmit="window.handleSaveUserAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 mb-4">
+                                    <input type="text" id="new-user-nip" required placeholder="NIP / Username Login" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                    <input type="text" id="new-user-pass" required placeholder="Password Login" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                    <input type="text" id="new-user-name" required placeholder="Nama Lengkap & Gelar" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                    <input type="text" id="new-user-role" required placeholder="Jabatan (Misal: PJ Lab / Guru)" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                                    <button type="submit" class="sm:col-span-2 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition">
+                                        <i class="fa-solid fa-user-plus mr-1.5"></i>Tambah Akun Guru / Staf
+                                    </button>
+                                </form>
+
+
+                                <!-- Tabel User -->
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-400">
+                                                <th class="py-2 px-2.5">NIP / Username</th>
+                                                <th class="py-2 px-2.5">Nama Lengkap</th>
+                                                <th class="py-2 px-2.5">Jabatan</th>
+                                                <th class="py-2 px-2.5">Sandi</th>
+                                                <th class="py-2 px-2.5 text-right">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="users-table-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </section>
+
+
+            </main>
+        </div>
+
+
+        <!-- MOBILE FLOATING BOTTOM NAVIGATION BAR -->
+        <nav class="mobile-bottom-nav select-none">
+            <button onclick="window.navigateMenu('dashboard')" id="nav-mob-dashboard" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-corp-700 font-bold">
+                <i class="fa-solid fa-chart-pie text-base"></i>
+                <span class="text-[10px] mt-0.5">Ringkasan</span>
+            </button>
+            <button onclick="window.navigateMenu('kib')" id="nav-mob-kib" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-slate-500 font-semibold">
+                <i class="fa-solid fa-layer-group text-base"></i>
+                <span class="text-[10px] mt-0.5">KIB A-F</span>
+            </button>
+            <button onclick="window.navigateMenu('kir')" id="nav-mob-kir" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-slate-500 font-semibold">
+                <i class="fa-solid fa-door-open text-base"></i>
+                <span class="text-[10px] mt-0.5">Ruang/KIR</span>
+            </button>
+            <button onclick="window.navigateMenu('tickets')" id="nav-mob-tickets" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-slate-500 font-semibold">
+                <i class="fa-solid fa-screwdriver-wrench text-base"></i>
+                <span class="text-[10px] mt-0.5">Layanan</span>
+            </button>
+            <button onclick="window.navigateMenu('settings')" id="nav-mob-settings" class="flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-slate-500 font-semibold">
+                <i class="fa-solid fa-users-gear text-base"></i>
+                <span class="text-[10px] mt-0.5">Pengaturan</span>
+            </button>
+        </nav>
+
+
+    </div>
+
+
+    <!-- ================= MODAL TAMBAH / EDIT ASET KIB A-F ================= -->
+    <div id="modal-asset" class="glass-modal fixed inset-0 z-[99999] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden my-8">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900" id="modal-asset-title">Tambah Data Aset KIB</h3>
+                    <p class="text-xs text-slate-500">Formulir menyesuaikan atribut standar nasional KIB A-F</p>
+                </div>
+                <button onclick="window.closeAssetModal()" class="w-8 h-8 rounded-full bg-slate-200/70 hover:bg-slate-300 flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+
+            <form id="form-asset" onsubmit="window.handleSaveAsset(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="asset-edit-id">
+                
+                <!-- Baris Utama (Berlaku untuk Semua KIB) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori KIB</label>
+                        <select id="asset-kib" onchange="window.syncDynamicKibFields()" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-corp-800">
+                            <option value="A">KIB A - Tanah</option>
+                            <option value="B">KIB B - Peralatan & Mesin</option>
+                            <option value="C">KIB C - Gedung & Bangunan</option>
+                            <option value="D">KIB D - Jalan, Irigasi & Jaringan</option>
+                            <option value="E">KIB E - Aset Tetap Lainnya</option>
+                            <option value="F">KIB F - Konstruksi Dlm Pengerjaan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kode Barang</label>
+                        <input type="text" id="asset-kode" required placeholder="Contoh: 1.3.2.05.01" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Register (NUP)</label>
+                        <input type="text" id="asset-nup" required placeholder="0001" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                    </div>
+                </div>
+
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Barang / Jenis Aset</label>
+                        <input type="text" id="asset-nama" required placeholder="Masukkan nama aset..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tahun Perolehan / Pengadaan</label>
+                        <input type="number" id="asset-tahun" required placeholder="2024" min="1950" max="2099" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                    </div>
+                </div>
+
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Asal-Usul Perolehan</label>
+                        <select id="asset-asal" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                            <option value="Dana BOS">Dana BOS</option>
+                            <option value="APBD Provinsi/Kab">APBD Provinsi/Kab</option>
+                            <option value="APBN / DAK">APBN / DAK</option>
+                            <option value="Hibah / Komite">Hibah / Komite</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nilai Perolehan / Harga (Rp)</label>
+                        <input type="number" id="asset-harga" required placeholder="0" min="0" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kondisi Fisik</label>
+                        <select id="asset-kondisi" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold">
+                            <option value="Baik">Baik</option>
+                            <option value="Rusak Ringan">Rusak Ringan</option>
+                            <option value="Rusak Berat">Rusak Berat</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <!-- Penempatan Ruangan (Untuk KIR) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi Penempatan Ruangan (KIR)</label>
+                    <select id="asset-ruangan" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></select>
+                </div>
+
+
+                <!-- Atribut Spesifik Dinamis KIB A s.d. KIB F -->
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-corp-800" id="dynamic-spec-title">Spesifikasi Khusus KIB</p>
+                    <div id="dynamic-kib-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Tambahan</label>
+                    <input type="text" id="asset-ket" placeholder="Catatan mutasi, nomor BAST, dll" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs">
+                </div>
+
+
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+                    <button type="button" onclick="window.closeAssetModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-corp-700 hover:bg-corp-800 text-white text-xs font-bold shadow-md">Simpan Data KIB</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ================= MODAL TAMBAH RUANGAN (KIR) ================= -->
+    <div id="modal-room" class="glass-modal fixed inset-0 z-[99999] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-slate-900">Tambah Ruangan Baru (KIR)</h3>
+                <button onclick="window.closeRoomModal()" class="w-8 h-8 rounded-full bg-slate-200/70 flex items-center justify-center text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="form-room" onsubmit="window.handleSaveRoom(event)" class="p-6 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kode Ruangan</label>
+                    <input type="text" id="room-code" required placeholder="Contoh: R-LAB-01" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Ruangan</label>
+                    <input type="text" id="room-name" required placeholder="Contoh: Lab Komputer Utama" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Gedung / Lantai</label>
+                    <input type="text" id="room-building" required placeholder="Contoh: Gedung A Lt. 2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penanggung Jawab Ruang</label>
+                    <input type="text" id="room-pj" required placeholder="Contoh: Budi Santoso, S.Kom" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">NIP Penanggung Jawab</label>
+                    <input type="text" id="room-nip" required placeholder="198501012010011002" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="window.closeRoomModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-corp-700 text-white text-xs font-bold">Simpan Ruangan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- AREA CETAK RESMI (HIDDEN DI LAYAR, TAMPIL SAAT PRINT) -->
+    <div id="print-area-container" class="hidden"></div>
+</div>
+
+
+<!-- ================= JAVASCRIPT MODULE (FIREBASE AUTH + FIRESTORE LIVE) ================= -->
+<script type="module">
+    // ============================================================================
+    // KONFIGURASI FIREBASE (WAJIB DIISI DENGAN CONFIG PROJECT FIREBASE ANDA)
+    // ============================================================================
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+        apiKey: "API_KEY_ANDA",
+        authDomain: "PROJECT_ID.firebaseapp.com",
+        projectId: "PROJECT_ID",
+        storageBucket: "PROJECT_ID.appspot.com",
+        messagingSenderId: "SENDER_ID",
+        appId: "APP_ID"
+    };
+
+
+    // Import Firebase SDK v10 (Auth & Firestore)
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+
+    // ================= REGISTRASI SERVICE WORKER PWA 1-FILE VIA BLOB =================
+    (function initSingleFilePWA() {
+        if ('serviceWorker' in navigator) {
+            const swSource = `
+                const CACHE_NAME = 'esarpras-pwa-v1';
+                self.addEventListener('install', (e) => { self.skipWaiting(); });
+                self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+                self.addEventListener('fetch', (e) => {
+                    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                });
+            `;
+            try {
+                const blob = new Blob([swSource], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            } catch (err) {}
+        }
+    })();
+
+
+    // ================= STATE GLOBAL APLIKASI =================
+    let app = null;
+    let auth = null;
+    let db = null;
+    let isFirebaseReady = false;
+
+
+    let currentUser = null; // { role: 'admin' | 'user', name, username, jabatan }
+    let activeMenu = 'dashboard';
+    let activeKibCategory = 'A';
+
+
+    let stateProfile = {
+        namaAplikasi: "E-Sarpras Sekolah",
+        logoUrl: "",
+        namaSekolah: "Belum Diatur",
+        npsn: "-",
+        alamat: "-",
+        kepalaSekolah: "-",
+        nipKepsek: "-",
+        pengurusBarang: "-",
+        nipPengurus: "-",
+        tahunAnggaran: new Date().getFullYear().toString()
+    };
+    let stateUsers = [];
+    let stateRooms = [];
+    let stateAssets = [];
+    let stateTickets = [];
+
+
+    const KIB_METADATA = {
+        A: { title: "KIB A (Tanah)", desc: "Inventaris lahan dan tanah sekolah", icon: "fa-map-location-dot", color: "emerald" },
+        B: { title: "KIB B (Peralatan & Mesin)", desc: "Komputer, kendaraan, alat lab & mebeler", icon: "fa-computer", color: "blue" },
+        C: { title: "KIB C (Gedung & Bangunan)", desc: "Ruang kelas, gedung kantor & laboratorium", icon: "fa-building", color: "indigo" },
+        D: { title: "KIB D (Jalan, Irigasi & Jaringan)", desc: "Instalasi listrik, jaringan internet & jalan", icon: "fa-network-wired", color: "amber" },
+        E: { title: "KIB E (Aset Tetap Lainnya)", desc: "Buku perpustakaan, alat kesenian & olahraga", icon: "fa-book-open", color: "purple" },
+        F: { title: "KIB F (Konstruksi Dlm Pengerjaan)", desc: "Bangunan yang sedang dalam tahap pengerjaan", icon: "fa-person-digging", color: "rose" }
+    };
+
+
+    // ================= INISIALISASI LANGSUNG FIREBASE AUTH & FIRESTORE =================
+    async function initFirebaseConnection() {
+        const isConfigConfigured = firebaseConfig && firebaseConfig.apiKey && firebaseConfig.apiKey !== "API_KEY_ANDA" && firebaseConfig.projectId !== "PROJECT_ID";
+
+
+        if (!isConfigConfigured) {
+            updateConnectionStatus(false, "Konfigurasi Firebase Belum Diisi");
+            showToast("Harap lengkapi objek firebaseConfig di dalam kode!", "error");
+            applySchoolBranding();
+            return;
+        }
+
+
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            isFirebaseReady = true;
+
+
+            // Muat profil sekolah untuk halaman login (dibungkus try-catch terpisah agar tidak memutus koneksi jika Rules membatasi akses sebelum login)
+            try {
+                const profRef = doc(db, "sarpras_settings", "school_profile");
+                const profSnap = await getDoc(profRef);
+                if (profSnap.exists()) {
+                    stateProfile = { ...stateProfile, ...profSnap.data() };
+                }
+            } catch (publicReadErr) {
+                console.warn("Info: Profil sekolah akan dimuat setelah autentikasi berhasil.", publicReadErr.code || publicReadErr.message);
+            }
+
+
+            applySchoolBranding();
+            updateConnectionStatus(true, "Siap Terhubung ke Cloud Firestore");
+
+
+            // Pantau status sesi login Admin dari Firebase Authentication secara real-time
+            onAuthStateChanged(auth, async (firebaseUser) => {
+                if (firebaseUser) {
+                    try {
+                        await loadAllCloudData();
+                        // Jika dokumen profil sekolah belum ada di Firestore, buat struktur dasarnya secara otomatis saat Admin pertama kali login
+                        try {
+                            const checkProf = await getDoc(doc(db, "sarpras_settings", "school_profile"));
+                            if (!checkProf.exists()) {
+                                await setDoc(doc(db, "sarpras_settings", "school_profile"), stateProfile);
+                            }
+                        } catch (seedErr) {
+                            console.warn("Lewati pembuatan profil otomatis:", seedErr.message);
+                        }
+
+
+                        currentUser = {
+                            role: "admin",
+                            username: firebaseUser.email || "Admin",
+                            name: (stateProfile.pengurusBarang && stateProfile.pengurusBarang !== "-") ? stateProfile.pengurusBarang : (firebaseUser.email || "Administrator"),
+                            jabatan: "Admin / Wakasek Sarpras"
+                        };
+                        updateConnectionStatus(true, "Terhubung ke Cloud Firestore");
+                        enterApplication();
+                    } catch (loadErr) {
+                        console.error("Gagal memuat koleksi Firestore:", loadErr);
+                        showToast("Izin akses Firestore ditolak: Pastikan Anda telah mempublikasikan isi file firestore.rules di Firebase Console!", "error");
+                    }
+                }
+            });
+        } catch (err) {
+            console.error("Kesalahan inisialisasi Firebase:", err);
+            isFirebaseReady = false;
+            updateConnectionStatus(false, "Gagal Inisialisasi Firebase");
+            showToast("Inisialisasi Firebase gagal: " + (err.message || "Periksa firebaseConfig"), "error");
+        }
+    }
+
+
+    async function loadAllCloudData() {
+        if (!isFirebaseReady || !db) throw new Error("Firestore belum siap.");
+
+
+        const results = await Promise.allSettled([
+            getDoc(doc(db, "sarpras_settings", "school_profile")),
+            getDocs(collection(db, "sarpras_users")),
+            getDocs(collection(db, "sarpras_rooms")),
+            getDocs(collection(db, "sarpras_assets")),
+            getDocs(collection(db, "sarpras_tickets"))
+        ]);
+
+
+        // Jika semua request gagal karena permission-denied, lemparkan error agar pengguna tahu Rules belum dipasang
+        const allRejected = results.every(r => r.status === "rejected");
+        if (allRejected && results[0].reason) {
+            throw results[0].reason;
+        }
+
+
+        if (results[0].status === "fulfilled" && results[0].value.exists()) {
+            stateProfile = { ...stateProfile, ...results[0].value.data() };
+        }
+        if (results[1].status === "fulfilled") {
+            stateUsers = results[1].value.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+        if (results[2].status === "fulfilled") {
+            stateRooms = results[2].value.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+        if (results[3].status === "fulfilled") {
+            stateAssets = results[3].value.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+        if (results[4].status === "fulfilled") {
+            stateTickets = results[4].value.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+    }
+
+
+    function updateConnectionStatus(isConnected, labelText) {
+        const pill = document.getElementById("connection-pill");
+        const loginBadge = document.getElementById("mode-badge-login");
+        if (isConnected) {
+            pill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1.5";
+            pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span class="hidden sm:inline">Firestore Live</span>`;
+            loginBadge.className = "mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800";
+            loginBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${escapeHtml(labelText)}</span>`;
+        } else {
+            pill.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 flex items-center gap-1.5";
+            pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span class="hidden sm:inline">Terputus</span>`;
+            loginBadge.className = "mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800";
+            loginBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>${escapeHtml(labelText)}</span>`;
+        }
+    }
+
+
+    // ================= SISTEM LOGIN HYBRID (MURNI FIREBASE) =================
+    window.switchLoginTab = function(mode) {
+        const uForm = document.getElementById("form-login-user");
+        const aForm = document.getElementById("form-login-admin");
+        const uTab = document.getElementById("tab-login-user");
+        const aTab = document.getElementById("tab-login-admin");
+
+
+        if (mode === 'user') {
+            uForm.classList.remove("hidden");
+            aForm.classList.add("hidden");
+            uTab.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-corp-800 shadow-sm";
+            aTab.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900";
+        } else {
+            aForm.classList.remove("hidden");
+            uForm.classList.add("hidden");
+            aTab.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-sm";
+            uTab.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900";
+        }
+    };
+
+
+    // 1. Login User / Guru via Validasi Dokumen Koleksi Firestore `sarpras_users`
+    window.handleUserLogin = async function(e) {
+        e.preventDefault();
+        if (!isFirebaseReady || !db) {
+            showToast("Koneksi Firebase belum siap. Periksa konfigurasi firebaseConfig Anda!", "error");
+            return;
+        }
+
+
+        const uid = document.getElementById("user-login-id").value.trim();
+        const pass = document.getElementById("user-login-pass").value.trim();
+        const btn = document.getElementById("btn-submit-user");
+        const originalText = btn.innerHTML;
+
+
+        try {
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Memverifikasi Akun...</span>`;
+
+
+            const q = query(collection(db, "sarpras_users"), where("username", "==", uid), where("password", "==", pass));
+            const snap = await getDocs(q);
+
+
+            if (!snap.empty) {
+                const matchedUser = { id: snap.docs[0].id, ...snap.docs[0].data() };
+                await loadAllCloudData();
+                currentUser = {
+                    role: "user",
+                    username: matchedUser.username,
+                    name: matchedUser.namaLengkap,
+                    jabatan: matchedUser.jabatan
+                };
+                enterApplication();
+                showToast(`Selamat datang, ${currentUser.name}`, "success");
+            } else {
+                showToast("NIP/Username atau Kata Sandi tidak ditemukan di database Firestore!", "error");
+            }
+        } catch (err) {
+            console.error("Login Guru/Staf gagal:", err);
+            if (err.code === "permission-denied" || (err.message && err.message.includes("Missing or insufficient permissions"))) {
+                showToast("Izin Firestore ditolak! Salin dan Publish isi file firestore.rules ke tab Rules di Firebase Console Anda.", "error");
+            } else {
+                showToast("Gagal memverifikasi ke Firestore: " + (err.message || "Periksa koneksi"), "error");
+            }
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    };
+
+
+    // 2. Login Admin via Firebase Authentication (Email & Password)
+    window.handleAdminLogin = async function(e) {
+        e.preventDefault();
+        if (!isFirebaseReady || !auth) {
+            showToast("Koneksi Firebase Authentication belum siap. Periksa firebaseConfig Anda!", "error");
+            return;
+        }
+
+
+        const email = document.getElementById("admin-login-email").value.trim();
+        const pass = document.getElementById("admin-login-pass").value.trim();
+        const btn = document.getElementById("btn-submit-admin");
+        const originalText = btn.innerHTML;
+
+
+        try {
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Mengautentikasi Admin...</span>`;
+
+
+            const cred = await signInWithEmailAndPassword(auth, email, pass);
+            await loadAllCloudData();
+
+
+            currentUser = {
+                role: "admin",
+                username: cred.user.email,
+                name: (stateProfile.pengurusBarang && stateProfile.pengurusBarang !== "-") ? stateProfile.pengurusBarang : cred.user.email,
+                jabatan: "Admin / Wakasek Sarpras"
+            };
+            enterApplication();
+            showToast("Berhasil masuk sebagai Administrator Sarpras!", "success");
+        } catch (err) {
+            console.error("Login Firebase Auth gagal:", err);
+            showToast("Gagal Login Admin: Email atau Password tidak terdaftar di Firebase Auth.", "error");
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    };
+
+
+    window.handleLogout = async function() {
+        if (auth && auth.currentUser) {
+            await signOut(auth).catch(() => {});
+        }
+        currentUser = null;
+        document.getElementById("app-shell").classList.add("hidden");
+        document.getElementById("app-shell").classList.remove("flex");
+        document.getElementById("login-screen").classList.remove("hidden");
+        showToast("Anda telah keluar dari sesi aplikasi.", "info");
+    };
+
+
+    function enterApplication() {
+        document.getElementById("login-screen").classList.add("hidden");
+        const shell = document.getElementById("app-shell");
+        shell.classList.remove("hidden");
+        shell.classList.add("flex");
+
+
+        // Set info user di sidebar
+        const initials = currentUser.name.split(" ").map(n => n[0]).join("").substring(0, 2).toUpperCase();
+        document.getElementById("user-avatar-sidebar").textContent = initials;
+        document.getElementById("user-name-sidebar").textContent = currentUser.name;
+        document.getElementById("user-role-sidebar").textContent = currentUser.jabatan;
+
+
+        // Hak Akses UI berdasarkan Role
+        const isAdmin = currentUser.role === "admin";
+        document.getElementById("admin-only-sidebar-group").classList.toggle("hidden", !isAdmin);
+        document.getElementById("nav-mob-settings").classList.toggle("hidden", !isAdmin);
+        document.getElementById("btn-add-asset").classList.toggle("hidden", !isAdmin);
+        document.getElementById("btn-add-room").classList.toggle("hidden", !isAdmin);
+
+
+        refreshAllViews();
+        window.navigateMenu('dashboard');
+    }
+
+
+    // ================= NAVIGASI MENU UTAMA =================
+    window.navigateMenu = function(menuKey) {
+        if (menuKey === 'settings' && currentUser?.role !== 'admin') {
+            showToast("Hanya Administrator Sarpras yang dapat mengakses menu pengaturan.", "error");
+            return;
+        }
+        activeMenu = menuKey;
+
+
+        const views = ['dashboard', 'kib', 'kir', 'tickets', 'settings'];
+        const titles = {
+            dashboard: ["Dashboard Ringkasan", "Pantau kondisi dan nilai aset KIB A sampai KIB F secara real-time"],
+            kib: ["Data Induk Aset KIB A-F", "Kelola Kartu Inventaris Barang standar nasional pendidikan"],
+            kir: ["Kartu Inventaris Ruangan (KIR)", "Daftar penempatan barang dan penanggung jawab tiap ruangan"],
+            tickets: ["Layanan Peminjaman & Lapor Kerusakan", "Pengajuan peminjaman sarpras dan tindak lanjut perbaikan aset"],
+            settings: ["Pengguna & Profil Sekolah", "Atur identitas kop laporan sekolah dan akun login guru/staf"]
+        };
+
+
+        views.forEach(v => {
+            document.getElementById(`view-${v}`).classList.toggle("hidden", v !== menuKey);
+            
+            // Update Desktop Nav (Tetap sejajar)
+            const dBtn = document.getElementById(`nav-desk-${v}`);
+            if (dBtn) {
+                if (v === menuKey) {
+                    dBtn.className = "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all bg-corp-50 text-corp-700 text-left shadow-sm";
+                } else {
+                    dBtn.className = "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100 text-left";
+                }
+            }
+
+
+            // Update Mobile Nav
+            const mBtn = document.getElementById(`nav-mob-${v}`);
+            if (mBtn && !mBtn.classList.contains("hidden")) {
+                if (v === menuKey) {
+                    mBtn.className = "flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-corp-700 font-bold";
+                } else {
+                    mBtn.className = "flex flex-col items-center justify-center py-1 px-2.5 rounded-xl text-slate-500 font-semibold";
+                }
+            }
+        });
+
+
+        document.getElementById("topbar-title").textContent = titles[menuKey][0];
+        document.getElementById("topbar-subtitle").textContent = titles[menuKey][1];
+    };
+
+
+    // ================= RENDER SEMUA KOMPONEN UI =================
+    function applySchoolBranding() {
+        const appName = decodeEntities(stateProfile.namaAplikasi || "E-Sarpras Sekolah");
+        const schoolName = decodeEntities(stateProfile.namaSekolah || "SMAN 1 Nusantara Digital");
+        const logoUrl = (stateProfile.logoUrl || "").trim();
+
+
+        // Update teks di Login, Sidebar, dan Dashboard (Bebas dari kode entity &#8212;)
+        document.getElementById("login-app-name").textContent = appName;
+        document.getElementById("login-school-name").textContent = schoolName;
+        document.getElementById("sidebar-app-name").textContent = appName;
+        document.getElementById("sidebar-school-name").textContent = schoolName;
+        document.getElementById("sidebar-npsn").textContent = `NPSN: ${decodeEntities(stateProfile.npsn || '-')}`;
+        document.getElementById("dash-school-title").textContent = `${appName} - ${schoolName}`;
+        document.getElementById("dash-school-address").textContent = decodeEntities(stateProfile.alamat || "-");
+        document.getElementById("dash-academic-year").textContent = `Tahun Anggaran ${decodeEntities(stateProfile.tahunAnggaran || '2026')}`;
+        document.title = `${appName} - ${schoolName}`;
+
+
+        // Update Gambar Logo (Login, Sidebar Desktop, Header Mobile)
+        const targets = [
+            { img: "login-logo-img", icon: "login-logo-icon" },
+            { img: "sidebar-logo-img", icon: "sidebar-logo-icon" },
+            { img: "mobile-logo-img", icon: "mobile-logo-icon" }
+        ];
+
+
+        targets.forEach(t => {
+            const imgEl = document.getElementById(t.img);
+            const iconEl = document.getElementById(t.icon);
+            if (!imgEl || !iconEl) return;
+
+
+            if (logoUrl) {
+                imgEl.src = logoUrl;
+                imgEl.classList.remove("hidden");
+                iconEl.classList.add("hidden");
+            } else {
+                imgEl.src = "";
+                imgEl.classList.add("hidden");
+                iconEl.classList.remove("hidden");
+            }
+        });
+    }
+
+
+    function refreshAllViews() {
+        applySchoolBranding();
+        renderDashboardView();
+        window.renderKibTable();
+        populateRoomSelects();
+        window.renderKirView();
+        populateTicketAssetOptions();
+        window.renderTicketsTable();
+        renderSettingsView();
+    }
+
+
+    // 1. RENDER DASHBOARD
+    function renderDashboardView() {
+        const totalValue = stateAssets.reduce((acc, a) => acc + (Number(a.harga) || 0), 0);
+        document.getElementById("dash-total-value").textContent = formatRupiah(totalValue);
+        document.getElementById("dash-total-items").textContent = stateAssets.length;
+        document.getElementById("badge-total-kib").textContent = stateAssets.length;
+        document.getElementById("dash-room-count").textContent = stateRooms.length;
+
+
+        // Render 6 Kartu KIB A-F
+        const cardsContainer = document.getElementById("dash-kib-cards");
+        cardsContainer.innerHTML = ['A', 'B', 'C', 'D', 'E', 'F'].map(kibKey => {
+            const meta = KIB_METADATA[kibKey];
+            const items = stateAssets.filter(a => a.kategoriKIB === kibKey);
+            const sumVal = items.reduce((acc, cur) => acc + (Number(cur.harga) || 0), 0);
+            return `
+                <div onclick="window.openKibFromDashboard('${kibKey}')" class="glass-panel p-4 rounded-2xl shadow-sm hover:shadow-md hover:border-corp-500 transition cursor-pointer group">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-corp-50 text-corp-700 flex items-center justify-center font-bold text-base group-hover:bg-corp-700 group-hover:text-white transition">
+                            <i class="fa-solid ${meta.icon}"></i>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700">${items.length} Unit</span>
+                    </div>
+                    <h4 class="text-xs font-extrabold text-slate-900 group-hover:text-corp-700 transition">${meta.title}</h4>
+                    <p class="text-[11px] text-slate-400 mb-3">${meta.desc}</p>
+                    <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[10px] font-semibold text-slate-400 uppercase">Nilai Aset</span>
+                        <span class="text-xs font-extrabold text-slate-800">${formatRupiah(sumVal)}</span>
+                    </div>
+                </div>
+            `;
+        }).join("");
+
+
+        // Kondisi Fisik Bar
+        const total = stateAssets.length || 1;
+        const cBaik = stateAssets.filter(a => a.kondisi === "Baik").length;
+        const cRR = stateAssets.filter(a => a.kondisi === "Rusak Ringan").length;
+        const cRB = stateAssets.filter(a => a.kondisi === "Rusak Berat").length;
+
+
+        const pBaik = Math.round((cBaik / total) * 100);
+        const pRR = Math.round((cRR / total) * 100);
+        const pRB = Math.round((cRB / total) * 100);
+
+
+        document.getElementById("cond-baik-label").textContent = `{pBaik}%)`;
+        document.getElementById("cond-baik-bar").style.width = `${pBaik}%`;
+        document.getElementById("cond-rr-label").textContent = `{pRR}%)`;
+        document.getElementById("cond-rr-bar").style.width = `${pRR}%`;
+        document.getElementById("cond-rb-label").textContent = `{pRB}%)`;
+        document.getElementById("cond-rb-bar").style.width = `${pRB}%`;
+
+
+        // Badge Tiket Menunggu
+        const pendingCount = stateTickets.filter(t => t.status === "Menunggu").length;
+        const badgePending = document.getElementById("badge-pending-tickets");
+        badgePending.textContent = pendingCount;
+        badgePending.classList.toggle("hidden", pendingCount === 0);
+
+
+        // Tabel Tiket Terbaru di Dashboard
+        const recentBody = document.getElementById("dash-recent-tickets");
+        const recentList = [...stateTickets].reverse().slice(0, 5);
+        if (recentList.length === 0) {
+            recentBody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada aktivitas layanan.</td></tr>`;
+        } else {
+            recentBody.innerHTML = recentList.map(t => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded-md font-bold text-[10px] {t.tipe}</span>
+                    </td>
+                    <td class="py-2.5 px-3 font-bold text-slate-800">${escapeHtml(t.namaBarang)}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${escapeHtml(t.pelaporNama)}</td>
+                    <td class="py-2.5 px-3 text-slate-500">${t.tanggal}</td>
+                    <td class="py-2.5 px-3">${renderTicketStatusBadge(t.status)}</td>
+                </tr>
+            `).join("");
+        }
+    }
+
+
+    window.openKibFromDashboard = function(kibKey) {
+        window.navigateMenu('kib');
+        window.selectKibCategory(kibKey);
+    };
+
+
+    // 2. RENDER TABEL KIB A - F
+    window.selectKibCategory = function(kibKey) {
+        activeKibCategory = kibKey;
+        ['A', 'B', 'C', 'D', 'E', 'F'].forEach(k => {
+            const btn = document.getElementById(`tab-kib-${k}`);
+            if (k === kibKey) {
+                btn.className = "flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all bg-corp-700 text-white shadow-sm";
+            } else {
+                btn.className = "flex-1 min-w-[115px] py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100";
+            }
+        });
+        window.renderKibTable();
+    };
+
+
+    window.renderKibTable = function() {
+        const meta = KIB_METADATA[activeKibCategory];
+        document.getElementById("kib-table-heading").textContent = `Kartu Inventaris Barang - ${meta.title}`;
+        document.getElementById("kib-table-subheading").textContent = meta.desc;
+
+
+        const searchVal = (document.getElementById("kib-search-input")?.value || "").toLowerCase();
+        const condFilter = document.getElementById("kib-filter-kondisi")?.value || "ALL";
+        const isAdmin = currentUser?.role === "admin";
+
+
+        const filtered = stateAssets.filter(a => {
+            if (a.kategoriKIB !== activeKibCategory) return false;
+            if (condFilter !== "ALL" && a.kondisi !== condFilter) return false;
+            if (searchVal) {
+                const hay = `${a.namaBarang} ${a.kodeBarang} ${a.ruangan} ${JSON.stringify(a.spesifikasi || {})}`.toLowerCase();
+                return hay.includes(searchVal);
+            }
+            return true;
+        });
+
+
+        const subtotal = filtered.reduce((acc, item) => acc + (Number(item.harga) || 0), 0);
+        document.getElementById("kib-category-subtotal").textContent = formatRupiah(subtotal);
+
+
+        const thead = document.getElementById("kib-table-thead");
+        const tbody = document.getElementById("kib-table-tbody");
+
+
+        // Header Kolom Spesifik per KIB A-F (Menggunakan m² bersih tanpa tanda $)
+        let specificHeader = "";
+        if (activeKibCategory === 'A') specificHeader = `<th class="py-3 px-3">Luas (m²)</th><th class="py-3 px-3">Hak & Sertifikat</th><th class="py-3 px-3">Letak / Penggunaan</th>`;
+        if (activeKibCategory === 'B') specificHeader = `<th class="py-3 px-3">Merk / Type</th><th class="py-3 px-3">Ukuran / Bahan</th><th class="py-3 px-3">No. Seri / Pabrik</th>`;
+        if (activeKibCategory === 'C') specificHeader = `<th class="py-3 px-3">Konstruksi</th><th class="py-3 px-3">Luas Lantai (m²)</th><th class="py-3 px-3">Lokasi / Dokumen</th>`;
+        if (activeKibCategory === 'D') specificHeader = `<th class="py-3 px-3">Konstruksi</th><th class="py-3 px-3">Panjang / Sebaran</th><th class="py-3 px-3">No. Dokumen</th>`;
+        if (activeKibCategory === 'E') specificHeader = `<th class="py-3 px-3">Judul / Pencipta</th><th class="py-3 px-3">Spesifikasi</th><th class="py-3 px-3">Jumlah Koleksi</th>`;
+        if (activeKibCategory === 'F') specificHeader = `<th class="py-3 px-3">Bangunan & Konstruksi</th><th class="py-3 px-3">Luas (m²) & Mulai</th><th class="py-3 px-3">Progres (%)</th>`;
+
+
+        thead.innerHTML = `
+            <tr>
+                <th class="py-3 px-3">Kode & NUP</th>
+                <th class="py-3 px-3">Nama Barang / Aset</th>
+                ${specificHeader}
+                <th class="py-3 px-3">Thn / Asal</th>
+                <th class="py-3 px-3">Ruangan (KIR)</th>
+                <th class="py-3 px-3">Kondisi</th>
+                <th class="py-3 px-3 text-right">Harga (Rp)</th>
+                ${isAdmin ? '<th class="py-3 px-3 text-right">Aksi</th>' : ''}
+            </tr>
+        `;
+
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada data aset pada kategori KIB ${activeKibCategory} yang sesuai filter.</td></tr>`;
+            return;
+        }
+
+
+        tbody.innerHTML = filtered.map(item => {
+            const s = item.spesifikasi || {};
+            let specCols = "";
+            if (activeKibCategory === 'A') {
+                specCols = `<td class="py-3 px-3 font-semibold">${escapeHtml(s.luas || '-')} m²</td>
+                            <td class="py-3 px-3">{escapeHtml(s.noSertifikat || '-')}</span></td>
+                            <td class="py-3 px-3">{escapeHtml(s.penggunaan || '-')}</span></td>`;
+            } else if (activeKibCategory === 'B') {
+                specCols = `<td class="py-3 px-3 font-semibold">${escapeHtml(s.merk || '-')}</td>
+                            <td class="py-3 px-3">{escapeHtml(s.bahan || '-')}</span></td>
+                            <td class="py-3 px-3 font-mono text-[11px]">${escapeHtml(s.noPabrik || '-')}</td>`;
+            } else if (activeKibCategory === 'C') {
+                specCols = `<td class="py-3 px-3">{escapeHtml(s.beton || '-')}</span></td>
+                            <td class="py-3 px-3 font-semibold">${escapeHtml(s.luasLantai || '-')} m²</td>
+                            <td class="py-3 px-3">{escapeHtml(s.noDokumen || '-')}</span></td>`;
+            } else if (activeKibCategory === 'D') {
+                specCols = `<td class="py-3 px-3">${escapeHtml(s.konstruksi || '-')}</td>
+                            <td class="py-3 px-3">{escapeHtml(s.luasJaringan || '-')}</span></td>
+                            <td class="py-3 px-3">${escapeHtml(s.noDokumen || '-')}</td>`;
+            } else if (activeKibCategory === 'E') {
+                specCols = `<td class="py-3 px-3 font-semibold">${escapeHtml(s.judulPencipta || '-')}</td>
+                            <td class="py-3 px-3">${escapeHtml(s.spesifikasiBuku || '-')}</td>
+                            <td class="py-3 px-3 font-bold">${escapeHtml(s.jumlahKoleksi || '1')} Eks/Set</td>`;
+            } else if (activeKibCategory === 'F') {
+                specCols = `<td class="py-3 px-3">{escapeHtml(s.konstruksiF || '-')}</span></td>
+                            <td class="py-3 px-3">${escapeHtml(s.luasF || '-')} m²<br><span class="text-[10px] text-slate-400">Mulai: ${escapeHtml(s.tglMulai || '-')}</span></td>
+                            <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-extrabold">${escapeHtml(s.progresPersen || '0')}%</span></td>`;
+            }
+
+
+            return `
+                <tr class="hover:bg-slate-50/90 transition">
+                    <td class="py-3 px-3 font-mono text-[11px] text-slate-600">
+                        <span class="font-bold text-slate-800">${escapeHtml(item.kodeBarang)}</span><br>NUP: ${escapeHtml(item.nup)}
+                    </td>
+                    <td class="py-3 px-3">
+                        <p class="font-bold text-slate-900">${escapeHtml(item.namaBarang)}</p>
+                        <p class="text-[10px] text-slate-400">${escapeHtml(item.keterangan || '')}</p>
+                    </td>
+                    ${specCols}
+                    <td class="py-3 px-3">{escapeHtml(item.asalUsul)}</span></td>
+                    <td class="py-3 px-3 font-medium text-slate-700">${escapeHtml(item.ruangan || '-')}</td>
+                    <td class="py-3 px-3">${renderConditionBadge(item.kondisi)}</td>
+                    <td class="py-3 px-3 text-right font-bold text-slate-900">${formatRupiah(item.harga)}</td>
+                    ${isAdmin ? `
+                        <td class="py-3 px-3 text-right whitespace-nowrap">
+                            <button onclick="window.openAssetModal('${item.id}')" class="p-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 mr-1" title="Edit">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="window.handleDeleteAsset('${item.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100" title="Hapus">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    ` : ''}
+                </tr>
+            `;
+        }).join("");
+    };
+
+
+    // ================= MODAL & CRUD DATA ASET KIB A-F =================
+    window.syncDynamicKibFields = function(existingSpec = {}) {
+        const cat = document.getElementById("asset-kib").value;
+        const container = document.getElementById("dynamic-kib-fields");
+        document.getElementById("dynamic-spec-title").textContent = `Spesifikasi Khusus ${KIB_METADATA[cat].title}`;
+
+
+        if (cat === 'A') {
+            container.innerHTML = `
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Luas Tanah (m²)</label><input type="number" id="spec-luas" value="${existingSpec.luas || ''}" placeholder="12500" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Status Hak Tanah</label><input type="text" id="spec-hakTanah" value="${existingSpec.hakTanah || 'Hak Pakai'}" placeholder="Hak Pakai / Hak Milik" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor & Tanggal Sertifikat</label><input type="text" id="spec-noSertifikat" value="${existingSpec.noSertifikat || ''}" placeholder="SHP.00142/2001" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Penggunaan Lahan</label><input type="text" id="spec-penggunaan" value="${existingSpec.penggunaan || 'Bangunan Sekolah'}" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div class="sm:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Letak / Alamat Lahan</label><input type="text" id="spec-alamat" value="${existingSpec.alamat || stateProfile.alamat || ''}" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+            `;
+        } else if (cat === 'B') {
+            container.innerHTML = `
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Merk / Type Model</label><input type="text" id="spec-merk" value="${existingSpec.merk || ''}" placeholder="Asus / Epson / Honda" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Ukuran / CC / Dimensi</label><input type="text" id="spec-ukuran" value="${existingSpec.ukuran || ''}" placeholder="24 Inch / 150 CC" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Bahan</label><input type="text" id="spec-bahan" value="${existingSpec.bahan || ''}" placeholder="Logam / Kayu Jati / ABS" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor Pabrik / Serial Number</label><input type="text" id="spec-noPabrik" value="${existingSpec.noPabrik || ''}" placeholder="SN-XXXXXXX" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+            `;
+        } else if (cat === 'C') {
+            container.innerHTML = `
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Konstruksi Bertingkat</label><input type="text" id="spec-bertingkat" value="${existingSpec.bertingkat || 'Bertingkat'}" placeholder="Bertingkat / Tidak" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Konstruksi Beton</label><input type="text" id="spec-beton" value="${existingSpec.beton || 'Beton Bertulang'}" placeholder="Beton / Baja / Kayu" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Luas Lantai (m²)</label><input type="number" id="spec-luasLantai" value="${existingSpec.luasLantai || ''}" placeholder="1200" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor Dokumen Gedung / IMB</label><input type="text" id="spec-noDokumen" value="${existingSpec.noDokumen || ''}" placeholder="IMB-xxx/2020" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div class="sm:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Letak / Blok Bangunan</label><input type="text" id="spec-lokasi" value="${existingSpec.lokasi || 'Komplek Utama Sekolah'}" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+            `;
+        } else if (cat === 'D') {
+            container.innerHTML = `
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Jenis Konstruksi Jaringan/Jalan</label><input type="text" id="spec-konstruksi" value="${existingSpec.konstruksi || ''}" placeholder="Fiber Optik / Paving Block" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Panjang (m)</label><input type="text" id="spec-panjang" value="${existingSpec.panjang || ''}" placeholder="500" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Sebaran / Luas Area</label><input type="text" id="spec-luasJaringan" value="${existingSpec.luasJaringan || ''}" placeholder="Gedung A s.d. C" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor Dokumen / BAST</label><input type="text" id="spec-noDokumen" value="${existingSpec.noDokumen || ''}" placeholder="BAST-xxx" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+            `;
+        } else if (cat === 'E') {
+            container.innerHTML = `
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Judul Buku / Pencipta / Jenis Seni</label><input type="text" id="spec-judulPencipta" value="${existingSpec.judulPencipta || ''}" placeholder="Kemendikbud / Pengarang" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Spesifikasi / Bahan Koleksi</label><input type="text" id="spec-spesifikasiBuku" value="${existingSpec.spesifikasiBuku || ''}" placeholder="Hardcover / Kuningan" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah Eksemplar / Koleksi</label><input type="number" id="spec-jumlahKoleksi" value="${existingSpec.jumlahKoleksi || '1'}" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Asal Daerah / Penerbit</label><input type="text" id="spec-asalDaerah" value="${existingSpec.asalDaerah || ''}" placeholder="Jakarta" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+            `;
+        } else if (cat === 'F') {
+            container.innerHTML = `
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Jenis Bangunan (P / SP / D)</label><input type="text" id="spec-jenisBangunan" value="${existingSpec.jenisBangunan || 'Permanen'}" placeholder="Permanen / Semi Permanen" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Detail Konstruksi</label><input type="text" id="spec-konstruksiF" value="${existingSpec.konstruksiF || ''}" placeholder="Beton & Baja WF" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Luas Bangunan (m²)</label><input type="number" id="spec-luasF" value="${existingSpec.luasF || ''}" placeholder="600" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal Mulai Pekerjaan</label><input type="date" id="spec-tglMulai" value="${existingSpec.tglMulai || ''}" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Progres Fisik (%)</label><input type="number" id="spec-progresPersen" value="${existingSpec.progresPersen || '50'}" min="0" max="100" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+                <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Nomor SPK / Kontrak</label><input type="text" id="spec-noKontrak" value="${existingSpec.noKontrak || ''}" placeholder="SPK/2026/..." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs"></div>
+            `;
+        }
+    };
+
+
+    window.openAssetModal = function(editId = null) {
+        if (currentUser?.role !== "admin") return;
+        const modal = document.getElementById("modal-asset");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+
+
+        populateRoomSelects();
+
+
+        if (editId) {
+            const item = stateAssets.find(a => a.id === editId);
+            if (!item) return;
+            document.getElementById("modal-asset-title").textContent = `Edit Data Aset (${item.namaBarang})`;
+            document.getElementById("asset-edit-id").value = item.id;
+            document.getElementById("asset-kib").value = item.kategoriKIB;
+            document.getElementById("asset-kode").value = item.kodeBarang;
+            document.getElementById("asset-nup").value = item.nup;
+            document.getElementById("asset-nama").value = item.namaBarang;
+            document.getElementById("asset-tahun").value = item.tahunPerolehan;
+            document.getElementById("asset-asal").value = item.asalUsul;
+            document.getElementById("asset-harga").value = item.harga;
+            document.getElementById("asset-kondisi").value = item.kondisi;
+            document.getElementById("asset-ruangan").value = item.ruangan;
+            document.getElementById("asset-ket").value = item.keterangan || "";
+            window.syncDynamicKibFields(item.spesifikasi || {});
+        } else {
+            document.getElementById("modal-asset-title").textContent = `Tambah Data Aset Baru (KIB ${activeKibCategory})`;
+            document.getElementById("form-asset").reset();
+            document.getElementById("asset-edit-id").value = "";
+            document.getElementById("asset-kib").value = activeKibCategory;
+            document.getElementById("asset-tahun").value = new Date().getFullYear();
+            window.syncDynamicKibFields({});
+        }
+    };
+
+
+    window.closeAssetModal = function() {
+        const modal = document.getElementById("modal-asset");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    };
+
+
+    window.handleSaveAsset = async function(e) {
+        e.preventDefault();
+        if (!isFirebaseReady || !db) {
+            showToast("Firestore belum terhubung!", "error");
+            return;
+        }
+
+
+        const editId = document.getElementById("asset-edit-id").value;
+        const cat = document.getElementById("asset-kib").value;
+
+
+        // Kumpulkan field dinamis
+        const specInputs = document.querySelectorAll("#dynamic-kib-fields input");
+        const spesifikasi = {};
+        specInputs.forEach(inp => {
+            const key = inp.id.replace("spec-", "");
+            spesifikasi[key] = inp.value.trim();
+        });
+
+
+        const payload = {
+            kategoriKIB: cat,
+            kodeBarang: document.getElementById("asset-kode").value.trim(),
+            nup: document.getElementById("asset-nup").value.trim(),
+            namaBarang: document.getElementById("asset-nama").value.trim(),
+            tahunPerolehan: Number(document.getElementById("asset-tahun").value),
+            asalUsul: document.getElementById("asset-asal").value,
+            harga: Number(document.getElementById("asset-harga").value),
+            kondisi: document.getElementById("asset-kondisi").value,
+            ruangan: document.getElementById("asset-ruangan").value || "-",
+            keterangan: document.getElementById("asset-ket").value.trim(),
+            spesifikasi
+        };
+
+
+        try {
+            if (editId) {
+                await setDoc(doc(db, "sarpras_assets", editId), payload, { merge: true });
+                const idx = stateAssets.findIndex(a => a.id === editId);
+                if (idx > -1) stateAssets[idx] = { id: editId, ...payload };
+                showToast("Data aset KIB berhasil diperbarui di Firestore!", "success");
+            } else {
+                const newId = "ast-" + Date.now();
+                await setDoc(doc(db, "sarpras_assets", newId), payload);
+                stateAssets.push({ id: newId, ...payload });
+                showToast(`Aset baru berhasil disimpan ke KIB ${cat}!`, "success");
+            }
+            window.closeAssetModal();
+            activeKibCategory = cat;
+            refreshAllViews();
+        } catch (err) {
+            console.error("Gagal menyimpan aset:", err);
+            showToast("Gagal menyimpan ke Firestore: " + err.message, "error");
+        }
+    };
+
+
+    window.handleDeleteAsset = async function(assetId) {
+        if (currentUser?.role !== "admin" || !isFirebaseReady || !db) return;
+        const target = stateAssets.find(a => a.id === assetId);
+        if (!target) return;
+
+
+        try {
+            await deleteDoc(doc(db, "sarpras_assets", assetId));
+            stateAssets = stateAssets.filter(a => a.id !== assetId);
+            refreshAllViews();
+            showToast(`Aset "${target.namaBarang}" telah dihapus dari Firestore.`, "info");
+        } catch (err) {
+            console.error("Gagal menghapus aset:", err);
+            showToast("Gagal menghapus aset: " + err.message, "error");
+        }
+    };
+
+
+    // ================= 3. MANAJEMEN RUANGAN & KIR =================
+    function populateRoomSelects() {
+        const kirSelect = document.getElementById("kir-room-select");
+        const assetRoomSelect = document.getElementById("asset-ruangan");
+        const currentSelected = kirSelect.value;
+
+
+        if (stateRooms.length === 0) {
+            const emptyOpt = `<option value="">-- Belum Ada Ruangan --</option>`;
+            kirSelect.innerHTML = emptyOpt;
+            assetRoomSelect.innerHTML = emptyOpt;
+            return;
+        }
+
+
+        const optionsHtml = stateRooms.map(r => `<option value="{escapeHtml(r.namaRuang)} (${escapeHtml(r.kodeRuang)})</option>`).join("");
+        kirSelect.innerHTML = optionsHtml;
+        assetRoomSelect.innerHTML = optionsHtml;
+
+
+        if (currentSelected && stateRooms.some(r => r.namaRuang === currentSelected)) {
+            kirSelect.value = currentSelected;
+        }
+    }
+
+
+    window.renderKirView = function() {
+        const selectedRoomName = document.getElementById("kir-room-select").value || (stateRooms[0]?.namaRuang || "");
+        const roomObj = stateRooms.find(r => r.namaRuang === selectedRoomName) || stateRooms[0] || {};
+
+
+        document.getElementById("kir-pj-name").textContent = `${roomObj.penanggungJawab || '-'} (NIP. ${roomObj.nipPJ || '-'})`;
+        document.getElementById("kir-room-code").textContent = roomObj.kodeRuang || "-";
+        document.getElementById("kir-room-building").textContent = roomObj.gedung || "-";
+        document.getElementById("kir-table-title").textContent = `Kartu Inventaris Ruangan: ${selectedRoomName}`;
+
+
+        // Render kartu ringkas ruangan
+        const roomCards = document.getElementById("kir-room-cards");
+        roomCards.innerHTML = stateRooms.map(r => {
+            const count = stateAssets.filter(a => a.ruangan === r.namaRuang).length;
+            const isSelected = r.namaRuang === selectedRoomName;
+            return `
+                <div onclick="window.selectKirRoomCard('${escapeHtml(r.namaRuang)}')" class="p-3.5 rounded-2xl border cursor-pointer transition ${isSelected ? 'bg-corp-700 text-white border-corp-700 shadow-md' : 'bg-white text-slate-800 border-slate-200 hover:border-corp-400'}">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold uppercase {escapeHtml(r.kodeRuang)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {count} Item</span>
+                    </div>
+                    <p class="text-xs font-extrabold truncate">${escapeHtml(r.namaRuang)}</p>
+                    <p class="text-[10px] truncate mt-0.5 ${isSelected ? 'text-blue-100' : 'text-slate-500'}">PJ: ${escapeHtml(r.penanggungJawab)}</p>
+                </div>
+            `;
+        }).join("");
+
+
+        const roomAssets = stateAssets.filter(a => a.ruangan === selectedRoomName);
+        document.getElementById("kir-item-count").textContent = `${roomAssets.length} Barang`;
+
+
+        const tbody = document.getElementById("kir-table-tbody");
+        if (roomAssets.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada aset yang ditempatkan di ruangan ini.</td></tr>`;
+            return;
+        }
+
+
+        tbody.innerHTML = roomAssets.map((item, idx) => {
+            const s = item.spesifikasi || {};
+            const specSummary = s.merk || s.judulPencipta || s.konstruksi || s.luas ? `${s.merk || s.judulPencipta || s.konstruksi || ''} ${s.ukuran || s.spesifikasiBuku || ''}` : '-';
+            return `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-bold text-slate-500">${idx + 1}</td>
+                    <td class="py-3 px-4 font-mono text-[11px]"><span class="font-bold text-slate-800">${escapeHtml(item.kodeBarang)}</span><br>NUP: ${escapeHtml(item.nup)}</td>
+                    <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(item.namaBarang)} <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">KIB ${item.kategoriKIB}</span></td>
+                    <td class="py-3 px-4 text-slate-600">${escapeHtml(specSummary)}</td>
+                    <td class="py-3 px-4">${item.tahunPerolehan}</td>
+                    <td class="py-3 px-4">${renderConditionBadge(item.kondisi)}</td>
+                    <td class="py-3 px-4 text-slate-500">${escapeHtml(item.keterangan || '-')}</td>
+                </tr>
+            `;
+        }).join("");
+    };
+
+
+    window.selectKirRoomCard = function(roomName) {
+        document.getElementById("kir-room-select").value = roomName;
+        window.renderKirView();
+    };
+
+
+    window.openRoomModal = function() {
+        const m = document.getElementById("modal-room");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+        document.getElementById("form-room").reset();
+    };
+
+
+    window.closeRoomModal = function() {
+        const m = document.getElementById("modal-room");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+    };
+
+
+    window.handleSaveRoom = async function(e) {
+        e.preventDefault();
+        if (!isFirebaseReady || !db) {
+            showToast("Firestore belum terhubung!", "error");
+            return;
+        }
+
+
+        const newRoom = {
+            id: "rm-" + Date.now(),
+            kodeRuang: document.getElementById("room-code").value.trim(),
+            namaRuang: document.getElementById("room-name").value.trim(),
+            gedung: document.getElementById("room-building").value.trim(),
+            penanggungJawab: document.getElementById("room-pj").value.trim(),
+            nipPJ: document.getElementById("room-nip").value.trim()
+        };
+
+
+        try {
+            await setDoc(doc(db, "sarpras_rooms", newRoom.id), newRoom);
+            stateRooms.push(newRoom);
+            window.closeRoomModal();
+            refreshAllViews();
+            showToast(`Ruangan "${newRoom.namaRuang}" berhasil disimpan ke Firestore!`, "success");
+        } catch (err) {
+            console.error("Gagal menambah ruangan:", err);
+            showToast("Gagal menyimpan ruangan: " + err.message, "error");
+        }
+    };
+
+
+    // ================= 4. PEMINJAMAN & LAPOR KERUSAKAN =================
+    function populateTicketAssetOptions() {
+        const sel = document.getElementById("ticket-asset-id");
+        if (stateAssets.length === 0) {
+            sel.innerHTML = `<option value="">-- Belum Ada Data Aset KIB --</option>`;
+            return;
+        }
+        sel.innerHTML = stateAssets.map(a => `<option value="${a.id}">[KIB ${a.kategoriKIB}] {escapeHtml(a.ruangan)})</option>`).join("");
+    }
+
+
+    window.toggleTicketFields = function() {
+        const t = document.getElementById("ticket-type").value;
+        document.getElementById("ticket-return-group").classList.toggle("hidden", t !== "Peminjaman");
+        document.getElementById("ticket-condition-group").classList.toggle("hidden", t !== "Kerusakan");
+    };
+
+
+    window.handleSaveTicket = async function(e) {
+        e.preventDefault();
+        if (!isFirebaseReady || !db) {
+            showToast("Firestore belum terhubung!", "error");
+            return;
+        }
+
+
+        const tipe = document.getElementById("ticket-type").value;
+        const assetId = document.getElementById("ticket-asset-id").value;
+        const assetObj = stateAssets.find(a => a.id === assetId);
+        if (!assetObj) {
+            showToast("Silakan pilih aset terlebih dahulu!", "error");
+            return;
+        }
+
+
+        const newTicket = {
+            id: "tkt-" + Date.now(),
+            tipe,
+            assetId,
+            namaBarang: assetObj.namaBarang,
+            pelaporNama: currentUser?.name || "Guru/Staf",
+            pelaporUsername: currentUser?.username || "-",
+            tanggal: new Date().toISOString().split("T")[0],
+            tanggalKembali: tipe === "Peminjaman" ? (document.getElementById("ticket-return-date").value || "-") : "-",
+            usulanKondisi: tipe === "Kerusakan" ? document.getElementById("ticket-new-condition").value : "",
+            deskripsi: document.getElementById("ticket-desc").value.trim(),
+            status: "Menunggu"
+        };
+
+
+        try {
+            await setDoc(doc(db, "sarpras_tickets", newTicket.id), newTicket);
+            stateTickets.push(newTicket);
+            document.getElementById("form-ticket").reset();
+            window.toggleTicketFields();
+            refreshAllViews();
+            showToast("Pengajuan berhasil dikirim ke Firestore dan menunggu persetujuan Admin!", "success");
+        } catch (err) {
+            console.error("Gagal mengirim pengajuan:", err);
+            showToast("Gagal mengirim tiket: " + err.message, "error");
+        }
+    };
+
+
+    window.renderTicketsTable = function() {
+        const statusFilter = document.getElementById("ticket-filter-status")?.value || "ALL";
+        const isAdmin = currentUser?.role === "admin";
+        const tbody = document.getElementById("tickets-table-tbody");
+
+
+        const filtered = stateTickets.filter(t => statusFilter === "ALL" || t.status === statusFilter);
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data pengajuan layanan sesuai filter.</td></tr>`;
+            return;
+        }
+
+
+        tbody.innerHTML = [...filtered].reverse().map(t => {
+            let actionButtons = `<span class="text-[11px] text-slate-400">Menunggu Admin</span>`;
+            if (isAdmin) {
+                if (t.status === "Menunggu") {
+                    actionButtons = `
+                        <button onclick="window.updateTicketStatus('${t.id}', 'Disetujui')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold text-[11px] mr-1">Setujui</button>
+                        <button onclick="window.updateTicketStatus('${t.id}', 'Ditolak')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold text-[11px]">Tolak</button>
+                    `;
+                } else if (t.status === "Disetujui") {
+                    actionButtons = `
+                        <button onclick="window.updateTicketStatus('${t.id}', 'Selesai')" class="px-2.5 py-1 rounded-lg bg-corp-50 text-corp-700 hover:bg-corp-100 font-bold text-[11px]">Tandai Selesai</button>
+                    `;
+                } else {
+                    actionButtons = `<span class="text-[11px] text-slate-400 font-semibold">Tuntas</span>`;
+                }
+            }
+
+
+            return `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-3">
+                        <span class="px-2 py-0.5 rounded-md font-bold text-[10px] {escapeHtml(t.tipe)}</span>
+                        <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(t.tanggal)}</p>
+                    </td>
+                    <td class="py-3 px-3 font-bold text-slate-900">
+                        ${escapeHtml(t.namaBarang)}
+                        ${t.tipe === 'Peminjaman' ? `<br><span class="text-[10px] font-normal text-slate-500">Kembali: ${escapeHtml(t.tanggalKembali || '-')}</span>` : ''}
+                        ${t.tipe === 'Kerusakan' && t.usulanKondisi ? `<br><span class="text-[10px] font-semibold text-rose-600">Usulan: ${escapeHtml(t.usulanKondisi)}</span>` : ''}
+                    </td>
+                    <td class="py-3 px-3 text-slate-700 font-medium">${escapeHtml(t.pelaporNama)}</td>
+                    <td class="py-3 px-3 text-slate-600 max-w-xs">${escapeHtml(t.deskripsi)}</td>
+                    <td class="py-3 px-3">${renderTicketStatusBadge(t.status)}</td>
+                    <td class="py-3 px-3 text-right whitespace-nowrap">${actionButtons}</td>
+                </tr>
+            `;
+        }).join("");
+    };
+
+
+    window.updateTicketStatus = async function(ticketId, newStatus) {
+        if (currentUser?.role !== "admin" || !isFirebaseReady || !db) return;
+        const idx = stateTickets.findIndex(t => t.id === ticketId);
+        if (idx === -1) return;
+
+
+        const ticket = stateTickets[idx];
+
+
+        try {
+            await updateDoc(doc(db, "sarpras_tickets", ticketId), { status: newStatus });
+            ticket.status = newStatus;
+
+
+            // Jika laporan kerusakan disetujui, otomatis perbarui kondisi aset di KIB
+            if (ticket.tipe === "Kerusakan" && newStatus === "Disetujui" && ticket.usulanKondisi) {
+                const aIdx = stateAssets.findIndex(a => a.id === ticket.assetId);
+                if (aIdx > -1) {
+                    await updateDoc(doc(db, "sarpras_assets", ticket.assetId), { kondisi: ticket.usulanKondisi });
+                    stateAssets[aIdx].kondisi = ticket.usulanKondisi;
+                }
+            }
+            // Jika laporan kerusakan selesai diperbaiki, kembalikan kondisi aset menjadi Baik
+            if (ticket.tipe === "Kerusakan" && newStatus === "Selesai") {
+                const aIdx = stateAssets.findIndex(a => a.id === ticket.assetId);
+                if (aIdx > -1) {
+                    await updateDoc(doc(db, "sarpras_assets", ticket.assetId), { kondisi: "Baik" });
+                    stateAssets[aIdx].kondisi = "Baik";
+                }
+            }
+
+
+            refreshAllViews();
+            showToast(`Status tiket diperbarui menjadi "${newStatus}"!`, "success");
+        } catch (err) {
+            console.error("Gagal memperbarui tiket:", err);
+            showToast("Gagal memperbarui status tiket: " + err.message, "error");
+        }
+    };
+
+
+    // ================= 5. PENGATURAN PROFIL SEKOLAH & AKUN GURU =================
+    function renderSettingsView() {
+        document.getElementById("prof-app-name").value = stateProfile.namaAplikasi || "E-Sarpras Sekolah";
+        document.getElementById("prof-logo-url").value = stateProfile.logoUrl || "";
+        document.getElementById("prof-nama").value = stateProfile.namaSekolah || "";
+        document.getElementById("prof-npsn").value = stateProfile.npsn || "";
+        document.getElementById("prof-alamat").value = stateProfile.alamat || "";
+        document.getElementById("prof-kepsek").value = stateProfile.kepalaSekolah || "";
+        document.getElementById("prof-nip-kepsek").value = stateProfile.nipKepsek || "";
+        document.getElementById("prof-pengurus").value = stateProfile.pengurusBarang || "";
+        document.getElementById("prof-nip-pengurus").value = stateProfile.nipPengurus || "";
+        document.getElementById("prof-tahun").value = stateProfile.tahunAnggaran || "2026";
+
+
+        const uBody = document.getElementById("users-table-tbody");
+        if (stateUsers.length === 0) {
+            uBody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada akun Guru/Staf terdaftar di Firestore.</td></tr>`;
+            return;
+        }
+        uBody.innerHTML = stateUsers.map(u => `
+            <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-2.5 font-mono font-bold text-corp-800">${escapeHtml(u.username)}</td>
+                <td class="py-2.5 px-2.5 font-bold text-slate-800">${escapeHtml(u.namaLengkap)}</td>
+                <td class="py-2.5 px-2.5 text-slate-600">${escapeHtml(u.jabatan)}</td>
+                <td class="py-2.5 px-2.5 font-mono text-slate-500">${escapeHtml(u.password)}</td>
+                <td class="py-2.5 px-2.5 text-right">
+                    <button onclick="window.handleDeleteUser('${u.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+    }
+
+
+    window.handleSaveSchoolProfile = async function(e) {
+        e.preventDefault();
+        if (!isFirebaseReady || !db) {
+            showToast("Firestore belum terhubung!", "error");
+            return;
+        }
+
+
+        const updatedProfile = {
+            namaAplikasi: document.getElementById("prof-app-name").value.trim() || "E-Sarpras Sekolah",
+            logoUrl: document.getElementById("prof-logo-url").value.trim(),
+            namaSekolah: document.getElementById("prof-nama").value.trim(),
+            npsn: document.getElementById("prof-npsn").value.trim(),
+            alamat: document.getElementById("prof-alamat").value.trim(),
+            kepalaSekolah: document.getElementById("prof-kepsek").value.trim(),
+            nipKepsek: document.getElementById("prof-nip-kepsek").value.trim(),
+            pengurusBarang: document.getElementById("prof-pengurus").value.trim(),
+            nipPengurus: document.getElementById("prof-nip-pengurus").value.trim(),
+            tahunAnggaran: document.getElementById("prof-tahun").value.trim()
+        };
+
+
+        try {
+            await setDoc(doc(db, "sarpras_settings", "school_profile"), updatedProfile);
+            stateProfile = updatedProfile;
+            refreshAllViews();
+            showToast("Branding aplikasi & identitas profil sekolah berhasil disimpan ke Firestore!", "success");
+        } catch (err) {
+            console.error("Gagal menyimpan profil sekolah:", err);
+            showToast("Gagal menyimpan profil: " + err.message, "error");
+        }
+    };
+
+
+    window.handleSaveUserAccount = async function(e) {
+        e.preventDefault();
+        if (currentUser?.role !== "admin" || !isFirebaseReady || !db) return;
+
+
+        const username = document.getElementById("new-user-nip").value.trim();
+        const password = document.getElementById("new-user-pass").value.trim();
+        const namaLengkap = document.getElementById("new-user-name").value.trim();
+        const jabatan = document.getElementById("new-user-role").value.trim();
+
+
+        if (stateUsers.some(u => u.username === username)) {
+            showToast("NIP / Username sudah terdaftar!", "error");
+            return;
+        }
+
+
+        const newUser = {
+            id: "usr-" + Date.now(),
+            username,
+            password,
+            namaLengkap,
+            jabatan,
+            role: "user"
+        };
+
+
+        try {
+            await setDoc(doc(db, "sarpras_users", newUser.id), newUser);
+            stateUsers.push(newUser);
+            document.getElementById("form-add-user").reset();
+            renderSettingsView();
+            showToast(`Akun Guru/Staf "${namaLengkap}" berhasil disimpan ke Firestore!`, "success");
+        } catch (err) {
+            console.error("Gagal menambah akun user:", err);
+            showToast("Gagal menambah akun: " + err.message, "error");
+        }
+    };
+
+
+    window.handleDeleteUser = async function(userId) {
+        if (currentUser?.role !== "admin" || !isFirebaseReady || !db) return;
+        const target = stateUsers.find(u => u.id === userId);
+        if (!target) return;
+
+
+        try {
+            await deleteDoc(doc(db, "sarpras_users", userId));
+            stateUsers = stateUsers.filter(u => u.id !== userId);
+            renderSettingsView();
+            showToast(`Akun "${target.namaLengkap}" telah dihapus dari Firestore.`, "info");
+        } catch (err) {
+            console.error("Gagal menghapus user:", err);
+            showToast("Gagal menghapus akun: " + err.message, "error");
+        }
+    };
+
+
+    // ================= 6. FITUR CETAK LAPORAN RESMI (PRATINJAU TAB BARU) =================
+    window.printCurrentReport = function(forceMode = null) {
+        const mode = forceMode || (activeMenu === 'kib' ? 'KIB' : activeMenu === 'kir' ? 'KIR' : activeMenu === 'tickets' ? 'TICKETS' : 'SUMMARY');
+        const todayStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        const appName = decodeEntities(stateProfile.namaAplikasi || "E-Sarpras Sekolah");
+        const logoUrl = (stateProfile.logoUrl || "").trim();
+
+
+        let docTitle = "";
+        let tableHtml = "";
+        let extraMetaHtml = "";
+        let leftSignerTitle = "Mengetahui,<br>Kepala Sekolah";
+        let leftSignerName = stateProfile.kepalaSekolah || "-";
+        let leftSignerNip = stateProfile.nipKepsek || "-";
+        let rightSignerTitle = "Wakasek Sarpras / Pengurus Barang";
+        let rightSignerName = stateProfile.pengurusBarang || "-";
+        let rightSignerNip = stateProfile.nipPengurus || "-";
+
+
+        if (mode === 'KIB') {
+            const meta = KIB_METADATA[activeKibCategory];
+            docTitle = `LAPORAN KARTU INVENTARIS BARANG - ${meta.title.toUpperCase()}`;
+            const list = stateAssets.filter(a => a.kategoriKIB === activeKibCategory);
+            const totalHarga = list.reduce((s, a) => s + (Number(a.harga) || 0), 0);
+
+
+            const rows = list.length === 0
+                ? `<tr><td colspan="8" style="text-align:center;padding:16px;">Belum ada data aset pada kategori ini.</td></tr>`
+                : list.map((item, i) => `
+                    <tr>
+                        <td style="text-align:center;">${i + 1}</td>
+                        <td>${escapeHtml(item.kodeBarang)} / ${escapeHtml(item.nup)}</td>
+                        <td><strong>${escapeHtml(item.namaBarang)}</strong></td>
+                        <td style="text-align:center;">${escapeHtml(String(item.tahunPerolehan))}</td>
+                        <td>${escapeHtml(item.asalUsul)}</td>
+                        <td>${escapeHtml(item.ruangan || '-')}</td>
+                        <td style="text-align:center;">${escapeHtml(item.kondisi)}</td>
+                        <td style="text-align:right;">${formatRupiah(item.harga)}</td>
+                    </tr>
+                `).join("");
+
+
+            tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:40px;">No</th>
+                            <th>Kode Barang / NUP</th>
+                            <th>Nama Barang / Jenis Aset</th>
+                            <th style="width:70px;">Tahun</th>
+                            <th>Asal-Usul</th>
+                            <th>Lokasi / Ruang</th>
+                            <th style="width:100px;">Kondisi</th>
+                            <th style="width:130px;">Nilai Perolehan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                        <tr>
+                            <td colspan="7" style="text-align:right;font-weight:bold;background:#f8fafc;">TOTAL NILAI ASET (${meta.title})</td>
+                            <td style="text-align:right;font-weight:bold;background:#f8fafc;">${formatRupiah(totalHarga)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        } else if (mode === 'KIR') {
+            const selectedRoomName = document.getElementById("kir-room-select")?.value || (stateRooms[0]?.namaRuang || "-");
+            const roomObj = stateRooms.find(r => r.namaRuang === selectedRoomName) || {};
+            const roomAssets = stateAssets.filter(a => a.ruangan === selectedRoomName);
+
+
+            docTitle = `KARTU INVENTARIS RUANGAN (KIR)`;
+            extraMetaHtml = `
+                <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:12px;background:#f8fafc;padding:10px 14px;border:1px solid #cbd5e1;border-radius:6px;">
+                    <div><strong>Nama Ruangan:</strong> {escapeHtml(roomObj.kodeRuang || '-')})</div>
+                    <div><strong>Gedung / Lantai:</strong> ${escapeHtml(roomObj.gedung || '-')}</div>
+                    <div><strong>Penanggung Jawab:</strong> ${escapeHtml(roomObj.penanggungJawab || '-')}</div>
+                </div>
+            `;
+            rightSignerTitle = "Penanggung Jawab Ruangan";
+            rightSignerName = roomObj.penanggungJawab || stateProfile.pengurusBarang || "-";
+            rightSignerNip = roomObj.nipPJ || stateProfile.nipPengurus || "-";
+
+
+            const rows = roomAssets.length === 0
+                ? `<tr><td colspan="7" style="text-align:center;padding:16px;">Tidak ada barang di ruangan ini.</td></tr>`
+                : roomAssets.map((item, i) => {
+                    const s = item.spesifikasi || {};
+                    const specText = s.merk || s.judulPencipta || s.konstruksi || '-';
+                    return `
+                        <tr>
+                            <td style="text-align:center;">${i + 1}</td>
+                            <td>${escapeHtml(item.kodeBarang)} / ${escapeHtml(item.nup)}</td>
+                            <td><strong>${escapeHtml(item.namaBarang)}</strong> (KIB ${escapeHtml(item.kategoriKIB)})</td>
+                            <td>${escapeHtml(specText)}</td>
+                            <td style="text-align:center;">${escapeHtml(String(item.tahunPerolehan))}</td>
+                            <td style="text-align:center;">${escapeHtml(item.kondisi)}</td>
+                            <td>${escapeHtml(item.keterangan || '-')}</td>
+                        </tr>
+                    `;
+                }).join("");
+
+
+            tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:40px;">No</th>
+                            <th>Kode Barang / NUP</th>
+                            <th>Nama Barang</th>
+                            <th>Merk / Spesifikasi</th>
+                            <th style="width:70px;">Tahun</th>
+                            <th style="width:100px;">Kondisi</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        } else if (mode === 'TICKETS') {
+            docTitle = `LAPORAN PEMINJAMAN & KERUSAKAN SARANA PRASARANA`;
+            const rows = stateTickets.length === 0
+                ? `<tr><td colspan="6" style="text-align:center;padding:16px;">Belum ada riwayat layanan.</td></tr>`
+                : stateTickets.map((t, i) => `
+                    <tr>
+                        <td style="text-align:center;">${i + 1}</td>
+                        <td>${escapeHtml(t.tanggal)}</td>
+                        <td><strong>${escapeHtml(t.tipe)}</strong></td>
+                        <td>${escapeHtml(t.namaBarang)}</td>
+                        <td>${escapeHtml(t.pelaporNama)}</td>
+                        <td>{escapeHtml(t.status)})</td>
+                    </tr>
+                `).join("");
+
+
+            tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:40px;">No</th>
+                            <th style="width:100px;">Tanggal</th>
+                            <th style="width:110px;">Jenis Layanan</th>
+                            <th>Nama Aset</th>
+                            <th>Pemohon / Pelapor</th>
+                            <th>Keterangan & Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        } else {
+            docTitle = `REKAPITULASI INVENTARIS ASET SEKOLAH (KIB A s.d. KIB F)`;
+            const totalAll = stateAssets.reduce((s, a) => s + (Number(a.harga) || 0), 0);
+            const rows = ['A', 'B', 'C', 'D', 'E', 'F'].map((k, idx) => {
+                const meta = KIB_METADATA[k];
+                const items = stateAssets.filter(a => a.kategoriKIB === k);
+                const val = items.reduce((s, a) => s + (Number(a.harga) || 0), 0);
+                const baik = items.filter(a => a.kondisi === 'Baik').length;
+                const rr = items.filter(a => a.kondisi === 'Rusak Ringan').length;
+                const rb = items.filter(a => a.kondisi === 'Rusak Berat').length;
+                return `
+                    <tr>
+                        <td style="text-align:center;">${idx + 1}</td>
+                        <td><strong>{escapeHtml(meta.desc)}</span></td>
+                        <td style="text-align:center;font-weight:bold;">${items.length}</td>
+                        <td style="text-align:center;">${baik}</td>
+                        <td style="text-align:center;">${rr}</td>
+                        <td style="text-align:center;">${rb}</td>
+                        <td style="text-align:right;font-weight:bold;">${formatRupiah(val)}</td>
+                    </tr>
+                `;
+            }).join("");
+
+
+            tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:40px;">No</th>
+                            <th>Kategori Kartu Inventaris Barang (KIB)</th>
+                            <th style="width:90px;">Jumlah Unit</th>
+                            <th style="width:80px;">Baik</th>
+                            <th style="width:95px;">Rusak Ringan</th>
+                            <th style="width:95px;">Rusak Berat</th>
+                            <th style="width:150px;">Total Nilai (Rp)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                        <tr>
+                            <td colspan="2" style="text-align:right;font-weight:bold;background:#f8fafc;">TOTAL KESELURUHAN ASET SEKOLAH</td>
+                            <td style="text-align:center;font-weight:bold;background:#f8fafc;">${stateAssets.length}</td>
+                            <td colspan="3" style="background:#f8fafc;"></td>
+                            <td style="text-align:right;font-weight:bold;background:#f8fafc;">${formatRupiah(totalAll)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+
+        const logoHeaderHtml = logoUrl
+            ? `<img src="${escapeHtml(logoUrl)}" alt="Logo" style="width:68px;height:68px;object-fit:contain;">`
+            : `<div style="width:64px;height:64px;border-radius:12px;background:#1e40af;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;">KIB</div>`;
+
+
+        const fullHtml = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>${escapeHtml(docTitle)} - ${escapeHtml(stateProfile.namaSekolah)}</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { margin: 0; padding: 24px; background: #e2e8f0; color: #0f172a; }
+        .toolbar { max-width: 1050px; margin: 0 auto 16px auto; background: #0f172a; color: #fff; padding: 12px 20px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; }
+        .toolbar button { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+        .toolbar button.close-btn { background: #475569; margin-left: 8px; }
+        .sheet { max-width: 1050px; margin: 0 auto; background: #fff; padding: 32px 40px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+        .kop { display: flex; align-items: center; gap: 20px; border-bottom: 3px double #0f172a; padding-bottom: 14px; margin-bottom: 20px; }
+        .kop-text { flex: 1; text-align: center; }
+        .kop-text h4 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #1e40af; }
+        .kop-text h2 { margin: 4px 0; font-size: 20px; text-transform: uppercase; }
+        .kop-text p { margin: 2px 0; font-size: 12px; color: #334155; }
+        .doc-heading { text-align: center; margin-bottom: 16px; }
+        .doc-heading h3 { margin: 0; font-size: 15px; text-decoration: underline; }
+        .doc-heading p { margin: 4px 0 0 0; font-size: 12px; color: #475569; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 28px; }
+        th, td { border: 1px solid #64748b; padding: 7px 9px; vertical-align: top; }
+        th { background: #f1f5f9; text-transform: uppercase; font-size: 11px; letter-spacing: 0.4px; }
+        .signatures { display: flex; justify-content: space-between; margin-top: 36px; font-size: 12px; page-break-inside: avoid; }
+        .sig-box { width: 260px; text-align: center; }
+        .sig-space { height: 68px; }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .toolbar { display: none !important; }
+            .sheet { box-shadow: none; padding: 10px; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <div>
+            <strong>Pratinjau Cetak Dokumen Resmi</strong> - ${escapeHtml(appName)}
+        </div>
+        <div>
+            <button onclick="window.print()">Cetak Sekarang / Simpan PDF</button>
+            <button class="close-btn" onclick="window.close()">Tutup Tab</button>
+        </div>
+    </div>
+    <div class="sheet">
+        <div class="kop">
+            ${logoHeaderHtml}
+            <div class="kop-text">
+                <h4>${escapeHtml(appName)}</h4>
+                <h2>${escapeHtml(stateProfile.namaSekolah || 'NAMA SEKOLAH')}</h2>
+                <p>NPSN: ${escapeHtml(stateProfile.npsn || '-')} | Tahun Anggaran: ${escapeHtml(stateProfile.tahunAnggaran || '-')}</p>
+                <p>${escapeHtml(stateProfile.alamat || '-')}</p>
+            </div>
+        </div>
+        <div class="doc-heading">
+            <h3>${escapeHtml(docTitle)}</h3>
+            <p>Dicetak pada: ${todayStr}</p>
+        </div>
+        ${extraMetaHtml}
+        ${tableHtml}
+        <div class="signatures">
+            <div class="sig-box">
+                <p>${leftSignerTitle}</p>
+                <div class="sig-space"></div>
+                <p><strong><u>${escapeHtml(leftSignerName)}</u></strong><br>NIP. ${escapeHtml(leftSignerNip)}</p>
+            </div>
+            <div class="sig-box">
+                <p>{rightSignerTitle}</p>
+                <div class="sig-space"></div>
+                <p><strong><u>${escapeHtml(rightSignerName)}</u></strong><br>NIP. ${escapeHtml(rightSignerNip)}</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>`;
+
+
+        const printWin = window.open("", "_blank");
+        if (printWin) {
+            printWin.document.open();
+            printWin.document.write(fullHtml);
+            printWin.document.close();
+        } else {
+            showToast("Pop-up diblokir browser! Izinkan pop-up untuk membuka tab pratinjau cetak.", "error");
+        }
+    };
+
+
+    // ================= 7. FUNGSI UTILITAS & TOAST =================
+    function decodeEntities(str) {
+        if (!str) return "";
+        const txt = document.createElement("textarea");
+        txt.innerHTML = String(str)
+            .replace(/&amp;#/g, "&#")
+            .replace(/&#8212;/g, "-")
+            .replace(/&#8211;/g, "-")
+            .replace(/&mdash;/g, "-")
+            .replace(/&ndash;/g, "-");
+        return txt.value;
+    }
+
+
+    function formatRupiah(num) {
+        const n = Number(num) || 0;
+        return "Rp " + n.toLocaleString("id-ID");
+    }
+
+
+    function escapeHtml(str) {
+        const cleanStr = decodeEntities(str ?? "");
+        return String(cleanStr)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+
+    function renderConditionBadge(kondisi) {
+        if (kondisi === "Baik") {
+            return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">Baik</span>`;
+        }
+        if (kondisi === "Rusak Ringan") {
+            return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Rusak Ringan</span>`;
+        }
+        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">Rusak Berat</span>`;
+    }
+
+
+    function renderTicketStatusBadge(status) {
+        const map = {
+            "Menunggu": "bg-amber-100 text-amber-800",
+            "Disetujui": "bg-blue-100 text-blue-800",
+            "Selesai": "bg-emerald-100 text-emerald-800",
+            "Ditolak": "bg-rose-100 text-rose-800"
+        };
+        return `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold {escapeHtml(status)}</span>`;
+    }
+
+
+    function showToast(msg, type = "info") {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+        const el = document.createElement("div");
+        const colors = {
+            success: "bg-emerald-600 text-white",
+            error: "bg-rose-600 text-white",
+            info: "bg-slate-900 text-white"
+        };
+        const icons = {
+            success: "fa-circle-check",
+            error: "fa-circle-exclamation",
+            info: "fa-circle-info"
+        };
+        el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold transition-all duration-300 ${colors[type] || colors.info}`;
+        el.innerHTML = `<i class="fa-solid {escapeHtml(msg)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+            el.style.opacity = "0";
+            setTimeout(() => el.remove(), 300);
+        }, 3200);
+    }
+
+
+    // Jalankan koneksi langsung ke Firebase saat halaman dimuat
+    initFirebaseConnection();
+</script>
+
+<script id="bb-studio-adapter">
+(function(){
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    var acc = qs.get("accent");
+    var th = qs.get("theme");
+    var css = [];
+    if (acc && /^#[0-9a-f]{3,6}$/i.test(acc)) {
+      css.push(":root{--primary:" + acc + "!important;--accent:" + acc + "!important;}");
+    }
+    if (th === "dark") {
+      css.push("body{background:#121212!important;color:#f4f4f4!important;}");
+    } else if (th === "light") {
+      css.push("body{background:#f8fafc!important;color:#0f172a!important;}");
+    }
+    if (css.length) {
+      var st = document.createElement("style");
+      st.textContent = css.join(" ");
+      document.head.appendChild(st);
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>

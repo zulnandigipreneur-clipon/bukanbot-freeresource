@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Twibbon Interaktif</title>
+    
+    <!-- Tailwind CSS untuk Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+
+    <!-- CSS Khusus untuk Override Blogger & Canvas -->
+    <style>
+        /* Override Elemen Bawaan Blogger Secara Agresif */
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; }
+        body { overflow: hidden !important; } /* Sembunyikan scrollbar body asli Blogger */
+        
+        /* Sembunyikan elemen blogger standar (opsional) */
+        .bg-photo-overlay, .blogger-clickTrap, .section, .widget, #navbar-iframe, .Header, .Blog { display: none !important; }
+        
+        /* Memaksa App Container Menutupi Seluruh Layar (Full Page) */
+        #app-container { 
+            display: block !important; 
+            position: fixed !important; /* Harus fixed agar lepas dari container Blogger */
+            top: 0 !important; 
+            left: 0 !important; 
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important; 
+            height: 100vh !important; 
+            z-index: 2147483647 !important; /* Tingkat kedalaman tertinggi, menutupi segalanya */
+            background: #f3f4f6 !important; 
+            overflow-y: auto !important; /* Scroll mandiri di dalam aplikasi */
+            overflow-x: hidden !important;
+            font-family: 'Inter', sans-serif;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        
+        /* Canvas Styling */
+        .canvas-container {
+            width: 100%;
+            max-width: 500px; /* Ukuran maksimal di layar */
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 0.5rem;
+            overflow: hidden;
+            background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), 
+                              linear-gradient(-45deg, #ccc 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #ccc 75%), 
+                              linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none; /* Mencegah scrolling saat menggeser canvas di HP */
+            cursor: move;
+        }
+
+
+        /* Animasi Loading */
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #3b82f6; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    
+    <!-- Thumbnail Tersembunyi untuk Blogger Meta Image -->
+    <div style="display:none;">
+        <img src="https://placehold.co/1200x630/2563eb/ffffff?text=Aplikasi+Twibbon" alt="Thumbnail Aplikasi Twibbon">
+    </div>
+
+
+    <div id="app-container">
+        
+        <!-- Notifikasi Global (Toast) -->
+        <div id="toast" class="fixed top-5 right-5 transform transition-transform duration-300 translate-x-full z-[10000] bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3">
+            <i id="toast-icon" class="fas fa-info-circle"></i>
+            <span id="toast-message">Notifikasi</span>
+        </div>
+
+
+        <!-- Modal Konfirmasi Hapus -->
+        <div id="modal-delete" class="hidden fixed inset-0 z-[10000] bg-black/50 flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+            <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 transform transition-all scale-95 opacity-0 duration-200" id="modal-delete-content">
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle text-5xl text-red-500 mb-4"></i>
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">Hapus Data</h3>
+                    <p class="text-gray-500 mb-6 text-sm">Apakah Anda yakin ingin menghapus bingkai ini? Data yang dihapus tidak dapat dikembalikan.</p>
+                </div>
+                <div class="flex gap-3 justify-end">
+                    <button onclick="admin.closeDeleteModal()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium rounded-lg transition w-full">Batal</button>
+                    <button id="btn-confirm-delete" class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition flex items-center justify-center gap-2 w-full">
+                        <i class="fas fa-trash-alt"></i> Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- TAMPILAN 1: PUBLIK (Beranda & Daftar Twibbon) -->
+        <div id="view-public" class="min-h-screen flex flex-col bg-gray-50">
+            <!-- Hero Section (Landing Page) -->
+            <header class="relative bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-900 text-white overflow-hidden">
+                <!-- Dekorasi Latar -->
+                <div class="absolute inset-0 opacity-10">
+                    <div class="absolute top-0 left-0 w-64 h-64 bg-white rounded-full mix-blend-overlay filter blur-3xl transform -translate-x-1/2 -translate-y-1/2"></div>
+                    <div class="absolute bottom-0 right-0 w-96 h-96 bg-blue-400 rounded-full mix-blend-overlay filter blur-3xl transform translate-x-1/3 translate-y-1/3"></div>
+                </div>
+                
+                <div class="relative z-10 max-w-5xl mx-auto px-6 py-20 lg:py-28 text-center">
+                    <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+                        Dukung Kampanye <br class="hidden md:block"/><span class="text-yellow-400">Favoritmu Sekarang</span>
+                    </h1>
+                    <p class="mt-4 text-lg md:text-xl text-blue-100 max-w-2xl mx-auto mb-10">
+                        Buat foto profil keren dengan bingkai twibbon secara cepat, mudah, dan langsung dari browser Anda tanpa perlu menginstal aplikasi.
+                    </p>
+                    <button onclick="document.getElementById('gallery-section').scrollIntoView({behavior: 'smooth'})" class="bg-white text-blue-700 hover:bg-gray-100 px-8 py-4 rounded-full font-bold shadow-lg transition-transform hover:-translate-y-1 hover:shadow-xl flex items-center gap-2 mx-auto">
+                        Mulai Buat Twibbon <i class="fas fa-arrow-down"></i>
+                    </button>
+                </div>
+                
+                <!-- SVG Wave Bawah -->
+                <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-none">
+                    <svg class="relative block w-full h-12 md:h-20" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                        <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118,130.83,127,201.3,121.75,246.3,118.46,285.34,103.5,321.39,56.44Z" fill="#f9fafb"></path>
+                    </svg>
+                </div>
+            </header>
+
+
+            <!-- Section Cara Penggunaan -->
+            <section class="py-12 bg-gray-50 border-b border-gray-200">
+                <div class="max-w-5xl mx-auto px-6">
+                    <div class="text-center mb-10">
+                        <h2 class="text-2xl font-bold text-gray-800">Cara Menggunakan</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="text-center">
+                            <div class="w-16 h-16 mx-auto bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mb-4 shadow-sm">1</div>
+                            <h3 class="font-bold text-gray-800 mb-2">Pilih Bingkai</h3>
+                            <p class="text-gray-500 text-sm">Pilih twibbon acara yang tersedia di galeri bawah.</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-16 h-16 mx-auto bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mb-4 shadow-sm">2</div>
+                            <h3 class="font-bold text-gray-800 mb-2">Unggah Foto</h3>
+                            <p class="text-gray-500 text-sm">Masukkan foto terbaikmu dan atur posisinya agar pas.</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-16 h-16 mx-auto bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-2xl mb-4 shadow-sm">3</div>
+                            <h3 class="font-bold text-gray-800 mb-2">Unduh & Bagikan</h3>
+                            <p class="text-gray-500 text-sm">Simpan hasilnya ke perangkatmu dan bagikan ke medsos!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <main id="gallery-section" class="flex-grow max-w-6xl w-full mx-auto p-6 py-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-gray-900">Galeri Twibbon</h2>
+                    <div class="w-20 h-1 bg-blue-600 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+
+                <!-- Loading State -->
+                <div id="public-loading" class="py-10 text-center hidden">
+                    <div class="loader"></div>
+                    <p class="mt-4 text-gray-600 font-medium">Memuat bingkai...</p>
+                </div>
+
+
+                <!-- Grid Twibbon -->
+                <div id="twibbon-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                    <!-- Item akan di-render di sini via JS -->
+                </div>
+                
+                <!-- Pesan Kosong -->
+                <div id="empty-state" class="hidden py-20 text-center text-gray-500 bg-white rounded-2xl border border-gray-200">
+                    <i class="fas fa-folder-open text-6xl mb-4 text-gray-300"></i>
+                    <p class="text-lg">Belum ada bingkai twibbon yang tersedia saat ini.</p>
+                </div>
+            </main>
+
+
+            <footer class="bg-gray-900 text-gray-400 py-8 text-center">
+                <p>&copy; 2026 Aplikasi Twibbon. All rights reserved.</p>
+                <button onclick="app.navigateTo('admin-login')" class="mt-4 px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors text-sm"><i class="fas fa-lock text-xs mr-2"></i> Login Admin</button>
+            </footer>
+        </div>
+
+
+        <!-- TAMPILAN 2: EDITOR TWIBBON (Untuk Pengunjung) -->
+        <div id="view-editor" class="hidden min-h-screen bg-gray-900 pb-10">
+            <!-- Header Editor -->
+            <div class="bg-gray-800 text-white p-4 shadow-md flex items-center justify-between sticky top-0 z-50">
+                <button onclick="app.navigateTo('public')" class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-md transition font-medium flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Kembali
+                </button>
+                <h2 class="text-lg font-semibold truncate px-4" id="editor-title">Editor Twibbon</h2>
+                <div class="w-24"></div> <!-- Spacer -->
+            </div>
+
+
+            <div class="max-w-4xl mx-auto mt-6 px-4 flex flex-col md:flex-row gap-8 items-start">
+                
+                <!-- Area Canvas -->
+                <div class="w-full md:w-3/5">
+                    <div class="canvas-container" id="canvas-wrapper">
+                        <!-- Ukuran asli canvas diset besar untuk resolusi tinggi hasil download -->
+                        <canvas id="twibbon-canvas" width="1080" height="1080"></canvas>
+                        
+                        <!-- Overlay Instruksi -->
+                        <div id="canvas-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white text-center p-6 pointer-events-none transition-opacity duration-300">
+                            <i class="fas fa-cloud-upload-alt text-5xl mb-3 text-blue-400"></i>
+                            <p class="text-lg font-medium">Belum ada foto</p>
+                            <p class="text-sm mt-1 text-gray-300">Gunakan panel di sebelah untuk mengunggah foto Anda.</p>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Panel Kontrol -->
+                <div class="w-full md:w-2/5 bg-gray-800 rounded-xl p-6 shadow-xl text-white">
+                    <h3 class="text-xl font-bold mb-5 border-b border-gray-700 pb-3">Kontrol Foto</h3>
+                    
+                    <!-- Input File -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2 text-gray-300">Pilih Foto Anda</label>
+                        <input type="file" id="upload-photo" accept="image/png, image/jpeg, image/jpg" class="hidden" onchange="editor.handlePhotoUpload(event)">
+                        <button onclick="document.getElementById('upload-photo').click()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-image"></i> Unggah Foto Baru
+                        </button>
+                    </div>
+
+
+                    <!-- Slider Zoom -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium mb-2 text-gray-300 flex justify-between">
+                            <span>Perbesar / Perkecil</span>
+                            <span id="zoom-value" class="text-blue-400 font-mono">100%</span>
+                        </label>
+                        <input type="range" id="zoom-slider" min="0.1" max="3" step="0.05" value="1" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-500" disabled oninput="editor.handleZoom(event)">
+                    </div>
+                    
+                    <!-- Petunjuk Geser -->
+                    <div class="mb-8 p-3 bg-gray-700 rounded-lg text-sm text-gray-300 flex items-start gap-3">
+                        <i class="fas fa-hand-pointer mt-1 text-blue-400"></i>
+                        <p>Sentuh/Klik dan geser pada gambar untuk mengatur posisi foto Anda agar pas dengan bingkai.</p>
+                    </div>
+
+
+                    <!-- Tombol Aksi -->
+                    <div class="space-y-3 mt-auto">
+                        <button id="btn-download" onclick="editor.downloadTwibbon()" class="w-full bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-4 px-4 rounded-lg shadow-lg transition-all flex items-center justify-center gap-2 text-lg" disabled>
+                            <i class="fas fa-download"></i> Unduh Hasil
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- TAMPILAN 3: ADMIN LOGIN -->
+        <div id="view-admin-login" class="hidden min-h-screen flex items-center justify-center bg-gray-100 p-4">
+            <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-blue-600"></div>
+                
+                <div class="text-center mb-8">
+                    <button onclick="app.navigateTo('public')" class="absolute top-4 left-4 text-gray-400 hover:text-gray-700 transition">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <i class="fas fa-user-shield text-5xl text-blue-600 mb-3"></i>
+                    <h2 class="text-2xl font-bold text-gray-800">Login Administrator</h2>
+                    <p class="text-gray-500 text-sm mt-1">Masuk untuk mengelola bingkai twibbon</p>
+                </div>
+
+
+                <form id="form-login" onsubmit="admin.handleLogin(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <div class="relative">
+                            <i class="fas fa-user absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input type="text" id="login-username" required class="pl-10 w-full border border-gray-300 rounded-lg py-3 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <div class="relative">
+                            <i class="fas fa-lock absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input type="password" id="login-password" required class="pl-10 w-full border border-gray-300 rounded-lg py-3 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="btn-login" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow transition flex items-center justify-center gap-2">
+                        <span>Masuk ke Dashboard</span>
+                    </button>
+                </form>
+                
+                <!-- Dummy Info for Canvas -->
+                <div id="dummy-login-info" class="mt-6 p-3 bg-yellow-50 rounded-lg border border-yellow-200 text-xs text-yellow-800 hidden">
+                    <strong>Mode Preview Aktif:</strong><br>
+                    Username: admin<br>
+                    Password: WebApp Studio
+                </div>
+            </div>
+        </div>
+
+
+        <!-- TAMPILAN 4: ADMIN DASHBOARD -->
+        <div id="view-admin-dashboard" class="hidden min-h-screen bg-gray-50 flex flex-col">
+            <!-- Navbar Admin -->
+            <nav class="bg-white shadow-sm border-b border-gray-200 px-6 py-4 flex justify-between items-center sticky top-0 z-40">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-cogs text-2xl text-blue-600"></i>
+                    <h2 class="text-xl font-bold text-gray-800">Panel Admin</h2>
+                </div>
+                <button onclick="admin.logout()" class="text-red-600 hover:bg-red-50 px-4 py-2 rounded-lg transition font-medium text-sm flex items-center gap-2 border border-transparent hover:border-red-200">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </nav>
+
+
+            <div class="flex-grow p-6 max-w-7xl mx-auto w-full flex flex-col md:flex-row gap-6">
+                
+                <!-- Kolom Kiri: Form Tambah -->
+                <div class="w-full md:w-1/3">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Tambah Twibbon Baru</h3>
+                        <form id="form-add-frame" onsubmit="admin.handleAddFrame(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Judul Twibbon</label>
+                                <input type="text" id="add-title" required placeholder="Contoh: Hari Kemerdekaan" class="w-full border border-gray-300 rounded-lg py-2 px-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">File Bingkai (WAJIB PNG Transparan)</label>
+                                <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:bg-gray-50 transition cursor-pointer" onclick="document.getElementById('add-file').click()">
+                                    <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                                    <p class="text-sm text-gray-600" id="file-name-display">Klik untuk memilih file PNG</p>
+                                </div>
+                                <input type="file" id="add-file" accept="image/png" required class="hidden" onchange="document.getElementById('file-name-display').innerText = this.files[0] ? this.files[0].name : 'Klik untuk memilih file PNG'">
+                            </div>
+                            <button type="submit" id="btn-add-frame" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-lg transition flex justify-center items-center gap-2">
+                                <i class="fas fa-plus"></i> Upload & Simpan
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+
+                <!-- Kolom Kanan: Tabel Data -->
+                <div class="w-full md:w-2/3">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                        <div class="flex justify-between items-center mb-4 border-b pb-2">
+                            <h3 class="text-lg font-bold text-gray-800">Daftar Twibbon Aktif</h3>
+                            <button onclick="admin.fetchFrames()" class="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 py-1.5 px-3 rounded-md transition flex items-center gap-2">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-gray-50 text-gray-600 text-sm border-b">
+                                        <th class="p-3 font-semibold w-16">Preview</th>
+                                        <th class="p-3 font-semibold">Judul</th>
+                                        <th class="p-3 font-semibold w-24">Status</th>
+                                        <th class="p-3 font-semibold w-20 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-table-body" class="text-sm">
+                                    <!-- Baris tabel di-render via JS -->
+                                    <tr><td colspan="4" class="text-center py-10 text-gray-500">Memuat data...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // ==========================================
+        // KONFIGURASI APLIKASI
+        // ==========================================
+        // UBAH IS_PREVIEW KE false JIKA AKAN DI-DEPLOY KE BLOGGER TERHUBUNG GAS
+        const IS_PREVIEW = true; 
+        const GAS_URL = "URL_DEPLOY_GAS_ANDA_DISINI"; // Ganti dengan URL Macro dari Google Apps Script
+        
+        // ==========================================
+        // STATE APLIKASI GLOBAL
+        // ==========================================
+        const app = {
+            currentView: 'public',
+            framesData: [],
+            
+            // Konversi Otomatis Link Drive Apapun menjadi format Viewable
+            formatDriveImage: function(url) {
+                if (!url) return '';
+                // Jika url sudah berupa data base64 (mode dummy), kembalikan langsung
+                if (url.startsWith('data:image')) return url;
+                
+                // Regex untuk mengekstrak ID dari berbagai format link Google Drive
+                const match = url.match(/id=([a-zA-Z0-9_-]+)/) || url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                if (match && match[1]) {
+                    // Gunakan endpoint thumbnail untuk menjamin render di img tag tanpa blokir CORS parah
+                    return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+                }
+                return url; // Kembalikan url asli jika tidak terdeteksi ID Drive
+            },
+
+
+            // Fungsi Navigasi antar Halaman
+            navigateTo: function(viewName) {
+                // Sembunyikan semua
+                document.getElementById('view-public').classList.add('hidden');
+                document.getElementById('view-editor').classList.add('hidden');
+                document.getElementById('view-admin-login').classList.add('hidden');
+                document.getElementById('view-admin-dashboard').classList.add('hidden');
+                
+                // Tampilkan target
+                document.getElementById(`view-${viewName}`).classList.remove('hidden');
+                this.currentView = viewName;
+
+
+                // Eksekusi trigger sesuai halaman
+                if (viewName === 'public') {
+                    ui.loadPublicFrames();
+                } else if (viewName === 'admin-dashboard') {
+                    admin.fetchFrames();
+                } else if (viewName === 'admin-login' && IS_PREVIEW) {
+                    document.getElementById('dummy-login-info').classList.remove('hidden');
+                }
+                window.scrollTo(0, 0);
+            },
+
+
+            // Fungsi Global Toast Notifikasi
+            showToast: function(msg, type = 'info') {
+                const toast = document.getElementById('toast');
+                const icon = document.getElementById('toast-icon');
+                const text = document.getElementById('toast-message');
+                
+                toast.classList.remove('translate-x-full', 'bg-gray-800', 'bg-red-600', 'bg-emerald-600');
+                
+                if (type === 'success') {
+                    toast.classList.add('bg-emerald-600');
+                    icon.className = 'fas fa-check-circle';
+                } else if (type === 'error') {
+                    toast.classList.add('bg-red-600');
+                    icon.className = 'fas fa-exclamation-triangle';
+                } else {
+                    toast.classList.add('bg-gray-800');
+                    icon.className = 'fas fa-info-circle';
+                }
+                
+                text.innerText = msg;
+                
+                // Animasi masuk
+                setTimeout(() => { toast.classList.remove('translate-x-full'); }, 10);
+                
+                // Auto hide
+                setTimeout(() => { toast.classList.add('translate-x-full'); }, 3000);
+            },
+
+
+            // Wrapper untuk memanggil API Backend (GAS atau Dummy)
+            apiCall: async function(action, payload) {
+                if (IS_PREVIEW) {
+                    return dummyBackend.handleRequest(action, payload);
+                }
+
+
+                try {
+                    const response = await fetch(GAS_URL, {
+                        method: 'POST',
+                        // GAS memerlukan Content-Type text/plain untuk CORS lancar dengan POST body JSON murni
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: action, ...payload })
+                    });
+                    return await response.json();
+                } catch (error) {
+                    console.error("API Error:", error);
+                    return { status: 'error', message: 'Gagal menghubungi server.' };
+                }
+            }
+        };
+
+
+        // ==========================================
+        // SISTEM EDITOR & CANVAS
+        // ==========================================
+        const editor = {
+            canvas: null,
+            ctx: null,
+            currentFrame: null, // Image object untuk bingkai PNG
+            userPhoto: null,    // Image object untuk foto user
+            
+            // Transform State
+            imgX: 0,
+            imgY: 0,
+            imgScale: 1,
+            
+            // Drag State
+            isDragging: false,
+            startX: 0,
+            startY: 0,
+
+
+            init: function() {
+                this.canvas = document.getElementById('twibbon-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                // Pasang Event Listeners untuk Drag (Mouse & Touch)
+                this.canvas.addEventListener('mousedown', this.startDrag.bind(this));
+                this.canvas.addEventListener('mousemove', this.doDrag.bind(this));
+                window.addEventListener('mouseup', this.endDrag.bind(this)); // Bind di window agar tidak nyangkut jika kursor keluar canvas
+                
+                this.canvas.addEventListener('touchstart', this.startDrag.bind(this), {passive: false});
+                this.canvas.addEventListener('touchmove', this.doDrag.bind(this), {passive: false});
+                window.addEventListener('touchend', this.endDrag.bind(this));
+            },
+
+
+            openEditor: function(frameObj) {
+                app.navigateTo('editor');
+                document.getElementById('editor-title').innerText = frameObj.title;
+                
+                // Reset State
+                this.userPhoto = null;
+                this.imgX = 0;
+                this.imgY = 0;
+                this.imgScale = 1;
+                document.getElementById('zoom-slider').value = 1;
+                document.getElementById('zoom-slider').disabled = true;
+                document.getElementById('zoom-value').innerText = "100%";
+                document.getElementById('btn-download').disabled = true;
+                document.getElementById('canvas-overlay').classList.remove('opacity-0');
+                
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+
+                app.showToast('Memuat bingkai, mohon tunggu...', 'info');
+
+
+                // Load Bingkai (Frame) dengan penanganan CORS
+                const img = new Image();
+                img.crossOrigin = "Anonymous"; // Wajib agar canvas tidak tainted
+                
+                img.onload = () => {
+                    this.currentFrame = img;
+                    this.drawCanvas();
+                    app.showToast('Bingkai siap digunakan!', 'success');
+                };
+
+
+                // Jika gambar adalah data base64 (mode dummy), muat langsung
+                if (frameObj.imageUrl.startsWith('data:image')) {
+                    img.src = frameObj.imageUrl;
+                } else {
+                    // MENGATASI BLANK: Gunakan sistem Fallback Proxy Ganda
+                    // Browser sering memblokir Google Drive masuk ke Canvas, maka kita gunakan proxy
+                    const proxy1 = 'https://wsrv.nl/?url=' + encodeURIComponent(frameObj.imageUrl) + '&output=png';
+                    const proxy2 = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(frameObj.imageUrl);
+                    
+                    img.src = proxy1; // Coba Proxy 1 (Khusus optimasi gambar)
+                    
+                    img.onerror = () => {
+                        console.warn("Proxy 1 gagal memuat, mencoba Proxy 2...");
+                        // Ganti onerror agar tidak terjadi infinite loop jika proxy 2 juga gagal
+                        img.onerror = () => {
+                            console.error("Semua proxy gagal memuat gambar:", frameObj.imageUrl);
+                            app.showToast('Gagal memuat bingkai akibat pemblokiran keamanan browser.', 'error');
+                        };
+                        img.src = proxy2; // Coba Proxy 2 (Raw data proxy)
+                    };
+                }
+            },
+
+
+            handlePhotoUpload: function(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        this.userPhoto = img;
+                        
+                        // Hitung scale awal agar gambar memenuhi canvas (cover)
+                        const scaleX = this.canvas.width / img.width;
+                        const scaleY = this.canvas.height / img.height;
+                        this.imgScale = Math.max(scaleX, scaleY); // Pilih terbesar agar cover
+                        
+                        // Set slider default ke nilai ini, dan update range
+                        const slider = document.getElementById('zoom-slider');
+                        slider.disabled = false;
+                        slider.min = (this.imgScale * 0.2).toFixed(2); // Bisa dikecilkan
+                        slider.max = (this.imgScale * 3).toFixed(2);   // Bisa diperbesar
+                        slider.value = this.imgScale;
+                        document.getElementById('zoom-value').innerText = Math.round((this.imgScale/this.imgScale)*100) + "%";
+
+
+                        // Pusatkan foto
+                        this.imgX = 0; 
+                        this.imgY = 0;
+
+
+                        document.getElementById('canvas-overlay').classList.add('opacity-0');
+                        document.getElementById('btn-download').disabled = false;
+                        this.drawCanvas();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            },
+
+
+            handleZoom: function(event) {
+                this.imgScale = parseFloat(event.target.value);
+                // Kalkulasi visual persentase (relatif terhadap scale default)
+                // Karena min/max dinamis, kita pakai visual persentase sederhana
+                document.getElementById('zoom-value').innerText = "x" + this.imgScale.toFixed(2);
+                this.drawCanvas();
+            },
+
+
+            // Logika Rendering Utama di Canvas
+            drawCanvas: function() {
+                // 1. Bersihkan canvas
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // 2. Gambar Background Putih (opsional, jika transparan)
+                this.ctx.fillStyle = "#ffffff";
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+
+                // 3. Gambar Foto User dengan Translasi & Scaling
+                if (this.userPhoto) {
+                    this.ctx.save();
+                    // Pindah pusat rotasi/scaling ke tengah canvas, lalu tambahkan offset geser
+                    this.ctx.translate(this.canvas.width / 2 + this.imgX, this.canvas.height / 2 + this.imgY);
+                    this.ctx.scale(this.imgScale, this.imgScale);
+                    // Gambar gambar sehingga titik tengahnya berada di titik pusat rotasi (0,0 sekarang)
+                    this.ctx.drawImage(this.userPhoto, -this.userPhoto.width / 2, -this.userPhoto.height / 2);
+                    this.ctx.restore();
+                }
+
+
+                // 4. Gambar Bingkai Twibbon di Lapisan Teratas
+                if (this.currentFrame) {
+                    this.ctx.drawImage(this.currentFrame, 0, 0, this.canvas.width, this.canvas.height);
+                }
+            },
+
+
+            // Fungsi Dragging (Geser)
+            getEventPos: function(e) {
+                // Mendapatkan koordinat dari Mouse atau Touch
+                if (e.touches && e.touches.length > 0) {
+                    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+                return { x: e.clientX, y: e.clientY };
+            },
+
+
+            startDrag: function(e) {
+                if (!this.userPhoto) return; // Hanya bisa geser jika ada foto
+                if (e.type === 'touchstart') e.preventDefault(); // Mencegah scrolling layar di HP
+                
+                this.isDragging = true;
+                const pos = this.getEventPos(e);
+                this.startX = pos.x;
+                this.startY = pos.y;
+                this.canvas.style.cursor = 'grabbing';
+            },
+
+
+            doDrag: function(e) {
+                if (!this.isDragging || !this.userPhoto) return;
+                if (e.type === 'touchmove') e.preventDefault();
+                
+                const pos = this.getEventPos(e);
+                const dx = pos.x - this.startX;
+                const dy = pos.y - this.startY;
+
+
+                // Konversi jarak pergerakan kursor di layar (CSS px) ke resolusi canvas (Canvas px)
+                const rect = this.canvas.getBoundingClientRect();
+                const scaleX = this.canvas.width / rect.width;
+                const scaleY = this.canvas.height / rect.height;
+
+
+                this.imgX += dx * scaleX;
+                this.imgY += dy * scaleY;
+
+
+                this.startX = pos.x;
+                this.startY = pos.y;
+                this.drawCanvas();
+            },
+
+
+            endDrag: function(e) {
+                this.isDragging = false;
+                this.canvas.style.cursor = 'move';
+            },
+
+
+            downloadTwibbon: function() {
+                try {
+                    const dataUrl = this.canvas.toDataURL('image/png', 1.0);
+                    const link = document.createElement('a');
+                    link.download = `Twibbon_${new Date().getTime()}.png`;
+                    link.href = dataUrl;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    app.showToast('Gambar berhasil diunduh!', 'success');
+                } catch (e) {
+                    app.showToast('Gagal mengunduh. Pastikan koneksi aman.', 'error');
+                    console.error("Canvas Tainted:", e);
+                }
+            }
+        };
+
+
+        // ==========================================
+        // UI HANDLER
+        // ==========================================
+        const ui = {
+            renderPublicGrid: function(frames) {
+                const grid = document.getElementById('twibbon-grid');
+                const empty = document.getElementById('empty-state');
+                
+                grid.innerHTML = '';
+                
+                if (!frames || frames.length === 0) {
+                    grid.classList.add('hidden');
+                    empty.classList.remove('hidden');
+                    return;
+                }
+                
+                grid.classList.remove('hidden');
+                empty.classList.add('hidden');
+
+
+                frames.forEach(frame => {
+                    // Hanya render yang statusnya 'aktif'
+                    if (frame.status !== 'aktif') return; 
+
+
+                    // Format link agar aman dimuat (Memperbaiki gambar rusak)
+                    const safeImageUrl = app.formatDriveImage(frame.imageUrl);
+
+
+                    const card = document.createElement('div');
+                    // Mengikuti referensi desain: bersih, berbatas (border), text bold di bawah
+                    card.className = "bg-white rounded-xl overflow-hidden shadow-[0_4px_20px_-4px_rgba(0,0,0,0.1)] hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.15)] transform transition-all hover:-translate-y-1 cursor-pointer flex flex-col group border border-gray-100";
+                    
+                    // Kita simpan stringified object ke dataset (gunakan URL asli untuk Editor Canvas agar resolusi max)
+                    card.dataset.frame = JSON.stringify(frame);
+                    card.onclick = function() {
+                        const frameObj = JSON.parse(this.dataset.frame);
+                        // Saat dibuka di editor, pakai URL aman
+                        frameObj.imageUrl = safeImageUrl; 
+                        editor.openEditor(frameObj);
+                    };
+
+
+                    card.innerHTML = `
+                        <div class="p-4 pb-0">
+                            <div class="relative pb-[100%] bg-gray-50 border border-gray-200 rounded-lg overflow-hidden">
+                                <img src="${safeImageUrl}" alt="${frame.title}" class="absolute inset-0 w-full h-full object-contain p-2" onerror="this.src='https://placehold.co/400x400/eeeeee/999999?text=Gambar+Rusak'">
+                                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors"></div>
+                            </div>
+                        </div>
+                        <div class="p-6 text-center flex-grow flex flex-col justify-between">
+                            <h3 class="font-extrabold text-xl text-gray-800 mb-4 line-clamp-2">${frame.title}</h3>
+                            <button class="text-blue-600 font-medium text-lg inline-flex items-center justify-center gap-2 group-hover:text-blue-800 transition-colors">
+                                Gunakan Bingkai <i class="fas fa-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            },
+
+
+            loadPublicFrames: async function() {
+                const loading = document.getElementById('public-loading');
+                const grid = document.getElementById('twibbon-grid');
+                const empty = document.getElementById('empty-state');
+                
+                grid.classList.add('hidden');
+                empty.classList.add('hidden');
+                loading.classList.remove('hidden');
+
+
+                const response = await app.apiCall('getFrames', {});
+                
+                loading.classList.add('hidden');
+                
+                if (response.status === 'success') {
+                    app.framesData = response.data;
+                    this.renderPublicGrid(app.framesData);
+                } else {
+                    app.showToast('Gagal memuat data bingkai', 'error');
+                }
+            }
+        };
+
+
+        // ==========================================
+        // ADMIN HANDLER
+        // ==========================================
+        const admin = {
+            session: null,
+
+
+            handleLogin: async function(e) {
+                e.preventDefault();
+                const btn = document.getElementById('btn-login');
+                const u = document.getElementById('login-username').value;
+                const p = document.getElementById('login-password').value;
+                
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> Memeriksa...`;
+
+
+                const res = await app.apiCall('login', { username: u, password: p });
+                
+                btn.disabled = false;
+                btn.innerHTML = `<span>Masuk ke Dashboard</span>`;
+
+
+                if (res.status === 'success') {
+                    app.showToast('Login berhasil!', 'success');
+                    this.session = res.role;
+                    document.getElementById('form-login').reset();
+                    app.navigateTo('admin-dashboard');
+                } else {
+                    app.showToast(res.message || 'Username atau password salah', 'error');
+                }
+            },
+
+
+            logout: function() {
+                this.session = null;
+                app.navigateTo('public');
+                app.showToast('Anda telah logout');
+            },
+
+
+            fetchFrames: async function() {
+                const tbody = document.getElementById('admin-table-body');
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-8"><i class="fas fa-spinner fa-spin text-blue-600 mr-2"></i> Memuat data...</td></tr>`;
+                
+                const res = await app.apiCall('getFrames', {});
+                
+                if (res.status === 'success') {
+                    app.framesData = res.data;
+                    this.renderTable(app.framesData);
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-red-500">Gagal mengambil data</td></tr>`;
+                }
+            },
+
+
+            renderTable: function(frames) {
+                const tbody = document.getElementById('admin-table-body');
+                tbody.innerHTML = '';
+                
+                if(frames.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-gray-500">Belum ada bingkai ditambahkan.</td></tr>`;
+                    return;
+                }
+
+
+                frames.forEach(frame => {
+                    const tr = document.createElement('tr');
+                    tr.className = "border-b border-gray-100 hover:bg-gray-50";
+                    // Gunakan formatter URL juga untuk thumbnail admin
+                    const safeImageUrl = app.formatDriveImage(frame.imageUrl);
+                    
+                    tr.innerHTML = `
+                        <td class="p-3"><img src="${safeImageUrl}" class="w-12 h-12 object-contain bg-gray-200 rounded border" onerror="this.src='https://placehold.co/100x100/eeeeee/999999?text=Error'"></td>
+                        <td class="p-3 font-medium text-gray-800">${frame.title}</td>
+                        <td class="p-3">
+                            <span class="px-2 py-1 text-xs rounded-full font-medium ${frame.status === 'aktif' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                                ${frame.status.toUpperCase()}
+                            </span>
+                        </td>
+                        <td class="p-3 text-center">
+                            <button onclick="admin.deleteFrame('${frame.id}')" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded transition" title="Hapus">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            },
+
+
+            handleAddFrame: async function(e) {
+                e.preventDefault();
+                const btn = document.getElementById('btn-add-frame');
+                const title = document.getElementById('add-title').value;
+                const fileInput = document.getElementById('add-file');
+                const file = fileInput.files[0];
+
+
+                if (!file) {
+                    app.showToast('Pilih file PNG terlebih dahulu', 'error');
+                    return;
+                }
+
+
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Mengunggah...`;
+
+
+                // Convert file ke Base64 untuk dikirim ke GAS
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    const base64Data = event.target.result;
+                    
+                    const res = await app.apiCall('addFrame', {
+                        title: title,
+                        base64: base64Data,
+                        filename: file.name
+                    });
+
+
+                    btn.disabled = false;
+                    btn.innerHTML = `<i class="fas fa-plus"></i> Upload & Simpan`;
+
+
+                    if (res.status === 'success') {
+                        app.showToast('Twibbon berhasil ditambahkan!', 'success');
+                        document.getElementById('form-add-frame').reset();
+                        document.getElementById('file-name-display').innerText = 'Klik untuk memilih file PNG';
+                        this.fetchFrames(); // Refresh tabel
+                    } else {
+                        app.showToast('Gagal menambahkan: ' + (res.message || ''), 'error');
+                    }
+                };
+                reader.readAsDataURL(file);
+            },
+
+
+            frameToDelete: null,
+
+
+            deleteFrame: function(id) {
+                this.frameToDelete = id;
+                const modal = document.getElementById('modal-delete');
+                const content = document.getElementById('modal-delete-content');
+                
+                // Tampilkan modal
+                modal.classList.remove('hidden');
+                
+                // Efek Animasi masuk modal
+                setTimeout(() => {
+                    content.classList.remove('scale-95', 'opacity-0');
+                    content.classList.add('scale-100', 'opacity-100');
+                }, 10);
+                
+                // Bind tombol konfirmasi
+                const btnConfirm = document.getElementById('btn-confirm-delete');
+                btnConfirm.onclick = () => this.executeDelete();
+            },
+
+
+            closeDeleteModal: function() {
+                const modal = document.getElementById('modal-delete');
+                const content = document.getElementById('modal-delete-content');
+                
+                // Efek Animasi keluar modal
+                content.classList.remove('scale-100', 'opacity-100');
+                content.classList.add('scale-95', 'opacity-0');
+                
+                // Sembunyikan setelah animasi selesai
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    this.frameToDelete = null;
+                }, 200);
+            },
+
+
+            executeDelete: async function() {
+                if(!this.frameToDelete) return;
+                const id = this.frameToDelete;
+                
+                const btnConfirm = document.getElementById('btn-confirm-delete');
+                btnConfirm.disabled = true;
+                btnConfirm.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Menghapus...`;
+
+
+                app.showToast('Sedang menghapus...');
+                const res = await app.apiCall('deleteFrame', { id: id });
+                
+                // Kembalikan status tombol
+                btnConfirm.disabled = false;
+                btnConfirm.innerHTML = `<i class="fas fa-trash-alt"></i> Hapus`;
+                
+                this.closeDeleteModal(); // Tutup modal
+
+
+                if (res.status === 'success') {
+                    app.showToast('Berhasil dihapus', 'success');
+                    this.fetchFrames(); // Segarkan data tabel
+                } else {
+                    app.showToast('Gagal menghapus', 'error');
+                }
+            }
+        };
+
+
+        // ==========================================
+        // DUMMY BACKEND (HANYA UNTUK MODE IS_PREVIEW)
+        // ==========================================
+        // Membuat string SVG base64 transparan sederhana sebagai dummy bingkai
+        const dummyFrameSvg = `data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTA4MCIgaGVpZ2h0PSIxMDgwIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSIxMDgwIiBoZWlnaHQ9IjEwODAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzNiODJmNiIgc3Ryb2tlLXdpZHRoPSI4MCIvPjxwYXRoIGQ9Ik0wLDc4MCBMNDEwLDUwMCBMNjQwLDc3MCBMMTA4MCw0NjAgTDEwODAsMTA4MCBMMCwxMDgwIFoiIGZpbGw9IiMzYjgyZjYiIG9wYWNpdHk9IjAuOCIvPjxwYXRoIGQ9Ik0wLDAgTDEwODAsMCBMMTA4MCwxMjAgTDAsMTIwIFoiIGZpbGw9IiNmYmYxMWYiLz48dGV4dCB4PSI1NDAiIHk9Ijg1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNzIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMDAwMDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5UV0lCQk9OIERVTU1ZPC90ZXh0PjwvN3ZnPg==`;
+
+
+        const dummyBackend = {
+            db: {
+                users: [{ u: 'admin', p: 'WebApp Studio', r: 'admin' }],
+                frames: [
+                    { id: 'FRM-001', title: 'Twibbon Dummy 1 (Template Base64)', imageUrl: dummyFrameSvg, status: 'aktif', timestamp: new Date().toISOString() }
+                ]
+            },
+            
+            handleRequest: function(action, payload) {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        console.log(`[DUMMY API] Action: ${action}`, payload);
+                        if (action === 'login') {
+                            const user = this.db.users.find(x => x.u === payload.username && x.p === payload.password);
+                            if (user) resolve({ status: 'success', role: user.r });
+                            else resolve({ status: 'error', message: 'Kredensial salah' });
+                        } 
+                        else if (action === 'getFrames') {
+                            resolve({ status: 'success', data: [...this.db.frames] });
+                        }
+                        else if (action === 'addFrame') {
+                            const newFrame = {
+                                id: 'FRM-' + Math.floor(Math.random() * 10000),
+                                title: payload.title,
+                                imageUrl: payload.base64, // Simpan langsung base64 untuk preview
+                                status: 'aktif',
+                                timestamp: new Date().toISOString()
+                            };
+                            this.db.frames.push(newFrame);
+                            resolve({ status: 'success' });
+                        }
+                        else if (action === 'deleteFrame') {
+                            this.db.frames = this.db.frames.filter(f => f.id !== payload.id);
+                            resolve({ status: 'success' });
+                        }
+                    }, 800); // Simulasi delay jaringan
+                });
+            }
+        };
+
+
+        // ==========================================
+        // INIT APLIKASI & BYPASS BLOGGER WRAPPER
+        // ==========================================
+        // Menggunakan DOMContentLoaded lebih cepat dari window.onload dan anti-bentrok
+        document.addEventListener("DOMContentLoaded", function() {
+            
+            /* 1. BYPASS DOM: Cabut app-container dari dalam postingan Blogger 
+                  dan pindahkan langsung ke root <body> agar kebal dari CSS Tema */
+            const appContainer = document.getElementById('app-container');
+            if (appContainer && appContainer.parentNode !== document.body) {
+                document.body.appendChild(appContainer);
+            }
+
+
+            /* 2. EKSEKUSI PEMBUNUHAN TEMA: Sembunyikan PAKSA semua elemen bawaan 
+                  tema Blogger (seperti navbar WebApp Studio, sidebar, footer, dll) */
+            const bodyChildren = document.body.children;
+            for (let i = 0; i < bodyChildren.length; i++) {
+                const child = bodyChildren[i];
+                // Jangan sembunyikan aplikasi kita, dan tag sistem penting
+                if (child.id !== 'app-container' && 
+                    child.tagName !== 'SCRIPT' && 
+                    child.tagName !== 'STYLE' && 
+                    child.tagName !== 'LINK') {
+                    
+                    // Gunakan !important style injector untuk menang melawan CSS tema
+                    child.style.setProperty('display', 'none', 'important');
+                    child.style.setProperty('opacity', '0', 'important');
+                    child.style.setProperty('visibility', 'hidden', 'important');
+                }
+            }
+
+
+            /* 3. KUNCI SCROLL BAWAAN: Pastikan halaman utama tidak bisa digulir */
+            document.body.style.setProperty('overflow', 'hidden', 'important');
+            document.body.style.setProperty('margin', '0', 'important');
+            document.body.style.setProperty('padding', '0', 'important');
+            document.documentElement.style.setProperty('overflow', 'hidden', 'important');
+
+
+            /* 4. Inisialisasi Aplikasi Kita */
+            editor.init();
+            app.navigateTo('public');
+        });
+
+
+    </script>
+
+<script id="bb-studio-adapter">
+(function(){
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    var acc = qs.get("accent");
+    var th = qs.get("theme");
+    var css = [];
+    if (acc && /^#[0-9a-f]{3,6}$/i.test(acc)) {
+      css.push(":root{--primary:" + acc + "!important;--accent:" + acc + "!important;}");
+    }
+    if (th === "dark") {
+      css.push("body{background:#121212!important;color:#f4f4f4!important;}");
+    } else if (th === "light") {
+      css.push("body{background:#f8fafc!important;color:#0f172a!important;}");
+    }
+    if (css.length) {
+      var st = document.createElement("style");
+      st.textContent = css.join(" ");
+      document.head.appendChild(st);
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
