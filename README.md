@@ -8,7 +8,7 @@ Pusat resource gratis **BUKAN BOT** dengan arsitektur modular agar super ringan 
 - **17 Gaya Video Editing** (MP4 9:16 asli + dokumentasi `SKILL.md` & bundel `.zip`)
 - **123 Skill** (4 flagship `bukanbot/*`, 7 skill lokal WebApp Builder, 112 repo GitHub open-source + 6 bundle 1-command)
 - **34 Preset Pembuat PRD & `TASKS.md`** (wizard 7 tahap, pilihan pola arsitektur & model penyimpanan, pratinjau blueprint live, upload hingga 4 gambar referensi desain)
-- **Komunitas Discord:** `https://discord.gg/JA75WxYnd`
+- **Komunitas WhatsApp:** `https://chat.whatsapp.com/CWUbvLJFkTrIovqNHxypI2?s=cl&p=a&iam=2`
 
 ## Struktur Folder
 ```text

@@ -12,7 +12,7 @@ Dokumen ringkasan lengkap proyek **BUKAN BOT — Free Resource** (`c:\Zulnan Fah
   - Instagram: `https://www.instagram.com/zfahrizan.id`
   - Threads: `https://www.threads.net/@zfahrizan.id`
   - WhatsApp: `https://api.whatsapp.com/send/?phone=62895626270070&text&type=phone_number&app_absent=0`
-  - Discord Komunitas: `https://discord.gg/JA75WxYnd` *(aktif di banner Beranda + footer `// tautan`)*
+  - Komunitas WhatsApp: `https://chat.whatsapp.com/CWUbvLJFkTrIovqNHxypI2?s=cl&p=a&iam=2` *(aktif di banner Beranda + footer `// tautan`, warna hijau WhatsApp)*
 - **Aturan Wajib (Jangan Dilanggar):**
   1. **Arsitektur Modular:** Jaga `index.html` tetap bersih & ringan untuk *vibecoding*. Jangan campur dataset raksasa ke dalam `index.html`; seluruh katalog berada di `./data/*.js` dan aplikasi/paket berat berada di `./assets/`.
   2. **Zero External Branding:** Bersih dari branding pihak luar (jangan ada nama/handle/watermark kreator referensi lain di teks, kode, maupun paket `.zip`). Pertahankan atribusi lisensi MIT pada kode Motion Prompt (`// Motion Prompt #ID · MIT License`).
@@ -65,7 +65,7 @@ c:\Zulnan Fahrizan\WEBSITE\bukanbot\
 
 ### A. Beranda (`#home`) & UI/UX Pro Max Motion
 - **Hero:** Headline tajam, foto profil kreator menyatu halus ke latar `#121212` tanpa bingkai kartu + ambient breathing lime rim-glow, dan bar live statistik (`kunjungan · dilihat · disalin · diunduh`).
-- **Banner Komunitas Discord:** Aktif di atas MVP (`Gabung Komunitas Discord`, status `BUKA`, langsung ke `https://discord.gg/JA75WxYnd`) + tercantum di footer `// tautan`.
+- **Banner Komunitas WhatsApp:** Aktif di atas MVP (`Gabung Komunitas WhatsApp`, hijau WhatsApp, status `BUKA`, langsung ke `https://chat.whatsapp.com/CWUbvLJFkTrIovqNHxypI2?s=cl&p=a&iam=2`) + tercantum di footer `// tautan`.
 - **3 Kartu Produk MVP Unggulan** (layout 2 kolom besar + 3 tile aksi: Jalankan Web / Paket `.zip` / Studio Kustom + badge statistik terpisah `dilihat` & `diunduh`):
   1. Motion Studio 135 (Render MP4 9:16 langsung di browser)
   2. Kantor Virtual 3D AI Studio (18 Agen & 10 Skill offline)
